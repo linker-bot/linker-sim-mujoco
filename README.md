@@ -2,20 +2,15 @@
 
 # linker-sim
 
-> **linker-sim has been rebuilt** (1.0): it now simulates one Linker workstation, LW-v0, on
-> MuJoCo 4.0, the current major release of the MuJoCo physics engine. The previous
-> multi-robot workspace (AR5, P7 and A7-lite arms; L6, O6, L25 and L30 hands; the asset
-> composer and telemetry replay) is no longer maintained and remains available at tag
-> [`v0.1.0`](https://github.com/linker-bot/linker-sim/tree/v0.1.0).
+Simulate one **Linker LW-v0** workstation on a CPU with MuJoCo 4.0.1. The scene includes two AR5 arms, two O6 hands, the table and camera mounts. Run it on Apple Silicon or Linux and use the browser to drive the robot. For GPU simulation and training, see [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac).
 
-One Linker workstation, LW-v0 (two AR5 arms with O6 hands, a table and cameras), behaving
-like the real robot, simulated with MuJoCo 4 on an ordinary CPU. No GPU needed.
+| First run | Expected result |
+| --- | --- |
+| `uv run linker-sim doctor` | A one-second simulation, a real-time factor and `All checks passed.` |
+| `uv run linker-sim play` | Open the printed URL, click the scene and press I or K to move the palm target. |
+| `uv run linker-sim gallery run ycb-grasp` | Choose an object, press **Drop**, then **Grasp** to attempt a lift. |
 
-It is the same LW-v0 as in linker-lab, the company's GPU simulator: the same robot files,
-drive models, controller limits and physics settings. linker-sim runs one station at real time
-on macOS (Apple Silicon) or Linux, and shows it in your browser. It is a Python library to
-build lessons and products on, with two working examples built on it: a playground to
-drive the robot by hand, and a gallery of pretrained policies.
+For the former multi-robot workstation, asset composer and telemetry replay, see the [legacy release](https://github.com/linker-bot/linker-sim-mujoco/tree/v1.0.0).
 
 The gallery's policy weights are for research use only (see [the gallery](docs/getting-started.md#4-the-gallery)).
 [中文快速入门](docs/zh-CN/README.md)
