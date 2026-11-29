@@ -1,13 +1,10 @@
 # CI
 
 Pull requests and pushes to `main` run static checks, Linux x86_64 core tests,
-and a wheel installation check. A weekly schedule, version tags and manual
-`workflow_dispatch` runs also cover macOS Apple Silicon and Linux ARM64, gallery
-and viser acceptance, real-time diagnostics, the gallery's wheel contents and
-additional integration checks. Python is 3.12, the only supported Python minor version.
+a wheel installation check and the shared Isaac comparison. A weekly schedule, version tags and manual runs also cover macOS Apple Silicon, Linux ARM64, gallery and viser acceptance, and real-time diagnostics. Python is 3.12, the only supported Python minor version.
 
 Static checks install Ruff without the simulator dependencies. Runtime jobs use
-`uv sync --locked` and the uv dependency cache. New pushes cancel older runs of
+`uv sync --locked --group dev` for tests and the uv dependency cache. New pushes cancel older runs of
 the same pull request. Action references are pinned to commits. Jobs have total
 time limits; pytest checks also have per-test limits and CDP commands have a
 30-second deadline. Results include slow-test durations and JUnit XML. Browser
@@ -25,7 +22,7 @@ with read access to its repository. The token is used only in extended runs, for
 `gh release download`; the files are still checked against the manifest's SHA-256.
 Without this secret the public URLs are used, and an unavailable file fails the job.
 
-The shared-code job runs on PRs against the public linker-sim-isaac v2.0.0 commit. It compares shared definitions, configuration defaults and the reference fixture. To reproduce it locally, run `python tools/check_copies.py /path/to/linker-sim-isaac` with the pinned commit available in that checkout.
+The shared-code job runs on pull requests against the pinned public Isaac v2.0.0 commit. Run `python tools/check_copies.py /path/to/linker-sim-isaac` to compare definitions, config defaults and the reference fixture locally.
 
 Extended jobs execute only on scheduled, manual or version-tag runs, not on
 pull requests. The gallery read token is not passed to the PR jobs. A manual run uses the
@@ -33,11 +30,11 @@ selected branch; use a reviewed ref when running with repository secrets.
 
 ## Test groups
 
-`tests/conftest.py` adds markers during collection. Plain `uv run pytest` still
+`tests/conftest.py` adds markers during collection. Plain `uv run --group dev pytest` still
 runs the full suite. The core command is:
 
 ```sh
-uv run pytest -m 'not gallery and not browser and not copies and not performance' \
+uv run --group dev pytest -m 'not gallery and not browser and not copies and not performance' \
   --timeout=120 --durations=15
 ```
 
@@ -54,17 +51,9 @@ a machine with hardware WebGL. A green PR run does not establish full browser or
 gallery acceptance. Chrome is required explicitly in the browser job, so its absence
 does not turn the entire group into a passing skipped run.
 
-## Wheel check and known blockers
+## Wheel installation
 
-The wheel job installs locked runtime dependencies, builds the wheel, replaces the
-editable project installation with it, and invokes Python in isolated mode outside
-the checkout. It checks asset access and CLI help without repeating simulation tests.
-Extended runs also require `gallery.info("ycb-grasp")` to work from the wheel.
-
-At introduction, the wheel omits gallery entries, and the gallery's public artifact
-URL returns HTTP 404 in the review environment. The extended checks expose these
-failures; this CI change does not fix the packaging or publish the policy files.
-Core tests also remain blocked on a clean checkout until the fixtures in PR #9 land.
+Every PR checks the installed CLI, asset package, and packaged `ycb-grasp` entry in an isolated interpreter outside the checkout. Listing entries and reading the manifest work offline.
 
 The initial job limits are safeguards, not measured performance targets. Use the
 reported durations and cache hit rates from hosted runs before changing test

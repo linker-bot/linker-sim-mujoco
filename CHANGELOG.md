@@ -5,7 +5,13 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
-## 1.0.0 (2026-11-26)
+## 2.0.0 (unreleased)
+
+The published [v1.0.0 tag](https://github.com/linker-bot/linker-sim-mujoco/tree/v1.0.0)
+contains the earlier multi-robot workspace. Its runtime package reports 0.1.0.
+The single-station API on main was initially developed under version 1.0.0.
+It uses a new major version so users can distinguish the incompatible workspaces.
+Robot files remain at linker-sim-assets v1.0.0 and the gallery policy at ycb-grasp-0.3.0.
 
 linker-sim is rebuilt: one Linker workstation, LW-v0, on MuJoCo 4.0.1 on the CPU, the same
 robot as in linker-lab. The previous multi-robot workspace (0.1.0) is not carried over; it
@@ -51,7 +57,7 @@ remains at tag `v0.1.0`. This release is the release candidate below with these 
     value per joint, like `VELOCITY`
   - `ARM_JOINTS` and `HAND_JOINTS` come from the two files.
 
-## 1.0.0rc1 (release candidate)
+## Historical 1.0.0rc1 development notes
 
 The first release candidate, for testing inside the company. linker-sim simulates LW-v0
 on the CPU with MuJoCo 4.0.1, as linker-lab does on the GPU.
