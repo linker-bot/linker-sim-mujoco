@@ -93,9 +93,6 @@ jobs:
       - name: Replace editable installation with the wheel
         run: uv pip install --python .venv/bin/python --no-deps --reinstall dist/*.whl
       - run: .venv/bin/python tools/ci.py wheel
-      - name: Check gallery packaging on extended runs
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
-        run: .venv/bin/python tools/ci.py wheel --require-gallery
 
   integration:
     needs: lint

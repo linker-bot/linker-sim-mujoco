@@ -50,12 +50,11 @@ def fetch_gallery():
         gallery.fetch(name)
 
 
-def wheel_smoke(gallery_required: bool):
+def wheel_smoke():
     # Run outside the checkout, in isolated mode: an editable/source import would
     # otherwise hide missing wheel files. The workflow installs the wheel first.
     code = "from linker_sim import assets; assert assets.path('lw_v0.xml').is_file()"
-    if gallery_required:
-        code += "; from linker_sim import gallery; gallery.info('ycb-grasp')"
+    code += "; from linker_sim import gallery; assert 'ycb-grasp' in gallery.entries(); gallery.info('ycb-grasp')"
     with tempfile.TemporaryDirectory(prefix="linker-wheel-smoke-") as directory:
         subprocess.run([sys.executable, "-I", "-c", code], cwd=directory, check=True, timeout=60)
         subprocess.run(
@@ -67,11 +66,10 @@ def wheel_smoke(gallery_required: bool):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("fixtures", "gallery", "wheel"))
-    parser.add_argument("--require-gallery", action="store_true")
     args = parser.parse_args()
     if args.command == "fixtures":
         check_fixtures()
     elif args.command == "gallery":
         fetch_gallery()
     else:
-        wheel_smoke(args.require_gallery)
+        wheel_smoke()
