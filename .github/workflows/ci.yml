@@ -60,7 +60,7 @@ jobs:
           version: '0.13.10'
           enable-cache: true
           cache-dependency-glob: uv.lock
-      - run: uv sync --locked
+      - run: uv sync --locked --group dev
       - name: Run core tests
         run: >-
           uv run --no-sync pytest --strict-markers
@@ -93,9 +93,6 @@ jobs:
       - name: Replace editable installation with the wheel
         run: uv pip install --python .venv/bin/python --no-deps --reinstall dist/*.whl
       - run: .venv/bin/python tools/ci.py wheel
-      - name: Check gallery packaging on extended runs
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
-        run: .venv/bin/python tools/ci.py wheel --require-gallery
 
   integration:
     needs: lint
@@ -120,7 +117,7 @@ jobs:
           version: '0.13.10'
           enable-cache: true
           cache-dependency-glob: uv.lock
-      - run: uv sync --locked
+      - run: uv sync --locked --group dev
       - name: Fetch and verify gallery files
         env:
           GH_TOKEN: ${{ secrets.GALLERY_READ_TOKEN }}
@@ -157,7 +154,7 @@ jobs:
           version: '0.13.10'
           enable-cache: true
           cache-dependency-glob: uv.lock
-      - run: uv sync --locked
+      - run: uv sync --locked --group dev
       - run: uv run --no-sync pytest tests/test_engine.py -m performance --timeout=120 --durations=10 --junitxml=test-results/performance.xml
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

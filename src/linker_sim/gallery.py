@@ -38,7 +38,10 @@ from linker_sim import __version__, assets
 # The public API (docs/api.md); every other name may change in any release.
 __all__ = ["entries", "info", "manifest", "supported", "run", "load", "fetch", "GalleryError"]
 
-ROOT = Path(__file__).resolve().parents[2] / "policy-gallery"
+_PACKAGE = Path(__file__).resolve().parent
+ROOT = _PACKAGE / "_gallery"
+if not ROOT.is_dir():
+    ROOT = _PACKAGE.parents[1] / "policy-gallery"
 FIELDS = (
     "name",
     "version",
