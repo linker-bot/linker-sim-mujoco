@@ -1,5 +1,7 @@
 # linker-sim-mujoco 快速入门
 
+[Linker Sim 项目总览](https://github.com/linker-bot/linker-sim/blob/main/README_zh.md) · CPU 工作站仿真
+
 linker-sim-mujoco 在 CPU 上用 MuJoCo 4.0.1 仿真 **LW-v0** 工作站，包括两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机支架。它与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用 LW-v0 资产。具体任务的表现仍需在真实工作站上验证。
 
 你可以在浏览器中手动操作工作站，用 Gallery 运行预训练抓取策略，也可以用 Python 编写自己的脚本和课程。
