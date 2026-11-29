@@ -43,6 +43,10 @@ All checks passed.
 
 所有命令都通过 `uv run` 在本目录的环境中运行；也可以在每个终端中先执行一次 `source .venv/bin/activate`，之后省去 `uv run`。
 
+## 工作站架构
+
+![浏览器操控、策略演示和 Python 脚本共用 LW-v0 工作站。工作站加载 MJCF 资产，执行机械臂和灵巧手指令，并在 CPU 上推进 MuJoCo 物理仿真。](../images/workstation-architecture-zh.gif)
+
 ## 3. Playground：手动操作机器人
 
 ```bash
