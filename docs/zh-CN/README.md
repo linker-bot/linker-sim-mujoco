@@ -20,7 +20,7 @@ cd linker-sim
 
 如果安装程序安装了 uv，当前终端还找不到它（`uv: command not found`）：打开一个新终端，或运行 `source ~/.local/bin/env`。
 
-LW-v0 的机器人模型文件随安装一起装好：`uv.lock` 把它们锁定为来自 [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets) 的软件包 `linker-lw-v0`。安装需要 `git`，但不需要初始化 submodule。当前请从 Git 检出安装：wheel 尚未包含 gallery 条目。
+LW-v0 的机器人模型文件随安装一起装好：`uv.lock` 把它们锁定为来自 [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets) 的软件包 `linker-lw-v0`。安装需要 `git`，但不需要初始化 submodule。仓库的 `examples/` 目录提供课程脚本。
 
 相机位姿和内参可以通过 API 读取，但不提供仿真相机图像。旧版多机器人工作区、控制器和遥测回放的迁移说明见 [Migration from 0.1](../migration.md)。
 

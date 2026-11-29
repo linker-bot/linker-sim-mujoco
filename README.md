@@ -56,9 +56,7 @@ for _ in range(60):  # one simulated second
 
 ## Scope and installation
 
-Install from a Git checkout using `./install.sh` or `uv sync --locked`. The gallery
-currently reads `policy-gallery/` from the checkout; the wheel does not include its
-entries. Keep the checkout when using the playground, gallery and examples.
+Install from a Git checkout using `./install.sh` or `uv sync --locked`. Run the lesson scripts from the checkout.
 
 The robot assets are installed as the `linker-lw-v0` Python package from a Git URL.
 No submodule initialization is required, but installation still requires `git` and
@@ -82,8 +80,6 @@ uv run pytest
   drive reference replays, pose commands settle, the gallery grasps, both viewers work.
 - They also check the docs: `docs/api.md` must list exactly each public module's
   `__all__`, and every Python example in the README and `docs/` must run.
-- `tests/test_copies.py` is opt-in: set `LINKER_LAB_CHECKOUT` to a linker-lab checkout
-  containing tag `v1.0.0` to verify the shared code.
 - The viewer tests open both viewers in headless Chrome and skip without it; set `CHROME`
   to its path if it is not found.
 - `LINKER_SIM_BROWSER_VIEWERS=viser` opens viser only. Use this on machines without a GPU, where Chrome

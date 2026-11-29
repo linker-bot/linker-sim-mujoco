@@ -29,7 +29,7 @@ open a new terminal, or run `source ~/.local/bin/env`.
 LW-v0's robot files come with the installation: the package `linker-lw-v0` from
 [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets) at its release tag
 `v1.0.0`, which uv fetches with `git`. No `git submodule update` is needed.
-Use this Git checkout for now: the wheel does not include the gallery entries.
+Keep the checkout for the lesson scripts in `examples/`.
 
 ## 2. Check
 

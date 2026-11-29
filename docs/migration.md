@@ -1,6 +1,6 @@
 # Migration from 0.1
 
-Version 1.0 replaces the multi-robot workspace with one LW-v0 workstation. It is a
+The LW-v0 API on main replaces the multi-robot workspace with one LW-v0 workstation. It is a
 breaking API change. The previous workspace remains available at [tag `v0.1.0`](https://github.com/linker-bot/linker-sim-mujoco/tree/v0.1.0);
 existing scripts cannot be used unchanged.
 
@@ -10,9 +10,6 @@ Use a fresh checkout and run `./install.sh`, or `uv sync --locked` if uv is alre
 installed. The old `packages/linker-sim` layout and asset submodule are no longer used.
 LW-v0 is installed as `linker-lw-v0` from the Git release pinned in `pyproject.toml`
 and `uv.lock`. Installation requires Git access to linker-sim-assets.
-
-Use the source checkout for this release: gallery entries are read from its
-`policy-gallery/` directory and are not included in the wheel.
 
 ## Application code
 
@@ -28,7 +25,7 @@ interfaces are removed. LW-v0 has two AR5 arms with O6 hands; the previous robot
 combinations and asset composer are not exposed by this API.
 
 The previous telemetry conversion, replay and recorder interfaces are removed.
-There is no compatibility adapter or replacement telemetry replay command in 1.0.
+There is no compatibility adapter or replacement telemetry replay command in the LW-v0 API.
 Keep workloads that require those interfaces on `v0.1.0` until they are ported.
 
 Use `linker-sim play` for manual control, `linker-sim gallery` for pretrained policies,
