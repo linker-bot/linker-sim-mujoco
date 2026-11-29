@@ -127,7 +127,7 @@ def test_velocity_is_the_centre_of_mass_velocity():
     assert np.allclose(angular, (0.0, 0.0, 3.0)) and np.allclose(linear, (0.0, 0.06, 0.0))
 
 
-def test_palm_point_equals_linker_labs():
+def test_palm_point_equals_isaacs():
     """Position and orientation of the palm point at home, against linker-sim-isaac's recording.
     Orientations are compared as rotations: q and -q are the same one (LW-v0 0.6.0 writes the
     hand mount as exactly pi, which flips the quaternion's sign against the recording's)."""
@@ -142,7 +142,7 @@ def test_palm_point_equals_linker_labs():
 def test_palm_point_lies_in_front_of_the_palm():
     """The palm face is the hand base hull's +x face; flexing a finger moves its tip to +x.
 
-    Copied from linker-lab v1.0.0:tests/test_workstation.py."""
+    Copied from linker-sim-isaac v2.0.0:tests/test_workstation.py."""
     station = Station(floor=False)
     model, data = station.model, station.data
     for side in SIDES:
@@ -168,7 +168,7 @@ def test_palm_point_lies_in_front_of_the_palm():
         assert after[0] - before[0] > 0.02
 
 
-def test_observation_is_linker_labs_joint_state():
+def test_observation_is_isaacs_joint_state():
     """52 values: left positions, right positions, left velocities, right velocities; per unit
     the 7 arm joints, then the 6 driven hand joints."""
     station = Station()

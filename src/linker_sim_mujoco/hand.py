@@ -38,7 +38,7 @@ which also derives the passive damping each shaft sees from LW-v0's files).
 
 Presets (:data:`PRESETS`, shaft targets in rad) are the hand poses used by the playground.
 
-Copied from linker-lab v1.0.0:src/linker_lab/hand.py: :data:`SHAFTS`, :data:`PRESETS`,
+Copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/hand.py: :data:`SHAFTS`, :data:`PRESETS`,
 :func:`thumb_oppose`, :class:`HandMotor` and :class:`HandActionCfg`'s ``normalized``;
 change them there first (``tools/check_copies.py`` compares them). New here:
 :class:`HandActionCfg` is a plain description, and :class:`HandAction` reads and writes

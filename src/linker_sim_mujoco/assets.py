@@ -1,6 +1,6 @@
 """LW-v0's robot files.
 
-Copied from linker-lab v1.0.0:src/linker_lab/assets.py; change it there first. Copied: the
+Copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/assets.py; change it there first. Copied: the
 package and its files (``NAME``, ``PARTS``, ``root``, ``path``, ``part_file``, ``cache_dir``, ``sha256``) and
 the facts read from ``lw_v0.xml`` (``scene``, ``part_pose``, ``home``, ``camera``), and the
 controller data (``MOTOR_MODEL``, ``motor``, ``controller``). Not copied:

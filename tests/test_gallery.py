@@ -100,6 +100,17 @@ def test_concurrent_fetches_use_their_own_temporary_files(fake_gallery, monkeypa
     assert list(paths[0].parent.iterdir()) == [paths[0]]
 
 
+def test_a_file_linker_sim_isaac_downloaded_is_copied_not_downloaded(tmp_path, monkeypatch):
+    monkeypatch.setattr(gallery, "ROOT", tmp_path / "gallery")
+    monkeypatch.setattr(gallery, "cache_dir", lambda: tmp_path / "xdg" / "linker-sim-mujoco" / "gallery")
+    sha = hashlib.sha256(b"weights").hexdigest()
+    make_entry(tmp_path / "gallery", artifacts={"weights.bin": {"url": "https://example.invalid/weights.bin", "sha256": sha}})
+    isaac = tmp_path / "xdg" / "linker-sim-isaac" / "gallery" / "demo" / "weights.bin"
+    isaac.parent.mkdir(parents=True)
+    isaac.write_bytes(b"weights")
+    assert gallery.fetch("demo")["weights.bin"].read_bytes() == b"weights"
+
+
 def test_unsupported_version_and_bad_manifests(fake_gallery):
     make_entry(fake_gallery, "old", linker_sim_mujoco="<0.1")
     with pytest.raises(gallery.GalleryError, match="runs on linker-sim-mujoco <0.1"):
@@ -167,7 +178,7 @@ def test_station_holds_every_object_parked_below_the_floor(play, scene):
     assert not any({model.geom_bodyid[c.geom1], model.geom_bodyid[c.geom2]} & bodies for c in data.contact[: data.ncon])
 
 
-def test_observation_action_and_plans_equal_linker_labs(scene):
+def test_observation_action_and_plans_equal_isaacs(scene):
     """The state linker-sim-isaac's scene saw at Grasp gives the observation, action, grasp plans
     (the policy's and three random actions') and lift plans it recorded.
 

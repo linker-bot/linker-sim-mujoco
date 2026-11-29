@@ -27,7 +27,7 @@ most learned policies command), how far the palm point is from its goal, limit
 interventions, contacts and the simulation speed. The goal is drawn as axes, each arm's
 TCP as axes and its palm point as a yellow sphere.
 
-Copied from linker-lab v1.0.0:src/linker_lab/playground.py: :data:`JOG_SPEED`,
+Copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/playground.py: :data:`JOG_SPEED`,
 :data:`LEAD`, :data:`BOX`, :data:`CAMERA`, :data:`KEYS`, :data:`ACTIONS`,
 :func:`camera_axes` and :func:`jog`; change them there first (``tools/check_copies.py``
 compares them). New here: the playground is a ``linker_sim_mujoco.viewer.Panel`` around a

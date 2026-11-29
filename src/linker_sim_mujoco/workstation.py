@@ -24,8 +24,8 @@ allowed for anything this module lacks. Writing to them is not supported: it byp
 drive models and may change in any release.
 
 Joint, body and frame names, :func:`arm_action_cfg` and :func:`hand_action_cfg` are
-linker-sim-isaac's (copied from linker-lab v1.0.0:src/linker_lab/workstation.py; change them
-there first). In MuJoCo every name of an arm unit is prefixed with its side, e.g.
+copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/workstation.py; change them there
+first. In MuJoCo every name of an arm unit is prefixed with its side, e.g.
 ``left/hand_lh_hand_base_link``.
 """
 
@@ -71,8 +71,8 @@ of ``lw_v0.xml``: palms down about 0.3 m above the table, hands open, thumbs rot
 
 FLOOR_TOP = -1.267
 """Height of the floor [m] in the station frame: the foot of the support (the lowest point
-of its visual mesh; the table's collision box ends 3 mm lower). Copied from linker-lab
-v1.0.0:src/linker_lab/playground.py."""
+of its visual mesh; the table's collision box ends 3 mm lower). Copied from linker-sim-isaac
+v2.0.0:src/linker_sim_isaac/playground.py."""
 
 FLOOR_SIZE = (6.0, 6.0, 0.05)
 """The floor is a fixed box [m] under the table's centre, with the object material."""

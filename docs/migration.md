@@ -17,7 +17,6 @@ Use `linker-sim-mujoco` for the distribution and executable (formerly `linker-si
 Update Python imports from `linker_sim` to `linker_sim_mujoco`, and the compatibility
 field in custom gallery manifests from `linker_sim` to `linker_sim_mujoco`.
 Run `uv sync --locked` after updating a checkout to install the renamed entry point.
-Verified artifacts in the old `linker-lab/gallery` cache remain usable offline.
 
 ## Application code
 

@@ -1,6 +1,6 @@
 """The O6 motor model: self-locking shafts, the torque budget, the speed limit (CPU).
 
-Copied from linker-lab v1.0.0:tests/test_hand.py; change it there first."""
+Copied from linker-sim-isaac v2.0.0:tests/test_hand.py; change it there first."""
 
 import pytest
 import torch

@@ -17,7 +17,7 @@ The project cache (``~/.cache/linker-sim-mujoco/gallery/<entry>/<file>``) holds 
 To try an entry before its artifacts are published, put each file at its cache path (:func:`artifact_path`); it is used if its
 sha256 matches.
 
-The manifest and policy loading code originated in linker-lab v1.0.0.
+The manifest code is copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/gallery.py.
 See tools/check_copies.py for the definitions compared with linker-sim-isaac.
 """
 
@@ -129,10 +129,11 @@ def fetch(name: str) -> dict[str, Path]:
     for artifact, spec in data["artifacts"].items():
         path = artifact_path(name, artifact)
         if not (path.is_file() and assets.sha256(path) == spec["sha256"]):
-            legacy = cache_dir().parent.parent / "linker-lab" / "gallery" / name / artifact
+            # linker-sim-isaac's gallery has the same entries: reuse a file it has downloaded
+            isaac = cache_dir().parent.parent / "linker-sim-isaac" / "gallery" / name / artifact
             url = spec["url"]
-            if legacy.is_file() and assets.sha256(legacy) == spec["sha256"]:
-                url = legacy.resolve().as_uri()
+            if isaac.is_file() and assets.sha256(isaac) == spec["sha256"]:
+                url = isaac.resolve().as_uri()
             _download(url, path, spec["sha256"])
         paths[artifact] = path
     return paths
