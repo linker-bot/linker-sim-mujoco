@@ -2,7 +2,7 @@
 
 仓库名为 `linker-sim-mujoco`，Python 发行包和命令行工具名为 `linker-sim`，Python 导入名为 `linker_sim`。
 
-linker-sim 在普通电脑的 CPU 上用 MuJoCo 4 仿真一台 Linker 工作站 LW-v0（两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机），不需要 GPU。它的机器人模型文件、驱动模型、控制器限位和物理参数都与公司的 GPU 仿真器 linker-lab 相同，行为与真机一致。
+linker-sim 在普通电脑的 CPU 上用 MuJoCo 4 仿真一台 Linker 工作站 LW-v0（两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机），不需要 GPU。它使用工作站的驱动参数和控制器限位，并与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用同一套 LW-v0 资产。可读取相机位姿和标定参数，当前版本不生成相机图像。部署到真机前，请在实际工作站上验证任务表现。
 
 linker-sim 首先是一个 Python 库，用来在上面开发课程和产品。它自带两个基于这个库的示例：手动操作机器人的 **playground**，以及运行预训练策略的 **gallery**。
 

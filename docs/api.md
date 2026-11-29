@@ -1,5 +1,7 @@
 # API reference
 
+LW-v0 provides camera pose and calibration metadata. This backend does not produce camera frames. Validate policy performance on the physical workstation before deployment.
+
 This page is linker-sim's public API: the modules, names and members listed here. From
 1.0 they follow semantic versions:
 
