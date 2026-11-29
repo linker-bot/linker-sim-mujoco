@@ -35,7 +35,7 @@ import mjviser
 import numpy as np
 import viser
 
-from linker_sim.viewer import panel as panels
+from linker_sim_mujoco.viewer import panel as panels
 
 TAP = 0.1
 """Seconds a key press counts as held [s] (viser reports no key releases)."""

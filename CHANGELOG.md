@@ -1,6 +1,6 @@
 # Changelog
 
-linker-sim follows [semantic versions](https://semver.org/) from 1.0. The public API is
+linker-sim-mujoco follows [semantic versions](https://semver.org/) from 1.0. The public API is
 what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major version, a
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
@@ -11,9 +11,10 @@ The published [v1.0.0 tag](https://github.com/linker-bot/linker-sim-mujoco/tree/
 contains the earlier multi-robot workspace. Its runtime package reports 0.1.0.
 The single-station API on main was initially developed under version 1.0.0.
 It uses a new major version so users can distinguish the incompatible workspaces.
+The distribution and CLI are named `linker-sim-mujoco`; import `linker_sim_mujoco` in Python.
 Robot files remain at linker-sim-assets v1.0.0 and the gallery policy at ycb-grasp-0.3.0.
 
-linker-sim is rebuilt: one Linker workstation, LW-v0, on MuJoCo 4.0.1 on the CPU, the same
+linker-sim-mujoco is rebuilt: one Linker workstation, LW-v0, on MuJoCo 4.0.1 on the CPU, the same
 robot as in linker-lab. The previous multi-robot workspace (0.1.0) is not carried over; it
 remains at tag `v0.1.0`. This release is the release candidate below with these changes:
 
@@ -42,14 +43,14 @@ remains at tag `v0.1.0`. This release is the release candidate below with these 
 - Removed the test of the scripted firm grasp (`test_hand_caps_in_a_firm_grasp`); the
   hand's torque guard has its own test.
 - LW-v0's files come from [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets)
-  as the package `linker-lw-v0` 1.0.0, installed with linker-sim from the release tag `v1.0.0`
+  as the package `linker-lw-v0` 1.0.0, installed with linker-sim-mujoco from the release tag `v1.0.0`
   (`uv.lock` locks its commit), as in linker-lab. Within 1.x linker-sim-assets keeps LW-v0 the
   same robot; `install.sh` checks that `git` works (uv fetches the package with it). Nothing is downloaded at run time any more. The compiled
   robot is the same as bundle 0.2.0's (bodies, joints, drives, couplings, contacts,
   collision shapes, masses, solver options); the visual meshes now have the real colours, the table's work surface green.
-- `linker_sim.assets`: `root()` and `path(name)`. Removed: `VERSION`, `BundleError`, the
+- `linker_sim_mujoco.assets`: `root()` and `path(name)`. Removed: `VERSION`, `BundleError`, the
   bundle download and `LINKER_SIM_BUNDLE`.
-- `linker_sim.physics` reads its values from `lw_v0.xml`'s `<option>` (the same values).
+- `linker_sim_mujoco.physics` reads its values from `lw_v0.xml`'s `<option>` (the same values).
 - The real controllers' constants are read from the same package (the same values):
   - the O6 motor from `hands/o6/motor.yaml`; `HandActionCfg`'s six constant fields are replaced
     by `motor`, and the passive damping each shaft sees is derived from LW-v0's files

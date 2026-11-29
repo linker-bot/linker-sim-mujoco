@@ -1,14 +1,14 @@
 """LW-v0's files from the package.
 
 Copied from linker-lab v1.0.0:tests/test_assets.py (the tests that do not convert to USD;
-linker-sim does not use USD); change them there first.
+linker-sim-mujoco does not use USD); change them there first.
 """
 
 from pathlib import Path
 
 import pytest
 
-from linker_sim import assets
+from linker_sim_mujoco import assets
 
 
 def test_files_come_from_the_package():
@@ -40,14 +40,14 @@ def test_the_installed_files_are_the_pinned_release():
 @pytest.mark.parametrize("side", ["left", "right"])
 def test_motor_constants_and_derived_passive_damping(side):
     """motor.yaml read for one hand; the passive damping derived from the robot files gives
-    the values linker-lab used before they were data (thumb flexion 4 + 0.4 × 1.86²,
+    the values linker-sim-isaac used before they were data (thumb flexion 4 + 0.4 × 1.86²,
     thumb yaw 24 − 20, fingers 4 + 0.4 × 0.89²), exactly."""
     motor = assets.motor(side)
     s = side[0]
     assert motor["shafts"] == tuple(
         f"hand_{s}h_{j}"
         for j in ("thumb_cmc_pitch", "thumb_cmc_yaw", "index_mcp_pitch", "middle_mcp_pitch", "ring_mcp_pitch", "pinky_mcp_pitch")
-    )  # linker_sim.hand.SHAFTS order
+    )  # linker_sim_mujoco.hand.SHAFTS order
     assert motor["motor_stiffness"] == 600.0 and motor["speed_limit"] == 1.0
     assert motor["advancing_cap"] == (5.0, 3.0, 5.0, 5.0, 5.0, 5.0)
     assert motor["output_damping"] == (40.0, 20.0, 40.0, 40.0, 40.0, 40.0)

@@ -14,7 +14,7 @@ drives' gains and force limits as the engine holds them. Feeding the recorded in
 code must give the recorded outputs.
 
 Copied from linker-lab v1.0.0:tests/test_drive_reference.py; change it there first.
-The reference file is linker-lab's too. Closed-loop replays through a station are in
+The reference file is linker-sim-isaac's too. Closed-loop replays through a station are in
 ``tests/test_actions.py``.
 """
 
@@ -24,8 +24,8 @@ import numpy as np
 import pytest
 import torch
 
-from linker_sim import arm, assets
-from linker_sim.hand import HandMotor
+from linker_sim_mujoco import arm, assets
+from linker_sim_mujoco.hand import HandMotor
 
 REFERENCE = np.load(Path(__file__).with_name("data") / "drive_reference.npz")
 SIDES = ("left", "right")

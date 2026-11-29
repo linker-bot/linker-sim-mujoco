@@ -126,7 +126,7 @@ version = "1.0.0"
 source = { git = "https://github.com/linker-bot/linker-sim-assets?rev=v1.0.0#a2fe2a7918392664b3459e15a5f755789ae8d1af" }
 
 [[package]]
-name = "linker-sim"
+name = "linker-sim-mujoco"
 version = "2.0.0"
 source = { editable = "." }
 dependencies = [

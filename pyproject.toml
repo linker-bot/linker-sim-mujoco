@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "linker-sim"
+name = "linker-sim-mujoco"
 version = "2.0.0"
 description = "The Linker LW-v0 workstation on the CPU, with MuJoCo"
 readme = "README.md"
@@ -12,7 +12,7 @@ authors = [{name = "Ryan Zhou"}]
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "policy-gallery/ycb-grasp/NOTICE"]
 # Exact pins for everything that decides how LW-v0 behaves or is shown; see
-# src/linker_sim/engine.py for why each is pinned.
+# src/linker_sim_mujoco/engine.py for why each is pinned.
 dependencies = [
     "mujoco==4.0.1",
     "warp-lang==1.17.0",
@@ -25,12 +25,12 @@ dependencies = [
     "scipy>=1.11",  # trimesh's convex hulls (objects.mass_properties)
     "trimesh>=4",
     # LW-v0's robot files (data only), from linker-sim-assets at a release tag
-    # (linker_sim.assets).
+    # (linker_sim_mujoco.assets).
     "linker-lw-v0 @ git+https://github.com/linker-bot/linker-sim-assets@v1.0.0",
 ]
 
 [project.scripts]
-linker-sim = "linker_sim.cli:main"
+linker-sim-mujoco = "linker_sim_mujoco.cli:main"
 
 [dependency-groups]
 dev = [
@@ -38,7 +38,7 @@ dev = [
     "pillow>=10",
     "pytest>=8.3,<10",
     "pytest-timeout>=2.4,<3",
-    # The arm generator's reference (tests/test_arm.py), the version linker-lab tests with.
+    # The arm generator's reference (tests/test_arm.py), the version linker-sim-isaac tests with.
     # No Linux ARM64 wheel: those tests skip there rather than compile it from source.
     "ruckig==0.19.4; platform_machine != 'aarch64'",
     "ruff>=0.11,<1",
@@ -74,10 +74,10 @@ torch = { index = "pytorch-cpu" }
 allow-direct-references = true  # linker-lw-v0 from git
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/linker_sim"]
+packages = ["src/linker_sim_mujoco"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"policy-gallery" = "linker_sim/_gallery"
+"policy-gallery" = "linker_sim_mujoco/_gallery"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -85,7 +85,7 @@ addopts = "-ra --strict-markers"
 markers = [
     "gallery: requires the gallery policy and object artifacts",
     "browser: headless browser acceptance checks",
-    "copies: requires a linker-lab checkout at the recorded release",
+    "copies: requires a linker-sim-isaac checkout at the recorded release",
     "performance: includes a wall-clock real-time requirement",
 ]
 

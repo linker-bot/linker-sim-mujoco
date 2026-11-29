@@ -1,6 +1,6 @@
-"""The playground: drive LW-v0 by hand in a viewer (``linker-sim play``).
+"""The playground: drive LW-v0 by hand in a viewer (``linker-sim-mujoco play``).
 
-The scene is a :class:`~linker_sim.workstation.Station` with a 5 cm box on the table and
+The scene is a :class:`~linker_sim_mujoco.workstation.Station` with a 5 cm box on the table and
 the floor. You move a goal for the palm point (``workstation.PALM_OFFSET``) of one arm at
 a time; the arm follows through ``ArmAction(command="pose", frame="palm")`` with
 interpolation on: it moves as the real arm does in the xCore SDK's tracking mode, within
@@ -30,7 +30,7 @@ TCP as axes and its palm point as a yellow sphere.
 Copied from linker-lab v1.0.0:src/linker_lab/playground.py: :data:`JOG_SPEED`,
 :data:`LEAD`, :data:`BOX`, :data:`CAMERA`, :data:`KEYS`, :data:`ACTIONS`,
 :func:`camera_axes` and :func:`jog`; change them there first (``tools/check_copies.py``
-compares them). New here: the playground is a ``linker_sim.viewer.Panel`` around a
+compares them). New here: the playground is a ``linker_sim_mujoco.viewer.Panel`` around a
 station, so it runs in either viewer.
 """
 
@@ -41,8 +41,8 @@ import torch
 import trimesh
 from scipy.spatial.transform import Rotation
 
-from linker_sim import hand, objects, physics, viewer, workstation
-from linker_sim.viewer import Axes, Panel, Sphere
+from linker_sim_mujoco import hand, objects, physics, viewer, workstation
+from linker_sim_mujoco.viewer import Axes, Panel, Sphere
 
 JOG_SPEED = (0.1, 0.5)
 """Speed of the goal while a key is held: [m/s], [rad/s]."""

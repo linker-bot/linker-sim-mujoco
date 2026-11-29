@@ -4,7 +4,7 @@ Copied from linker-lab v1.0.0:src/linker_lab/assets.py; change it there first. C
 package and its files (``NAME``, ``PARTS``, ``root``, ``path``, ``part_file``, ``cache_dir``, ``sha256``) and
 the facts read from ``lw_v0.xml`` (``scene``, ``part_pose``, ``home``, ``camera``), and the
 controller data (``MOTOR_MODEL``, ``motor``, ``controller``). Not copied:
-linker-lab's conversion of the parts to USD for Isaac Lab; linker-sim loads the MJCF.
+linker-sim-isaac's conversion of the parts to USD for Isaac Lab; linker-sim-mujoco loads the MJCF.
 
 The files are linker-sim-assets' ``assemblies/lw_v0/`` and the parts it is built from (MJCF
 and URDF with their meshes), installed as the data package ``linker-lw-v0`` from the release
@@ -15,7 +15,7 @@ keyframe; the parts' files hold the cameras' intrinsics. This module reads them 
 The package also holds what the robot files cannot describe, the constants of the real
 controllers: the O6 hand motor (``hands/o6/motor.yaml``, :func:`motor`) and the AR5_08 arm's
 motion limits (``arms/ar5_08/controller.yaml``, :func:`controller`). linker-sim-assets' README,
-"Robot controllers", defines both models; ``linker_sim.hand`` and ``linker_sim.arm`` implement them.
+"Robot controllers", defines both models; ``linker_sim_mujoco.hand`` and ``linker_sim_mujoco.arm`` implement them.
 """
 
 from __future__ import annotations
@@ -58,12 +58,12 @@ def part_file(part: str) -> Path:
     raise ValueError(f"lw_v0.xml loads no part {part!r}; one of {PARTS}")
 
 
-# linker-sim converts nothing: only the gallery uses this, for its parent, the user cache
-# both products share (``linker_sim.gallery.cache_dir``).
+# linker-sim-mujoco converts nothing: only the gallery uses this, for its parent, the project cache
+# used by gallery entries (``linker_sim_mujoco.gallery.cache_dir``).
 def cache_dir() -> Path:
     """Where the USD files are converted to."""
     base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
-    return base / "linker-lab" / "usd"
+    return base / "linker-sim-mujoco" / "usd"
 
 
 def sha256(file: Path) -> str:
@@ -132,7 +132,7 @@ def camera(part: str, body: str) -> dict:
 # ------------------------------------------------------------------ controller data
 
 MOTOR_MODEL = "geared-shaft-v1"
-"""The hand motor model ``linker_sim.hand`` implements (``motor.yaml``'s ``model``)."""
+"""The hand motor model ``linker_sim_mujoco.hand`` implements (``motor.yaml``'s ``model``)."""
 
 
 @cache
@@ -143,7 +143,7 @@ def _data(name: str) -> dict:
     file = Path(str(importlib.resources.files("linker_lw_v0") / name))
     data = yaml.safe_load(file.read_text())
     if data.get("schema_version") != 1:
-        raise ValueError(f"{name}: schema_version {data.get('schema_version')!r}, linker-lab reads 1")
+        raise ValueError(f"{name}: schema_version {data.get('schema_version')!r}, linker-sim-mujoco reads 1")
     return data
 
 
@@ -174,7 +174,7 @@ def motor(side: str) -> dict:
 
     data = _data("hands/o6/motor.yaml")
     if data["model"] != MOTOR_MODEL:
-        raise ValueError(f"motor.yaml: model {data['model']!r}, linker-lab implements {MOTOR_MODEL!r}")
+        raise ValueError(f"motor.yaml: model {data['model']!r}, linker-sim-mujoco implements {MOTOR_MODEL!r}")
     shafts = _unit_joints(side, "hand", data["shafts"], side[0])
     model = _model()
     passive = []

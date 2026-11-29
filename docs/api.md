@@ -2,7 +2,7 @@
 
 LW-v0 provides camera pose and calibration metadata. This backend does not produce camera frames. Validate policy performance on the physical workstation before deployment.
 
-This page is linker-sim's public API: the modules, names and members listed here. From
+This page is linker-sim-mujoco's public API: the modules, names and members listed here. From
 1.0 they follow semantic versions:
 
 - a change that breaks code using them is a new major version;
@@ -17,7 +17,7 @@ keeps the two equal.
 
 **Conventions.**
 - Units: metres, radians, seconds, kilograms, newton metres.
-- Quaternions: x, y, z, w, as in linker-lab. MuJoCo's own w, x, y, z order appears only
+- Quaternions: x, y, z, w, as in linker-sim-isaac. MuJoCo's own w, x, y, z order appears only
   in `station.model` and `station.data`.
 - Poses are in the **station frame** (x forward over the table, z up, origin between the
   two arm mounts, table top 0.5 m below it). Arm pose commands are the exception: they are
@@ -29,12 +29,12 @@ keeps the two equal.
   may change in any release.
 
 ```python
-import linker_sim
+import linker_sim_mujoco
 
-print(linker_sim.__version__)
+print(linker_sim_mujoco.__version__)
 ```
 
-## `linker_sim.workstation`
+## `linker_sim_mujoco.workstation`
 
 The station, its frames and its action configurations.
 
@@ -61,7 +61,7 @@ joint goals and the hands take shaft targets in radians. A new station is at hom
   the objects are back at their initial poses and at rest, and every action holds home.
 - `observe()`: an array (52,): the positions [rad] of the 13 driven joints of the left
   unit, then of the right unit, then their velocities [rad/s] in the same order. Per unit:
-  `ARM_JOINTS[side]`, then `HAND_JOINTS[side]`. This is linker-lab's observation.
+  `ARM_JOINTS[side]`, then `HAND_JOINTS[side]`. This is linker-sim-isaac's observation.
 - `palm_pose(side)`: position (3,) and quaternion (4,) of the palm point of `"left"` or
   `"right"`, station frame. The orientation is the hand base frame's (see `PALM_OFFSET`).
 - `to_base(side, pos, quat)`: a station-frame pose expressed in that arm's base frame,
@@ -134,7 +134,7 @@ Side → joint name → home angle [rad], for all 18 joints of each unit: palms 
 
 `-1.267` [m]: the height of the floor's top in the station frame.
 
-## `linker_sim.arm`
+## `linker_sim_mujoco.arm`
 
 How the AR5 arm is commanded, as on the real arm through the xCore SDK.
 
@@ -146,7 +146,7 @@ How the AR5 arm is commanded, as on the real arm through the xCore SDK.
 
 A servo model keeps every drive 1 N·m below its torque cap (120 N·m for J1–J4, 100 N·m for
 J5–J7). Pose commands are turned into joint positions by one damped-least-squares step
-per decision, as in linker-lab.
+per decision, as in linker-sim-isaac.
 
 ### `ArmActionCfg`
 
@@ -185,7 +185,7 @@ One arm's action (`station.actions["arm_left"]`). The station calls it; read its
 - `cfg`: its `ArmActionCfg`.
 - `process_actions(actions)`, `apply_actions()`, `reset()`: called by the station (once
   per decision, before each physics step, after its reset), as Isaac Lab's action manager
-  calls linker-lab's actions. Don't call them yourself.
+  calls linker-sim-isaac's actions. Don't call them yourself.
 
 ### `VELOCITY`
 
@@ -210,7 +210,7 @@ octagon, in order.
 
 1.0 N·m: how far below each joint's torque cap the servo model keeps the drive.
 
-## `linker_sim.hand`
+## `linker_sim_mujoco.hand`
 
 The O6 hand. Each of its six driven joints has a motor behind a gear that can't be pushed
 back: the shaft moves toward its target, slowly and only as far as its torque allows, and
@@ -263,7 +263,7 @@ closed) and `"pinch"` (thumb and index).
 The shaft targets `current` (a tensor (N, 6)) with the thumb yaw set to
 `THUMB_OPPOSE_YAW`.
 
-## `linker_sim.objects`
+## `linker_sim_mujoco.objects`
 
 Rigid objects made of mesh parts. Each part collides as its convex hull, with the object
 contact material `MATERIAL`.
@@ -312,9 +312,9 @@ The contact settings of every object surface: friction 1, torsional friction 0.0
 condim 4, and MuJoCo's solref and solimp. Where an object touches the hand, the hand's
 friction (4) applies.
 
-## `linker_sim.physics`
+## `linker_sim_mujoco.physics`
 
-The timing and solver LW-v0 is simulated with, the same values as linker-lab's. They are
+The timing and solver LW-v0 is simulated with, the same values as linker-sim-isaac's. They are
 read from the `<option>` of LW-v0's `lw_v0.xml`, which MuJoCo also loads.
 
 ### `PHYSICS_HZ`
@@ -333,7 +333,7 @@ read from the `<option>` of LW-v0's `lw_v0.xml`, which MuJoCo also loads.
 
 The solver settings, with the names of MJCF's `<option>`.
 
-## `linker_sim.viewer`
+## `linker_sim_mujoco.viewer`
 
 Show a station and an interface in a viewer. The interface is a `Panel`, written once; it
 runs in MuJoCo Studio (the default) or in viser. The [viewers guide](viewers.md) explains
@@ -355,7 +355,7 @@ decisions. So callbacks may read and command the station directly, without locks
 
 The page is served on this computer only (`127.0.0.1`); it prints its address.
 
-### `Panel(title="linker-sim")`
+### `Panel(title="linker-sim-mujoco")`
 
 An interface: a titled panel of elements, shown in the order they are added, plus keys,
 markers and a drag handle. Build it before `run` shows it: the elements are fixed while it
@@ -405,18 +405,18 @@ shows the speed and the capacity.
 
 `("studio", "viser")`.
 
-## `linker_sim.gallery`
+## `linker_sim_mujoco.gallery`
 
-Pretrained policies that run on LW-v0 (`linker-sim gallery`).
+Pretrained policies that run on LW-v0 (`linker-sim-mujoco gallery`).
 
 **An entry** is a folder in the repository's `policy-gallery/` with two files:
 - `manifest.yaml`: `name` (the folder's name), `version`, `title`, `description`,
-  `license`, `linker_sim` (the linker-sim versions it runs on, a version specifier such as
+  `license`, `linker_sim_mujoco` (the linker-sim-mujoco versions it runs on, a version specifier such as
   `">=1.0,<2"`) and `artifacts` (file name → `url` and `sha256`).
 - `play.py`: `run(artifacts, viewer="studio", port=0)`, which opens the entry's scene with
   `viewer.run`; `artifacts` maps each file name to its path.
 
-The files are cached in `~/.cache/linker-lab/gallery/<entry>/`, shared with linker-lab. A
+The files are cached in `~/.cache/linker-sim-mujoco/gallery/<entry>/`. A
 file put there by hand is used if its sha256 matches.
 
 ### `entries()`
@@ -429,12 +429,12 @@ An entry's manifest as a dict, checked.
 
 ### `info(name)`
 
-A readable summary of an entry: its description, licence, the linker-sim versions it runs
+A readable summary of an entry: its description, licence, the linker-sim-mujoco versions it runs
 on, and its files.
 
 ### `supported(manifest)`
 
-Whether this linker-sim's version is in the manifest's range.
+Whether this linker-sim-mujoco's version is in the manifest's range.
 
 ### `run(name, viewer="studio", port=0)`
 
@@ -456,12 +456,12 @@ use and checked against their sha256.
 
 An entry is missing, malformed, not for this version, or its files don't match.
 
-## `linker_sim.assets`
+## `linker_sim_mujoco.assets`
 
 LW-v0's robot files: the folder `assemblies/lw_v0/` (and the parts it is built from) of
 [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets) (MJCF and URDF with
-their meshes), installed with linker-sim as the data package `linker-lw-v0` from the release
-tag `v1.0.0` (named in `pyproject.toml`; `uv.lock` locks its commit); the same files linker-lab
+their meshes), installed with linker-sim-mujoco as the data package `linker-lw-v0` from the release
+tag `v1.0.0` (named in `pyproject.toml`; `uv.lock` locks its commit); the same files linker-sim-isaac
 uses. Within 1.x linker-sim-assets keeps LW-v0 the same robot (paths, names, physics, the
 controllers' constants, the visual meshes' shape and place). Nothing is downloaded at run time.
 
@@ -482,8 +482,8 @@ The path of one of LW-v0's files, e.g. `path("lw_v0.xml")` (the scene a station 
 
 | Command | What it does |
 | --- | --- |
-| `linker-sim doctor` | Checks the installation: versions, Warp and torch on the CPU, one simulated second (its real-time factor) |
-| `linker-sim play [--viewer studio\|viser] [--port N]` | The playground: drive LW-v0 by hand |
-| `linker-sim gallery list` | The gallery's entries |
-| `linker-sim gallery info ENTRY` | An entry's description and licences |
-| `linker-sim gallery run ENTRY [--viewer studio\|viser] [--port N]` | Open an entry |
+| `linker-sim-mujoco doctor` | Checks the installation: versions, Warp and torch on the CPU, one simulated second (its real-time factor) |
+| `linker-sim-mujoco play [--viewer studio\|viser] [--port N]` | The playground: drive LW-v0 by hand |
+| `linker-sim-mujoco gallery list` | The gallery's entries |
+| `linker-sim-mujoco gallery info ENTRY` | An entry's description and licences |
+| `linker-sim-mujoco gallery run ENTRY [--viewer studio\|viser] [--port N]` | Open an entry |

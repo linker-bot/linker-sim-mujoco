@@ -13,8 +13,8 @@ import numpy as np
 import pytest
 import torch
 
-from linker_sim import arm, hand, physics
-from linker_sim.workstation import (
+from linker_sim_mujoco import arm, hand, physics
+from linker_sim_mujoco.workstation import (
     ARM_JOINTS,
     HAND_JOINTS,
     HOME,
@@ -38,18 +38,18 @@ def home(side, names):
 
 @pytest.mark.parametrize("env", [0, 1])
 def test_drive_reference_replays_in_closed_loop(env):
-    """linker-lab's recording, replayed through a station without limits: the left arm gets
+    """linker-sim-isaac's recording, replayed through a station without limits: the left arm gets
     the recorded per-step references (``stream="samples"``), the right arm the recorded
     Hermite points with velocities, the hands the recorded shaft targets. The measured joints
     and the written targets stay within 5e-6 rad (arm) and 1e-5 rad (hand) of the recording
     until the hands start pressing, and the hand within 0.02 rad while they press.
 
     Measured (MuJoCo 4.0.1): arm 1.7e-6, hand 3.8e-6 rad. The recording was made by
-    linker-lab's GPU engine in float32; MuJoCo computes in float64, so the trajectories part
+    linker-sim-isaac's GPU engine in float32; MuJoCo computes in float64, so the trajectories part
     by about float32 precision. In the last phase (from 3 s) the thumb presses against the
     index until the thumb-yaw drive reaches its torque guard (4.28 s) and pushes with a
-    constant 9 N·m: the thumb's position is then set by the contact, where linker-lab's engine
-    (Newton's collision detection) and MuJoCo's differ: 0.014 rad by the end. (linker-lab on
+    constant 9 N·m: the thumb's position is then set by the contact, where linker-sim-isaac's engine
+    (Newton's collision detection) and MuJoCo's differ: 0.014 rad by the end. (linker-sim-isaac on
     the GPU replays its own recording to 9.7e-4 rad there.)"""
     station = Station(
         floor=False,
@@ -87,7 +87,7 @@ def test_drive_reference_replays_in_closed_loop(env):
 @pytest.mark.parametrize("axis", [0, 1, 2], ids=["x", "y", "z"])
 def test_palm_point_pose_command_settles(axis):
     """Each palm point commanded 5 cm along one axis of its arm's base frame comes within 2 mm
-    in under 1 s (linker-lab on the GPU: 0.73 s; here 0.57-0.73 s) and ends within 0.1 mm."""
+    in under 1 s (linker-sim-isaac on the GPU: 0.73 s; here 0.57-0.73 s) and ends within 0.1 mm."""
     station = Station(
         arm_left=arm_action_cfg("left", command="pose", frame="palm"),
         arm_right=arm_action_cfg("right", command="pose", frame="palm"),
@@ -115,7 +115,7 @@ def test_hand_reopens_after_pressing_on_stops():
     motor keeps the full range); the hand closes onto the stops and presses, opens, turns the
     thumb yaw onto its stop and presses, and opens again. No drive is asked for more than its
     force limit less 1 N·m (the torque guard, motor model ``geared-shaft-v1``; the
-    written targets are :func:`linker_sim.arm.torque_guard`'s), and every joint opens again.
+    written targets are :func:`linker_sim_mujoco.arm.torque_guard`'s), and every joint opens again.
 
     Without the guard, on MuJoCo 4 a drive held at its limit loses its implicit damping,
     oscillates at the limit, and the motor model, which reads that as a load, stops the

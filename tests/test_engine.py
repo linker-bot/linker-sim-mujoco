@@ -3,7 +3,7 @@
 import subprocess
 import sys
 
-from linker_sim import engine
+from linker_sim_mujoco import engine
 
 
 def run(code: str) -> str:
@@ -14,7 +14,7 @@ def run(code: str) -> str:
 
 def test_import_starts_nothing():
     out = run(
-        "import sys, linker_sim, linker_sim.engine, linker_sim.cli, linker_sim.assets, linker_sim.physics, linker_sim.objects;"
+        "import sys, linker_sim_mujoco, linker_sim_mujoco.engine, linker_sim_mujoco.cli, linker_sim_mujoco.assets, linker_sim_mujoco.physics, linker_sim_mujoco.objects;"
         "print(sorted(m for m in ('mujoco', 'warp', 'torch', 'viser', 'mjviser') if m in sys.modules))"
     )
     assert out == "[]"
@@ -51,7 +51,7 @@ def test_one_simulated_second_holds_home_at_real_time():
 
 def test_doctor_passes():
     out = subprocess.run(
-        [sys.executable, "-m", "linker_sim.cli", "doctor"], capture_output=True, text=True
+        [sys.executable, "-m", "linker_sim_mujoco.cli", "doctor"], capture_output=True, text=True
     )
     assert out.returncode == 0, out.stdout + out.stderr
     assert "All checks passed." in out.stdout
@@ -59,6 +59,6 @@ def test_doctor_passes():
 
 def test_cli_help():
     out = subprocess.run(
-        [sys.executable, "-m", "linker_sim.cli", "--help"], capture_output=True, text=True, check=True
+        [sys.executable, "-m", "linker_sim_mujoco.cli", "--help"], capture_output=True, text=True, check=True
     ).stdout
     assert "doctor" in out

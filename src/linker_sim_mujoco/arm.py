@@ -29,7 +29,7 @@ Commands are joint positions [rad] (``command="joint"``) or a pose of a frame on
 (``command="pose"``: position [m] and quaternion x, y, z, w in the arm's base frame),
 converted to joint positions once per decision by one damped-least-squares step from the
 measured joint positions (as Isaac Lab's ``DifferentialIKController`` with
-``ik_method="dls"``, which linker-lab uses), on MuJoCo's Jacobian of the frame.
+``ik_method="dls"``, which linker-sim-isaac uses), on MuJoCo's Jacobian of the frame.
 
 Servo model (:func:`feed_forward` per decision, :func:`torque_guard` per physics step). LW-v0's
 position drives (Kp 16000 N·m/rad, Kd 600-614 N·m·s/rad, integrated implicitly)
@@ -63,7 +63,7 @@ generator (:func:`plan` and its Warp functions), :func:`feed_forward`,
 check; change them there first (``tools/check_copies.py`` compares them). The Warp kernels
 run on Warp's CPU device. New here: :class:`ArmActionCfg` is a plain description, and
 :class:`ArmAction` reads and writes MuJoCo's arrays instead of an Isaac Lab articulation;
-its steps are linker-lab's.
+its steps are linker-sim-isaac's.
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ import numpy as np
 import torch
 import warp as wp
 
-from linker_sim import assets, physics
+from linker_sim_mujoco import assets, physics
 
 # The public API (docs/api.md); every other name may change in any release.
 __all__ = ["ArmAction", "ArmActionCfg", "VELOCITY", "ACCELERATION", "JERK", "WRIST_OCTAGON", "TORQUE_GUARD_MARGIN"]
@@ -85,7 +85,7 @@ __all__ = ["ArmAction", "ArmActionCfg", "VELOCITY", "ACCELERATION", "JERK", "WRI
 wp.config.log_level = wp.LOG_WARNING  # no banner when Warp initializes
 
 if TYPE_CHECKING:
-    from linker_sim.workstation import Station
+    from linker_sim_mujoco.workstation import Station
 
 _CONTROLLER = assets.controller("left")  # controller.yaml has one set of limits for both arms
 
@@ -361,7 +361,7 @@ def torque_guard(requested, q, qd, kp, kd, cap, joints, out=None, margin: float 
 
     ``q``, ``qd``, ``kp``, ``kd``, ``cap`` are the articulation's float32 joint arrays (N, J)
     (Warp arrays or torch tensors); ``joints`` (K, int32) selects the driven columns: the
-    arm's seven, or a hand's six (``linker_sim.hand.HandAction``).
+    arm's seven, or a hand's six (``linker_sim_mujoco.hand.HandAction``).
     """
     wp.init()  # no-op once Warp is initialized
     out = torch.empty_like(requested) if out is None else out
@@ -500,9 +500,9 @@ def rate_limit(q, v, last, vmax, amax, jmax, dt: float):
 
 class ArmAction:
     """Joint or pose commands for one AR5 arm of a station, through the trajectory generator
-    or the Hermite stream, into the servo model. See :mod:`linker_sim.arm`.
+    or the Hermite stream, into the servo model. See :mod:`linker_sim_mujoco.arm`.
 
-    :class:`~linker_sim.workstation.Station` makes one per arm and calls it as linker-lab's
+    :class:`~linker_sim_mujoco.workstation.Station` makes one per arm and calls it as linker-sim-isaac's
     action manager does: :meth:`process_actions` once per decision, :meth:`apply_actions`
     before each physics step, :meth:`reset` after the station's reset. Tensors have one row
     (one station) and are on the CPU.
@@ -555,7 +555,7 @@ class ArmAction:
             self._offset = np.array(cfg.body_offset, dtype=np.float64)
         self.reset()
 
-    # -- the action interface (linker-lab's ActionTerm)
+    # -- the action interface (linker-sim-isaac's ActionTerm)
 
     @property
     def action_dim(self) -> int:
@@ -658,7 +658,7 @@ class ArmAction:
         launch on this action's buffers: the same kernel and arguments, without wrapping
         seven tensors anew every physics step (which made the guard most of the station's
         step time). Outputs into ``self._target``; float32 measured joint state, as
-        linker-lab's engine holds it."""
+        linker-sim-isaac's engine holds it."""
         wp.init()  # no-op once Warp is initialized
         arrays = [wp.from_torch(x) for x in (self._q, self._qd, self._kp, self._kd, self._cap, self._joints)]
         return [
@@ -749,7 +749,7 @@ class _Drives:
 
 @dataclass(kw_only=True)
 class ArmActionCfg:
-    """:class:`ArmAction`. ``linker_sim.workstation.arm_action_cfg`` fills in the names."""
+    """:class:`ArmAction`. ``linker_sim_mujoco.workstation.arm_action_cfg`` fills in the names."""
 
     asset_name: str
     """The arm unit: ``"left"`` or ``"right"``."""

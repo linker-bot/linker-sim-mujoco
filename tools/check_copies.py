@@ -17,28 +17,28 @@ COMMIT = "7b7a51b7cfd2bab46cf74946ccac39335a4a873e"  # linker-bot/linker-sim-isa
 ROOT = Path(__file__).resolve().parents[1]
 
 COPIES = {
-    "src/linker_sim/arm.py": (
+    "src/linker_sim_mujoco/arm.py": (
         "src/linker_sim_isaac/arm.py",
         "_CONTROLLER VELOCITY ACCELERATION JERK WRIST_OCTAGON TORQUE_GUARD_MARGIN F64 _vec7 _BISECTIONS _Profile "
         "_advance _velocity_change _profile _state_at _duration _travel _within _fastest_kernel "
         "_sample_kernel plan feed_forward _guard_kernel torque_guard hermite _project_kernel project "
         "_check",
     ),
-    "src/linker_sim/hand.py": ("src/linker_sim_isaac/hand.py", "SHAFTS PRESETS THUMB_OPPOSE_YAW thumb_oppose HandMotor"),
-    "src/linker_sim/assets.py": (
+    "src/linker_sim_mujoco/hand.py": ("src/linker_sim_isaac/hand.py", "SHAFTS PRESETS THUMB_OPPOSE_YAW thumb_oppose HandMotor"),
+    "src/linker_sim_mujoco/assets.py": (
         "src/linker_sim_isaac/assets.py",
         "NAME PARTS root path part_file sha256 scene part_pose _model home camera MOTOR_MODEL _data _unit_joints motor controller",
     ),
-    "src/linker_sim/physics.py": ("src/linker_sim_isaac/physics.py", "_option _size _flag PHYSICS_HZ DECISION_HZ DECIMATION SOLVER CAPACITY"),
-    "src/linker_sim/objects.py": (
+    "src/linker_sim_mujoco/physics.py": ("src/linker_sim_isaac/physics.py", "_option _size _flag PHYSICS_HZ DECISION_HZ DECIMATION SOLVER CAPACITY"),
+    "src/linker_sim_mujoco/objects.py": (
         "src/linker_sim_isaac/objects.py",
         "Part MATERIAL load_mesh table on_table _rotation",
     ),
-    "src/linker_sim/playground.py": (
+    "src/linker_sim_mujoco/playground.py": (
         "src/linker_sim_isaac/playground.py",
         "JOG_SPEED LEAD BOX CAMERA KEYS ACTIONS camera_axes jog",
     ),
-    "src/linker_sim/gallery.py": (
+    "src/linker_sim_mujoco/gallery.py": (
         "src/linker_sim_isaac/gallery.py",
         "FIELDS entries manifest cache_dir artifact_path",
     ),
@@ -83,14 +83,14 @@ COPIES = {
         "box test_box_mass_properties test_two_parts_add_up_like_one_body test_load_mesh test_table_and_placement",
     ),
 }
-"""linker-sim file -> (linker-lab file, the copied names: top-level, or ``Class.method``;
+"""linker-sim-mujoco file -> (linker-sim-isaac file, the copied names: top-level, or ``Class.method``;
 ``*``: every top-level one)."""
 
 CONSTANTS = {
     # HandActionCfg's option default is copied; the class around it is new (the motor
     # constants are linker-sim-assets' hands/o6/motor.yaml, read by assets.motor).
-    "src/linker_sim/hand.py": ("src/linker_sim_isaac/hand.py", "HandActionCfg", "normalized"),
-    "src/linker_sim/arm.py": (
+    "src/linker_sim_mujoco/hand.py": ("src/linker_sim_isaac/hand.py", "HandActionCfg", "normalized"),
+    "src/linker_sim_mujoco/arm.py": (
         "src/linker_sim_isaac/arm.py",
         "ArmActionCfg",
         "command interpolation stream limits body_name body_offset ik_damping",
@@ -138,7 +138,7 @@ def compare(checkout: Path) -> list[str]:
     for ours, (theirs, names) in COPIES.items():
         source = (ROOT / ours).read_text()
         mine = definitions(source)
-        lab = definitions(lab_file(checkout, theirs).decode().replace("linker_sim_isaac", "linker_sim").replace("linker-sim-isaac", "linker-lab"))
+        lab = definitions(lab_file(checkout, theirs).decode().replace("linker_sim_isaac", "linker_sim_mujoco").replace("linker-sim-isaac", "linker-sim-mujoco"))
         wanted = [n for n in lab if "." not in n] if names == "*" else names.split()
         for name in wanted:
             if name not in lab:

@@ -1,7 +1,7 @@
 """Show a station and a panel in a viewer: MuJoCo Studio (default) or viser.
 
-    from linker_sim import viewer
-    from linker_sim.viewer import Panel
+    from linker_sim_mujoco import viewer
+    from linker_sim_mujoco.viewer import Panel
     panel = Panel("Lesson 1")
     panel.button("Reset", station.reset, key="r")
     viewer.run(station, panel)                       # open http://127.0.0.1:8080/
@@ -22,7 +22,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from linker_sim.viewer.panel import KEYS, Axes, Panel, Sphere, _Text
+from linker_sim_mujoco.viewer.panel import KEYS, Axes, Panel, Sphere, _Text
 
 # The public API (docs/api.md); every other name may change in any release.
 __all__ = ["run", "Panel", "Sphere", "Axes", "KEYS", "Stats", "VIEWERS"]
@@ -78,11 +78,11 @@ _NAMES = {"studio": "MuJoCo Studio", "viser": "viser"}
 
 def _front_end(viewer: str, panel: Panel, **options):
     if viewer == "studio":
-        from linker_sim.viewer.studio import Studio
+        from linker_sim_mujoco.viewer.studio import Studio
 
         return Studio(panel, **options)
     if viewer == "viser":
-        from linker_sim.viewer.viser import Viser
+        from linker_sim_mujoco.viewer.viser import Viser
 
         return Viser(panel, **options)
     raise ValueError(f"viewer must be one of {VIEWERS}, not {viewer!r}")
@@ -90,7 +90,7 @@ def _front_end(viewer: str, panel: Panel, **options):
 
 def _loop(station, front, *, step=None, seconds: float | None = None, realtime: bool = True) -> Stats:
     """The loop of :func:`run`, for an opened front end (tests use it directly)."""
-    from linker_sim import physics
+    from linker_sim_mujoco import physics
 
     panel = front.panel
     step = step or station.step

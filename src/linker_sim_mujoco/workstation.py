@@ -1,13 +1,13 @@
 """LW-v0 on the CPU: the station, its actions, frames and observations.
 
 A :class:`Station` is one LW-v0 workstation simulated by MuJoCo: LW-v0's scene
-``lw_v0.xml`` (``linker_sim.assets``), loaded unchanged (the two arm units, the top camera
-and the support at their poses, the solver options of ``linker_sim.physics``, the home
-keyframe), plus a floor and any objects you add, and one action per arm and hand (``linker_sim.arm``,
-``linker_sim.hand``), as linker-lab's ``LWv0EnvCfg``:
+``lw_v0.xml`` (``linker_sim_mujoco.assets``), loaded unchanged (the two arm units, the top camera
+and the support at their poses, the solver options of ``linker_sim_mujoco.physics``, the home
+keyframe), plus a floor and any objects you add, and one action per arm and hand (``linker_sim_mujoco.arm``,
+``linker_sim_mujoco.hand``), as linker-sim-isaac's ``LWv0EnvCfg``:
 
-    from linker_sim import hand, objects
-    from linker_sim.workstation import Station, arm_action_cfg
+    from linker_sim_mujoco import hand, objects
+    from linker_sim_mujoco.workstation import Station, arm_action_cfg
     station = Station(objects={"box": objects.object_cfg(parts, 0.1, pos=...)},
                       arm_left=arm_action_cfg("left", command="pose", frame="palm"))
     station.step(hand_left=hand.PRESETS["close"])   # one decision: 8 physics steps, 1/60 s
@@ -15,7 +15,7 @@ keyframe), plus a floor and any objects you add, and one action per arm and hand
     pos, quat = station.palm_pose("left")
 
 The station frame is the arm-base frame: x forward over the table, z up; the table top is
-0.5 m below the origin. Quaternions are x, y, z, w, as in linker-lab. Pose commands are
+0.5 m below the origin. Quaternions are x, y, z, w, as in linker-sim-isaac. Pose commands are
 given in each arm's own base frame instead (the frame the real controller uses; see
 :meth:`Station.to_base`).
 
@@ -24,7 +24,7 @@ allowed for anything this module lacks. Writing to them is not supported: it byp
 drive models and may change in any release.
 
 Joint, body and frame names, :func:`arm_action_cfg` and :func:`hand_action_cfg` are
-linker-lab's (copied from linker-lab v1.0.0:src/linker_lab/workstation.py; change them
+linker-sim-isaac's (copied from linker-lab v1.0.0:src/linker_lab/workstation.py; change them
 there first). In MuJoCo every name of an arm unit is prefixed with its side, e.g.
 ``left/hand_lh_hand_base_link``.
 """
@@ -37,7 +37,7 @@ import mujoco
 import numpy as np
 import torch
 
-from linker_sim import arm, assets, hand, objects, physics
+from linker_sim_mujoco import arm, assets, hand, objects, physics
 
 # The public API (docs/api.md); every other name may change in any release.
 __all__ = ["Station", "RigidObject", "arm_action_cfg", "hand_action_cfg", "SIDES", "ARM_JOINTS", "HAND_JOINTS", "TCP_BODY", "PALM_BODY", "PALM_OFFSET", "HOME", "FLOOR_TOP"]
@@ -79,7 +79,7 @@ FLOOR_SIZE = (6.0, 6.0, 0.05)
 
 
 def arm_action_cfg(side: str, *, frame: str = "tcp", **options) -> arm.ArmActionCfg:
-    """An :class:`~linker_sim.arm.ArmActionCfg` for one arm of LW-v0.
+    """An :class:`~linker_sim_mujoco.arm.ArmActionCfg` for one arm of LW-v0.
 
     ``options`` are the action's options (``command``, ``interpolation``, ``stream``,
     ``limits``, ``ik_damping``). Pose commands (``command="pose"``) move ``frame``: ``"tcp"``,
@@ -97,7 +97,7 @@ def arm_action_cfg(side: str, *, frame: str = "tcp", **options) -> arm.ArmAction
 
 
 def hand_action_cfg(side: str, **options) -> hand.HandActionCfg:
-    """A :class:`~linker_sim.hand.HandActionCfg` for one hand of LW-v0 (``options``: e.g.
+    """A :class:`~linker_sim_mujoco.hand.HandActionCfg` for one hand of LW-v0 (``options``: e.g.
     ``normalized=True``)."""
     motor = assets.motor(side)
     return hand.HandActionCfg(asset_name=side, joint_names=list(motor["shafts"]), motor=motor, **options)
@@ -134,7 +134,7 @@ class RigidObject:
 
     def velocity(self) -> tuple[np.ndarray, np.ndarray]:
         """Linear velocity of the centre of mass [m/s] and angular velocity [rad/s] (3,),
-        station frame (as linker-lab's ``root_com_vel_w``)."""
+        station frame (as linker-sim-isaac's ``root_com_vel_w``)."""
         out = np.zeros(6)
         mujoco.mj_objectVelocity(
             self._station.model, self._station.data, mujoco.mjtObj.mjOBJ_BODY, self._body, out, 0
@@ -163,7 +163,7 @@ class RigidObject:
 class Station:
     """One LW-v0 workstation on the CPU.
 
-    ``objects``: name -> :func:`linker_sim.objects.object_cfg` / ``fixed_cfg``, added to the
+    ``objects``: name -> :func:`linker_sim_mujoco.objects.object_cfg` / ``fixed_cfg``, added to the
     scene as MuJoCo bodies of that name. ``floor``: a fixed floor at :data:`FLOOR_TOP`, so
     objects knocked off the table stay in view.
 
@@ -186,7 +186,7 @@ class Station:
         hand_left: hand.HandActionCfg | None = None,
         hand_right: hand.HandActionCfg | None = None,
     ):
-        from linker_sim import objects as objects_module
+        from linker_sim_mujoco import objects as objects_module
 
         extras = dict(objects or {})
         if floor:
@@ -237,9 +237,9 @@ class Station:
             name: (arm.ArmAction if name.startswith("arm") else hand.HandAction)(cfg, self)
             for name, cfg in cfgs.items()
         }
-        """The actions by name, in the order they are applied (linker-lab's): ``arm_left``,
-        ``arm_right`` (:class:`~linker_sim.arm.ArmAction`), ``hand_left``, ``hand_right``
-        (:class:`~linker_sim.hand.HandAction`), for reading their state."""
+        """The actions by name, in the order they are applied (linker-sim-isaac's): ``arm_left``,
+        ``arm_right`` (:class:`~linker_sim_mujoco.arm.ArmAction`), ``hand_left``, ``hand_right``
+        (:class:`~linker_sim_mujoco.hand.HandAction`), for reading their state."""
         self.reset()
 
     @property
@@ -265,10 +265,10 @@ class Station:
         hand_right: Sequence[float] | None = None,
     ) -> None:
         """One decision: each action takes its command, then the physics advances
-        :data:`~linker_sim.physics.DECIMATION` steps (1/60 s), each action writing its drive
+        :data:`~linker_sim_mujoco.physics.DECIMATION` steps (1/60 s), each action writing its drive
         targets before every step.
 
-        A command is a sequence of floats as linker-lab's action takes it: for an arm with
+        A command is a sequence of floats as linker-sim-isaac's action takes it: for an arm with
         joint commands 7 positions [rad] (14 with ``stream="points_velocity"``, 112 with
         ``"samples"``), with pose commands a position [m] and a quaternion x, y, z, w in the
         arm's base frame (:meth:`to_base`); for a hand 6 shaft targets (:data:`HAND_JOINTS`
@@ -281,7 +281,7 @@ class Station:
         commands = {"arm_left": arm_left, "arm_right": arm_right, "hand_left": hand_left, "hand_right": hand_right}
         for name, action in self.actions.items():
             command = commands[name]
-            if command is None:  # non-finite values keep the previous command (linker-lab's rule)
+            if command is None:  # non-finite values keep the previous command (linker-sim-isaac's rule)
                 command = torch.full((1, action.action_dim), torch.nan)
             else:
                 command = torch.as_tensor(np.asarray(command, dtype=np.float32)).reshape(1, -1)
@@ -303,7 +303,7 @@ class Station:
 
     def observe(self) -> np.ndarray:
         """Positions [rad] and velocities [rad/s] of the 13 driven joints of each unit (52,), as
-        linker-lab's ``LWv0EnvCfg``: left positions, right positions, left velocities, right
+        linker-sim-isaac's ``LWv0EnvCfg``: left positions, right positions, left velocities, right
         velocities; per unit :data:`ARM_JOINTS` then :data:`HAND_JOINTS`."""
         qpos, qvel = self.data.qpos[self._observed_qpos], self.data.qvel[self._observed_qvel]
         return np.concatenate((qpos, qvel))

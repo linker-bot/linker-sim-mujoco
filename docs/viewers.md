@@ -1,19 +1,19 @@
 # The two viewers: MuJoCo Studio and viser
 
-linker-sim shows a station in one of two viewers: **MuJoCo Studio**, the default, or
+linker-sim-mujoco shows a station in one of two viewers: **MuJoCo Studio**, the default, or
 **viser**, the backup. Both are installed. Both are web pages: the simulation runs on this
 computer's CPU, and your browser draws the scene. An interface is written once as a
 `viewer.Panel` and runs in either one:
 
 ```bash
-uv run linker-sim play                   # Studio
-uv run linker-sim play --viewer viser    # viser
+uv run linker-sim-mujoco play                   # Studio
+uv run linker-sim-mujoco play --viewer viser    # viser
 ```
 
 ```python
-from linker_sim import viewer
-from linker_sim.viewer import Panel
-from linker_sim.workstation import Station
+from linker_sim_mujoco import viewer
+from linker_sim_mujoco.viewer import Panel
+from linker_sim_mujoco.workstation import Station
 
 station = Station()
 panel = Panel("My lesson")
@@ -37,7 +37,7 @@ viewer.run(station, panel, viewer="viser")  # the same panel in viser
 
 **Choose viser** when Studio doesn't work on a computer or browser, when you need the
 drag handle, when pages are opened over a slow network, or when a MuJoCo update breaks
-Studio before linker-sim is fixed. Every feature of the playground and the gallery works
+Studio before linker-sim-mujoco is fixed. Every feature of the playground and the gallery works
 in both viewers, apart from the two marked **No** above.
 
 ## Speed
@@ -60,7 +60,7 @@ uses the GPU: in Chrome, `chrome://gpu` shows "Hardware accelerated" for WebGL.
 
 Both viewers listen on `127.0.0.1` only, so only this computer can open the page. Studio
 serves plain HTTP with no login, and its own docs call it a development tool. So
-linker-sim never exposes it to the network.
+linker-sim-mujoco never exposes it to the network.
 
 - **From another computer of yours:** forward the port over SSH, e.g.
   `ssh -L 8080:127.0.0.1:8080 <computer>`, then open `http://127.0.0.1:8080/` locally.
@@ -84,7 +84,7 @@ the simulation, with no console errors.
 ## When a Panel is not enough
 
 You may write a Studio or viser plugin directly, using their own APIs. That code then
-runs in that viewer only, and it is outside linker-sim's API: it may break when those
+runs in that viewer only, and it is outside linker-sim-mujoco's API: it may break when those
 packages change.
 
 ## Not tested yet

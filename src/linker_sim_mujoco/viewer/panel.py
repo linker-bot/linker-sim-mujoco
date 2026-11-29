@@ -2,7 +2,7 @@
 
 A :class:`Panel` lists what the interface offers: lines of text, buttons (each optionally
 on a key), lists to choose from, sliders, keys, held keys, markers drawn in the scene and
-a drag handle for a pose. It imports no viewer; ``linker_sim.viewer.run`` shows it in
+a drag handle for a pose. It imports no viewer; ``linker_sim_mujoco.viewer.run`` shows it in
 MuJoCo Studio or in viser:
 
     panel = Panel("Lesson 1")
@@ -19,12 +19,12 @@ The two viewers differ in two things (``docs/viewers.md``):
 
 - **Held keys** (:meth:`Panel.hold`): Studio reports how long a key is held. viser
   reports presses only, so there each press counts as the key held for a short tap
-  (``linker_sim.viewer.viser.TAP``, 0.1 s), extended by the keyboard's auto-repeat.
+  (``linker_sim_mujoco.viewer.viser.TAP``, 0.1 s), extended by the keyboard's auto-repeat.
 - **The drag handle** (:meth:`Panel.handle`) is drawn by viser only; Studio has no
   transform handle, so offer the same pose through keys or sliders too.
 
 Positions are in the station frame [m], quaternions x, y, z, w (as everywhere in
-linker-sim).
+linker-sim-mujoco).
 """
 
 from __future__ import annotations
@@ -105,11 +105,11 @@ class Panel:
     """One interface for a station: a titled panel of elements, shown in the order they
     are added, plus keys, held keys, markers and a drag handle.
 
-    Build it before ``linker_sim.viewer.run`` shows it: the elements are fixed while it
+    Build it before ``linker_sim_mujoco.viewer.run`` shows it: the elements are fixed while it
     runs (the text of a line, the markers and the handle's pose are not).
     """
 
-    def __init__(self, title: str = "linker-sim"):
+    def __init__(self, title: str = "linker-sim-mujoco"):
         self.title = title
         self.held: frozenset[str] = frozenset()
         """The keys of :meth:`hold` that are held down now, updated before every decision."""

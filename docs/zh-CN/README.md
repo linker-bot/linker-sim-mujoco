@@ -1,10 +1,10 @@
 # linker-sim-mujoco 快速入门
 
-仓库名为 `linker-sim-mujoco`，Python 发行包和命令行工具名为 `linker-sim`，Python 导入名为 `linker_sim`。
+仓库、Python 发行包和命令行工具统一使用 `linker-sim-mujoco`。在 Python 中使用 `import linker_sim_mujoco`。
 
-linker-sim 在普通电脑的 CPU 上用 MuJoCo 4 仿真一台 Linker 工作站 LW-v0（两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机），不需要 GPU。它使用工作站的驱动参数和控制器限位，并与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用同一套 LW-v0 资产。可读取相机位姿和标定参数，当前版本不生成相机图像。部署到真机前，请在实际工作站上验证任务表现。
+linker-sim-mujoco 在普通电脑的 CPU 上用 MuJoCo 4 仿真一台 Linker 工作站 LW-v0（两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机），不需要 GPU。它使用工作站的驱动参数和控制器限位，并与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用同一套 LW-v0 资产。可读取相机位姿和标定参数，当前版本不生成相机图像。部署到真机前，请在实际工作站上验证任务表现。
 
-linker-sim 首先是一个 Python 库，用来在上面开发课程和产品。它自带两个基于这个库的示例：手动操作机器人的 **playground**，以及运行预训练策略的 **gallery**。
+linker-sim-mujoco 首先是一个 Python 库，用来在上面开发课程和产品。它自带两个基于这个库的示例：手动操作机器人的 **playground**，以及运行预训练策略的 **gallery**。
 
 本页是中文快速入门，内容与英文文档对应：安装、检查、playground、gallery、第一节课。完整的接口说明见英文的 [API 参考](../api.md)，两个查看器的区别见 [viewers](../viewers.md)，电脑要求见 [requirements](../requirements.md)。英文文档是准确的版本；两者不一致时以英文为准。
 
@@ -18,7 +18,7 @@ cd linker-sim-mujoco
 ./install.sh
 ```
 
-`install.sh` 会在需要时把 uv（Python 包管理器）安装到 `~/.local/bin`，再把 Python 3.12 和所有依赖按 `uv.lock` 中锁定的版本安装到本目录的 `.venv` 中。uv 管理的 Python 和缓存也会保存在本目录以外；uv 安装程序还可能更新 shell 启动文件。最后它会运行 `linker-sim doctor`（见下一节）。
+`install.sh` 会在需要时把 uv（Python 包管理器）安装到 `~/.local/bin`，再把 Python 3.12 和所有依赖按 `uv.lock` 中锁定的版本安装到本目录的 `.venv` 中。uv 管理的 Python 和缓存也会保存在本目录以外；uv 安装程序还可能更新 shell 启动文件。最后它会运行 `linker-sim-mujoco doctor`（见下一节）。
 
 如果安装程序安装了 uv，当前终端还找不到它（`uv: command not found`）：打开一个新终端，或运行 `source ~/.local/bin/env`。
 
@@ -29,7 +29,7 @@ LW-v0 的机器人模型文件随安装一起装好：`uv.lock` 把它们锁定�
 ## 2. 检查
 
 ```bash
-uv run linker-sim doctor
+uv run linker-sim-mujoco doctor
 ```
 
 它检查已安装的版本，在 CPU 上运行 Warp 和 torch，并仿真 LW-v0 一秒钟。最后一项检查类似于：
@@ -46,7 +46,7 @@ All checks passed.
 ## 3. Playground：手动操作机器人
 
 ```bash
-uv run linker-sim play
+uv run linker-sim-mujoco play
 ```
 
 它会打印一个地址，例如 `http://127.0.0.1:8080/`。用浏览器打开，几秒后出现工作站，右手下方的桌上有一个 5 cm 的方块。终端中 Studio 自己的消息（"Model changed: the browser page reloads automatically."、浏览器连接的日志）是正常的。**先在场景中点击一下**，让页面接收键盘输入。然后：
@@ -65,7 +65,7 @@ uv run linker-sim play
 另一个查看器中的同一个 playground：
 
 ```bash
-uv run linker-sim play --viewer viser
+uv run linker-sim-mujoco play --viewer viser
 ```
 
 在 viser 中每按一次键，目标移动一小步（按住会重复），还可以用鼠标拖动目标的手柄。两个查看器的区别见 [viewers](../viewers.md)。
@@ -75,12 +75,12 @@ uv run linker-sim play --viewer viser
 ## 4. Gallery：预训练策略
 
 ```bash
-uv run linker-sim gallery list
-uv run linker-sim gallery info ycb-grasp
-uv run linker-sim gallery run ycb-grasp            # 或加 --viewer viser
+uv run linker-sim-mujoco gallery list
+uv run linker-sim-mujoco gallery info ycb-grasp
+uv run linker-sim-mujoco gallery run ycb-grasp            # 或加 --viewer viser
 ```
 
-首次运行 gallery 或第一节课时，会按 `policy-gallery/ycb-grasp/manifest.yaml` 下载策略和物体文件，校验 SHA-256，并缓存到 `${XDG_CACHE_HOME:-~/.cache}/linker-lab/gallery/ycb-grasp/`。文件校验通过后可复用，无需重复下载。
+首次运行 gallery 或第一节课时，会按 `policy-gallery/ycb-grasp/manifest.yaml` 下载策略和物体文件，校验 SHA-256，并缓存到 `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/ycb-grasp/`。文件校验通过后可复用，无需重复下载。
 
 在 `ycb-grasp` 中，从面板的列表里选择 31 个物体之一，按 **Drop**：物体落在桌面左半部分的随机位置；停稳后按 **Grasp**。左臂和左手把它抓起并举高 15 cm，面板显示是否抓取成功。**Reset** 清空桌面。
 
@@ -93,8 +93,8 @@ uv run linker-sim gallery run ycb-grasp            # 或加 --viewer viser
 ```python
 import numpy as np
 
-from linker_sim import hand
-from linker_sim.workstation import Station, arm_action_cfg
+from linker_sim_mujoco import hand
+from linker_sim_mujoco.workstation import Station, arm_action_cfg
 
 station = Station(arm_left=arm_action_cfg("left", command="pose", frame="palm"))
 pos, quat = station.palm_pose("left")  # 手掌点，工作站坐标系
@@ -132,9 +132,9 @@ uv run python examples/pick_up_a_box.py --check          # 不开查看器：放
 面板只需写一次：
 
 ```python
-from linker_sim import viewer
-from linker_sim.viewer import Panel
-from linker_sim.workstation import Station
+from linker_sim_mujoco import viewer
+from linker_sim_mujoco.viewer import Panel
+from linker_sim_mujoco.workstation import Station
 
 station = Station()
 panel = Panel("我的课程")
@@ -152,7 +152,7 @@ panel.button("复位", station.reset, key="r")
 
 | 现象 | 处理 |
 | --- | --- |
-| `install.sh: linker-sim needs a Mac with Apple Silicon` | 不支持 Intel 芯片的 Mac |
+| `install.sh: linker-sim-mujoco needs a Mac with Apple Silicon` | 不支持 Intel 芯片的 Mac |
 | `glibc ... is too old` | 使用更新的 Linux：x86_64 上 Ubuntu 20.04 及以上，ARM64 上 22.04 及以上 |
 | gallery 下载失败 | 按错误消息中的 URL 和目标路径手动下载；若需认证，使用已认证的客户端下载。文件的 SHA-256 仍会校验 |
 | `doctor` 仿真检查失败或低于 1× | 电脑太慢或太忙：关闭其他程序后重试，并反馈结果 |
@@ -161,4 +161,4 @@ panel.button("复位", station.reset, key="r")
 | 按键没有反应 | 先在场景中点击一下。Studio 中可能有另一个标签页占用了面板：关闭它，或点 "Steal control" |
 | 指定 `--port N` 后 Studio 提示 `Port N is already in use` | 换一个端口，或去掉 `--port`，自动使用从 8080 开始的第一个空闲端口。viser 会自动换到下一个空闲端口，请看它打印的地址 |
 
-反馈问题时，请附上 `uv run linker-sim doctor` 的输出。测试一台电脑时要记录哪些信息，见 [requirements](../requirements.md#testing-a-computer)。
+反馈问题时，请附上 `uv run linker-sim-mujoco doctor` 的输出。测试一台电脑时要记录哪些信息，见 [requirements](../requirements.md#testing-a-computer)。

@@ -1,6 +1,6 @@
 ---
 name: Question
-about: Ask a usage or setup question about linker-sim
+about: Ask a usage or setup question about linker-sim-mujoco
 title: "[Question] "
 labels:
   - question
@@ -9,7 +9,7 @@ assignees: []
 
 ## What you're trying to do
 
-<!-- Describe your goal (e.g. composing a new workstation, replaying a bag, training a policy). -->
+<!-- Describe your goal (e.g. running the playground, adding an object, trying a gallery policy). -->
 
 ## What you've tried
 

@@ -1,7 +1,7 @@
-"""The playground and the viewer-neutral parts of ``linker_sim.viewer``, without a browser.
+"""The playground and the viewer-neutral parts of ``linker_sim_mujoco.viewer``, without a browser.
 
 The playground is driven by setting the keys its panel reports as held, as a viewer would,
-with linker-lab's self-test script (``linker_lab.playground.SELFTEST``) and pass marks.
+with linker-sim-isaac's self-test script (``linker_lab.playground.SELFTEST``) and pass marks.
 """
 
 import time
@@ -9,8 +9,8 @@ import time
 import numpy as np
 import pytest
 
-from linker_sim import hand, physics, playground, viewer, workstation
-from linker_sim.viewer import Axes, Panel, Sphere
+from linker_sim_mujoco import hand, physics, playground, viewer, workstation
+from linker_sim_mujoco.viewer import Axes, Panel, Sphere
 
 HZ = physics.DECISION_HZ
 
@@ -47,7 +47,7 @@ def settle_time(pg, side, limit=2.0):
 
 
 def test_keys_move_the_goal_and_the_arm_follows(pg):
-    """linker-lab's self-test: 1 s of L moves the right palm 10 cm to the camera's right,
+    """linker-sim-isaac's self-test: 1 s of L moves the right palm 10 cm to the camera's right,
     0.6 s of Shift+J turns it 17 degrees, 3 pinches (within 3 s), Tab and 0.5 s of U move the left palm
     5 cm up, R resets; every move settles within 2 s."""
     pg.reset()
