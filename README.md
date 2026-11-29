@@ -79,9 +79,9 @@ see [Migration from 0.1](docs/migration.md).
 ## Develop
 
 ```bash
-uv sync --locked
-uv run ruff check .
-uv run pytest
+uv sync --locked --group dev
+uv run --group dev ruff check .
+uv run --group dev pytest
 ```
 
 - The tests are linker-sim's acceptance checks: LW-v0 loads unchanged, home holds, the
