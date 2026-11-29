@@ -1,7 +1,7 @@
 # Migration from 0.1
 
 Version 1.0 replaces the multi-robot workspace with one LW-v0 workstation. It is a
-breaking API change. The previous workspace remains available at tag `v0.1.0`;
+breaking API change. The previous workspace remains available at [tag `v0.1.0`](https://github.com/linker-bot/linker-sim-mujoco/tree/v0.1.0);
 existing scripts cannot be used unchanged.
 
 ## Installation and assets
