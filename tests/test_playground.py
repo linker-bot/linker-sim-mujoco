@@ -1,7 +1,7 @@
 """The playground and the viewer-neutral parts of ``linker_sim_mujoco.viewer``, without a browser.
 
 The playground is driven by setting the keys its panel reports as held, as a viewer would,
-with linker-sim-isaac's self-test script (``linker_lab.playground.SELFTEST``) and pass marks.
+with linker-sim-isaac's self-test script (``linker_sim_isaac.playground.SELFTEST``) and pass marks.
 """
 
 import time

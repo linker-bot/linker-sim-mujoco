@@ -50,7 +50,7 @@ model is built. The ones not on the table are parked below the floor, 0.6 m apar
 fall together, side by side, with nothing below them; one of them is put back each
 decision, so none falls more than about 2 m and none ever touches anything.
 
-Ported from linker-lab v1.0.0:policy-gallery/ycb-grasp/play.py, with the same artifacts.
+Ported from linker-sim-isaac v2.0.0:policy-gallery/ycb-grasp/play.py, with the same artifacts.
 Copied unchanged (``tools/check_copies.py`` compares them): the constants but
 :data:`PARKING`, the artifact loaders, the policy, the arm kinematics, ``parking``,
 ``merged``, and the episode's logic and plans (``GraspScene.press``, ``_drop``, ``_grasp``,

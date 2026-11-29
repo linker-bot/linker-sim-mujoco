@@ -1,6 +1,6 @@
 """The physics settings LW-v0 is simulated with.
 
-Copied from linker-lab v1.0.0:src/linker_lab/physics.py (the values, read from
+Copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/physics.py (the values, read from
 ``lw_v0.xml``); change them there first. linker-sim-isaac turns them into Isaac Lab's solver
 configuration. linker-sim-mujoco needs no configuration: MuJoCo reads the same options from
 ``lw_v0.xml`` when the station loads it.

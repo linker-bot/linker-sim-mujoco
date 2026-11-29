@@ -62,7 +62,7 @@ steps in which a limit changed the command, or the jerk was exceeded), so a poli
 on infeasible motion is visible. ``limits=None`` turns all of this off; it needs
 ``interpolation=False``, as the generator *is* the limits.
 
-Copied from linker-lab v1.0.0:src/linker_lab/arm.py: the constants, the trajectory
+Copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/arm.py: the constants, the trajectory
 generator (:func:`plan` and its Warp functions), :func:`feed_forward`,
 :func:`torque_guard`, :func:`hermite`, :func:`project`, :func:`rate_limit` and the option
 check; change them there first (``tools/check_copies.py`` compares them). The Warp kernels

@@ -13,7 +13,7 @@ and wrote (the arm reference, the requested and the guarded position targets of 
 drives' gains and force limits as the engine holds them. Feeding the recorded inputs to the
 code must give the recorded outputs.
 
-Copied from linker-lab v1.0.0:tests/test_drive_reference.py; change it there first.
+Copied from linker-sim-isaac v2.0.0:tests/test_drive_reference.py; change it there first.
 The reference file is linker-sim-isaac's too. Closed-loop replays through a station are in
 ``tests/test_actions.py``.
 """

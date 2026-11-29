@@ -3,7 +3,7 @@
 LW-v0 provides camera pose and calibration metadata. This backend does not produce camera frames. Validate policy performance on the physical workstation before deployment.
 
 This page is linker-sim-mujoco's public API: the modules, names and members listed here. From
-1.0 they follow semantic versions:
+2.0.0 they follow semantic versions:
 
 - a change that breaks code using them is a new major version;
 - a name to be removed first warns for one minor release;
@@ -417,12 +417,13 @@ Pretrained policies that run on LW-v0 (`linker-sim-mujoco gallery`).
 **An entry** is a folder in the repository's `policy-gallery/` with two files:
 - `manifest.yaml`: `name` (the folder's name), `version`, `title`, `description`,
   `license`, `linker_sim_mujoco` (the linker-sim-mujoco versions it runs on, a version specifier such as
-  `">=1.0,<2"`) and `artifacts` (file name → `url` and `sha256`).
+  `">=2.0,<3"`) and `artifacts` (file name → `url` and `sha256`).
 - `play.py`: `run(artifacts, viewer="studio", port=0)`, which opens the entry's scene with
   `viewer.run`; `artifacts` maps each file name to its path.
 
 The files are cached in `~/.cache/linker-sim-mujoco/gallery/<entry>/`. A
-file put there by hand is used if its sha256 matches.
+file put there by hand is used if its sha256 matches. A file linker-sim-isaac has already
+downloaded (`~/.cache/linker-sim-isaac/gallery/<entry>/`) is copied from there.
 
 ### `entries()`
 

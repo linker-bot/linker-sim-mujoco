@@ -1,6 +1,6 @@
 """Objects: mass properties, placement, and what MuJoCo builds from a config.
 
-The first five tests are copied from linker-lab v1.0.0:tests/test_objects.py.
+The first five tests are copied from linker-sim-isaac v2.0.0:tests/test_objects.py.
 """
 
 import mujoco

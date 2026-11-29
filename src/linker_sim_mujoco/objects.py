@@ -17,7 +17,7 @@ move: a shelf, a bin, the floor) with the same material. ``Station`` adds them t
 as MuJoCo bodies. Poses are in the station frame (the arm-base frame of LW-v0: x forward
 over the table, z up); quaternions are x, y, z, w, as in linker-sim-isaac.
 
-Copied from linker-lab v1.0.0:src/linker_lab/objects.py: ``MATERIAL``, ``load_mesh``,
+Copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/objects.py: ``MATERIAL``, ``load_mesh``,
 ``mass_properties``, the inertia check, ``table`` and ``on_table``; change them there
 first. New here: the configs are plain descriptions, and ``_add_to_spec`` builds the
 MuJoCo body instead of a USD file.

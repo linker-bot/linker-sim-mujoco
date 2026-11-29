@@ -1,6 +1,6 @@
 """The arm's trajectory generator against Ruckig, its limits, and the servo model (CPU).
 
-Copied from linker-lab v1.0.0:tests/test_arm.py; change it there first."""
+Copied from linker-sim-isaac v2.0.0:tests/test_arm.py; change it there first."""
 
 import numpy as np
 import pytest

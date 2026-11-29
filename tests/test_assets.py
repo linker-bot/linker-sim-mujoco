@@ -1,6 +1,6 @@
 """LW-v0's files from the package.
 
-Copied from linker-lab v1.0.0:tests/test_assets.py (the tests that do not convert to USD;
+Copied from linker-sim-isaac v2.0.0:tests/test_assets.py (the tests that do not convert to USD;
 linker-sim-mujoco does not use USD); change them there first.
 """
 
