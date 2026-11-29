@@ -1,6 +1,12 @@
 ![LinkerBot and MuJoCo banner](docs/images/banner.png)
 
-# linker-sim
+# linker-sim-mujoco
+
+| Interface | Name |
+| --- | --- |
+| Repository | `linker-sim-mujoco` |
+| Python distribution and CLI | `linker-sim` |
+| Python import | `linker_sim` |
 
 > **linker-sim has been rebuilt** (1.0): it now simulates one Linker workstation, LW-v0, on
 > MuJoCo 4.0, the current major release of the MuJoCo physics engine. The previous

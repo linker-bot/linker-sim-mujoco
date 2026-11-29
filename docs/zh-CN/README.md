@@ -1,4 +1,6 @@
-# linker-sim 快速入门
+# linker-sim-mujoco 快速入门
+
+仓库名为 `linker-sim-mujoco`，Python 发行包和命令行工具名为 `linker-sim`，Python 导入名为 `linker_sim`。
 
 linker-sim 在普通电脑的 CPU 上用 MuJoCo 4 仿真一台 Linker 工作站 LW-v0（两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机），不需要 GPU。它的机器人模型文件、驱动模型、控制器限位和物理参数都与公司的 GPU 仿真器 linker-lab 相同，行为与真机一致。
 
