@@ -12,8 +12,8 @@ disk, and a browser. No GPU is needed for the simulation. See
 Get the repository, then run its installer:
 
 ```bash
-git clone https://github.com/linker-bot/linker-sim
-cd linker-sim
+git clone https://github.com/linker-bot/linker-sim-mujoco.git
+cd linker-sim-mujoco
 ./install.sh
 ```
 

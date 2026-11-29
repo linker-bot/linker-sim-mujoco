@@ -6,7 +6,7 @@
 > MuJoCo 4.0, the current major release of the MuJoCo physics engine. The previous
 > multi-robot workspace (AR5, P7 and A7-lite arms; L6, O6, L25 and L30 hands; the asset
 > composer and telemetry replay) is no longer maintained and remains available at tag
-> [`v0.1.0`](https://github.com/linker-bot/linker-sim/tree/v0.1.0).
+> [`v0.1.0`](https://github.com/linker-bot/linker-sim-mujoco/tree/v0.1.0).
 
 One Linker workstation, LW-v0 (two AR5 arms with O6 hands, a table and cameras), behaving
 like the real robot, simulated with MuJoCo 4 on an ordinary CPU. No GPU needed.
@@ -21,7 +21,7 @@ The gallery's policy weights are for research use only (see [the gallery](docs/g
 [中文快速入门](docs/zh-CN/README.md)
 
 ```bash
-git clone https://github.com/linker-bot/linker-sim && cd linker-sim
+git clone https://github.com/linker-bot/linker-sim-mujoco.git && cd linker-sim-mujoco
 ./install.sh                              # macOS (Apple Silicon) or Linux; installs everything into .venv
 uv run linker-sim doctor                  # checks the installation and this computer's speed
 uv run linker-sim play                    # drive LW-v0 in your browser (MuJoCo Studio)

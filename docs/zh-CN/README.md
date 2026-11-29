@@ -11,8 +11,8 @@ linker-sim 首先是一个 Python 库，用来在上面开发课程和产品。�
 需要：搭载 Apple Silicon 的 Mac，或 x86_64 / ARM64 的 Linux 电脑；约 2 GB 磁盘空间；一个浏览器。仿真本身不需要 GPU。不支持 Intel 芯片的 Mac（MuJoCo 4 没有对应版本），本版本也不支持 Windows。
 
 ```bash
-git clone https://github.com/linker-bot/linker-sim
-cd linker-sim
+git clone https://github.com/linker-bot/linker-sim-mujoco.git
+cd linker-sim-mujoco
 ./install.sh
 ```
 
