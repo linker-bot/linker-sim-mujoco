@@ -22,7 +22,7 @@ one reference (q_ref, v_ref) per physics step (480 Hz):
     ``"points"`` (7 joint positions; the point's velocity is the finite difference to the
     previous point, so the path never stops at a point), ``"points_velocity"`` (positions
     and velocities, 14 values), or ``"samples"`` (the 8 per-step positions, then the 8
-    per-step velocities: 112 values, used as given). Consecutive points are joined by a
+    per-step velocities: 112 values, subject to ``limits``). Consecutive points are joined by a
     cubic Hermite curve.
 
 Commands are joint positions [rad] (``command="joint"``) or a pose of a frame on the arm
@@ -51,6 +51,11 @@ position               goal and reference projected       point and reference
 velocity, acceleration respected by the generator         per-step reference rate-limited
 jerk                   respected by the generator         counted, not enforced
 =====================  =================================  ==========================
+
+With your own path, at a joint range or the wrist octagon the position limit wins: the
+reference stops on the boundary, faster than the acceleration limit if it comes too fast,
+and the stream continues from the velocity and acceleration it actually had. Supplied
+stream velocities are also clamped to the speed limits.
 
 Every intervention is counted in :attr:`ArmAction.limit_hits` (decisions plus physics
 steps in which a limit changed the command, or the jerk was exceeded), so a policy relying
@@ -106,15 +111,19 @@ TORQUE_GUARD_MARGIN = 1.0
 #
 # One joint, state (p, v, a), goal g at rest. The time-optimal jerk-limited motion to g
 # has 7 phases of constant jerk: change the velocity to a peak vp (jerk +-J, 0, -+J;
-# acceleration limited to A), cruise at vp, change the velocity back to 0. Its travel
-# grows with vp, so vp is found by bisection: vp = +-V with a cruise if even the fastest
-# peak does not overshoot, else the vp whose travel without cruise is exactly g - p.
+# acceleration limited to A), cruise at vp, change the velocity back to 0. vp = +-V with
+# a cruise if even the fastest peak does not overshoot. Otherwise vp is a peak whose
+# travel without cruise is exactly g - p, or the velocity the joint coasts at once its
+# acceleration is ramped to 0, with a cruise; while the joint moves, travel is not
+# monotone in vp, so _fastest compares the candidates (see there).
 # The joints are then synchronized: every joint is slowed to the slowest one's
 # duration T by lowering its peak velocity (and cruising longer) until it takes T.
 
 F64 = wp.float64
 _vec7 = wp.types.vector(length=7, dtype=wp.float64)
 _BISECTIONS = 50  # vp to 2^-50 of its range
+_PROFILE_INTERVALS = 8  # per side of the coast velocity
+_PROFILE_INTERVAL_FRACTION = 1.0 / _PROFILE_INTERVALS
 
 
 @wp.struct
@@ -191,6 +200,19 @@ def _travel(v0: F64, a0: F64, vp: F64, amax: F64, jmax: F64) -> wp.vec2d:
 
 
 @wp.func
+def _travel_root(e: F64, v0: F64, a0: F64, lo: F64, hi: F64, amax: F64, jmax: F64) -> F64:
+    """One bracketed travel root; either increasing or decreasing branches are valid."""
+    below = _travel(v0, a0, lo, amax, jmax)[0] <= e
+    for _ in range(_BISECTIONS):
+        mid = F64(0.5) * (lo + hi)
+        if (_travel(v0, a0, mid, amax, jmax)[0] <= e) == below:
+            lo = mid
+        else:
+            hi = mid
+    return F64(0.5) * (lo + hi)
+
+
+@wp.func
 def _fastest(e: F64, v0: F64, a0: F64, vmax: F64, amax: F64, jmax: F64) -> wp.vec3d:
     """Peak velocity, cruise time and duration of the time-optimal motion over distance e."""
     zero = F64(0.0)
@@ -203,16 +225,49 @@ def _fastest(e: F64, v0: F64, a0: F64, vmax: F64, amax: F64, jmax: F64) -> wp.ve
         elif e <= down[0]:
             result = wp.vec3d(-vmax, (e - down[0]) / (-vmax), down[1] + (e - down[0]) / (-vmax))
         else:
-            lo = -vmax
-            hi = vmax
-            for _ in range(_BISECTIONS):
-                mid = F64(0.5) * (lo + hi)
-                if _travel(v0, a0, mid, amax, jmax)[0] < e:
-                    lo = mid
-                else:
-                    hi = mid
-            vp = F64(0.5) * (lo + hi)
-            result = wp.vec3d(vp, zero, _travel(v0, a0, vp, amax, jmax)[1])
+            # Travel is not monotone in vp while the joint moves, so the motion can have
+            # several roots. The velocity change reverses at the coast velocity; on each
+            # side of it, scan for the intervals where travel crosses e and solve the one
+            # whose ends are fastest; the faster of the two is the fastest root.
+            split = wp.clamp(v0 + a0 * wp.abs(a0) / (F64(2.0) * jmax), -vmax, vmax)
+            result = wp.vec3d(zero, zero, F64(1.0e30))
+            for side in range(2):
+                start = -vmax
+                end = split
+                if side == 1:
+                    start = split
+                    end = vmax
+                best = F64(1.0e30)
+                best_lo = start
+                best_hi = start
+                lo = start
+                at_lo = _travel(v0, a0, lo, amax, jmax)
+                for i in range(_PROFILE_INTERVALS):
+                    hi = start + (end - start) * F64(i + 1) * F64(_PROFILE_INTERVAL_FRACTION)
+                    at_hi = _travel(v0, a0, hi, amax, jmax)
+                    if (at_lo[0] <= e and e <= at_hi[0]) or (at_hi[0] <= e and e <= at_lo[0]):
+                        if wp.min(at_lo[1], at_hi[1]) < best:
+                            best = wp.min(at_lo[1], at_hi[1])
+                            best_lo = lo
+                            best_hi = hi
+                    lo = hi
+                    at_lo = at_hi
+                if best < F64(1.0e30):
+                    vp = _travel_root(e, v0, a0, best_lo, best_hi, amax, jmax)
+                    duration = _travel(v0, a0, vp, amax, jmax)[1]
+                    if duration < result[2]:
+                        result = wp.vec3d(vp, zero, duration)
+            if result[2] == F64(1.0e30):  # e lies between travel(-vmax) and travel(vmax)
+                vp = _travel_root(e, v0, a0, -vmax, vmax, amax, jmax)
+                result = wp.vec3d(vp, zero, _travel(v0, a0, vp, amax, jmax)[1])
+        # Ramping the current acceleration to zero and coasting is also feasible, and keeps
+        # a moving joint's cruise instead of braking and accelerating again near its goal.
+        coast = v0 + a0 * wp.abs(a0) / (F64(2.0) * jmax)
+        if coast != zero and wp.abs(coast) <= vmax:
+            travel = _travel(v0, a0, coast, amax, jmax)
+            duration = (e - travel[0]) / coast
+            if duration >= zero and travel[1] + duration < result[2]:
+                result = wp.vec3d(coast, duration, travel[1] + duration)
     return result
 
 
@@ -454,45 +509,114 @@ def _rate_limit_kernel(
     amax: wp.array(dtype=F64),
     jmax: wp.array(dtype=F64),
     dt: F64,
-    hit: wp.array2d(dtype=wp.int32),
+    lower: wp.array(dtype=F64),
+    upper: wp.array(dtype=F64),
+    corners: wp.array2d(dtype=F64),
+    position_limits: wp.int32,
+    hit: wp.array(dtype=wp.int32),
 ):
-    n, j = wp.tid()
-    last_q = last[n, j, 0]
-    last_v = last[n, j, 1]  # finite-difference velocity of the last step
-    last_a = last[n, j, 2]
+    n = wp.tid()
+    previous = _vec7()
+    previous_v = _vec7()
+    previous_a = _vec7()
+    for j in range(7):
+        previous[j] = last[n, j, 0]
+        previous_v[j] = last[n, j, 1]
+        previous_a[j] = last[n, j, 2]
     changed = wp.int32(0)
     for k in range(q.shape[1]):
-        wanted = (q[n, k, j] - last_q) / dt
-        vel = wp.clamp(wp.clamp(wanted, -vmax[j], vmax[j]), last_v - amax[j] * dt, last_v + amax[j] * dt)
-        if vel != wanted:
+        candidate = _vec7()
+        velocity = _vec7()
+        modified = _vec7()
+        for j in range(7):
+            wanted = (q[n, k, j] - previous[j]) / dt
+            speed = wp.clamp(
+                wp.clamp(wanted, -vmax[j], vmax[j]),
+                previous_v[j] - amax[j] * dt, previous_v[j] + amax[j] * dt,
+            )
+            candidate[j] = q[n, k, j]
+            velocity[j] = wp.clamp(v[n, k, j], -vmax[j], vmax[j])
+            if velocity[j] != v[n, k, j]:
+                changed = 1
+            if speed != wanted:
+                candidate[j] = previous[j] + speed * dt
+                modified[j] = F64(1.0)
+                changed = 1
+        # Restrict the whole step to the convex feasible region. Unlike projecting a
+        # completed batch, this keeps the next sample's velocity state consistent.
+        fraction = F64(1.0)
+        if position_limits != 0:
+            for j in range(7):
+                delta = candidate[j] - previous[j]
+                if candidate[j] > upper[j] and delta > F64(0.0):
+                    fraction = wp.min(fraction, (upper[j] - previous[j]) / delta)
+                if candidate[j] < lower[j] and delta < F64(0.0):
+                    fraction = wp.min(fraction, (lower[j] - previous[j]) / delta)
+            for edge in range(8):
+                ax = corners[edge, 0]
+                ay = corners[edge, 1]
+                ex = corners[(edge + 1) % 8, 0] - ax
+                ey = corners[(edge + 1) % 8, 1] - ay
+                before = ex * (previous[6] - ay) - ey * (previous[5] - ax)
+                after = ex * (candidate[6] - ay) - ey * (candidate[5] - ax)
+                if after > F64(0.0) and after > before:
+                    fraction = wp.min(fraction, -before / (after - before))
+            fraction = wp.clamp(fraction, F64(0.0), F64(1.0))
+        if fraction < F64(1.0):
             changed = 1
-            q[n, k, j] = last_q + vel * dt
-            v[n, k, j] = vel
-        acc = (vel - last_v) / dt
-        if wp.abs(acc - last_a) > jmax[j] * dt * F64(1.000000001):  # jerk: counted only
-            changed = 1
-        last_q = q[n, k, j]
-        last_v = vel
-        last_a = acc
-    last[n, j, 0] = last_q
-    last[n, j, 1] = last_v
-    last[n, j, 2] = last_a
-    hit[n, j] = changed
+        for j in range(7):
+            final = candidate[j]
+            if fraction < F64(1.0):
+                final = previous[j] + fraction * (candidate[j] - previous[j])
+            speed = (final - previous[j]) / dt
+            acceleration = (speed - previous_v[j]) / dt
+            if modified[j] != F64(0.0) or fraction < F64(1.0):
+                velocity[j] = speed
+            if wp.abs(acceleration) > amax[j] * F64(1.000000001):
+                changed = 1  # a boundary stop takes priority over acceleration
+            if wp.abs(acceleration - previous_a[j]) > jmax[j] * dt * F64(1.000000001):
+                changed = 1
+            q[n, k, j] = final
+            v[n, k, j] = velocity[j]
+            previous[j] = final
+            previous_v[j] = speed
+            previous_a[j] = acceleration
+    for j in range(7):
+        last[n, j, 0] = previous[j]
+        last[n, j, 1] = previous_v[j]
+        last[n, j, 2] = previous_a[j]
+    hit[n] = changed
 
 
-def rate_limit(q, v, last, vmax, amax, jmax, dt: float):
-    """The servo-mode limits on per-step references q, v (N, S, 7), in place: each step's
-    finite-difference velocity limited to ``vmax`` and its change to ``amax``·dt; the jerk
-    is only counted. ``last`` (N, 7, 3) holds the last step's position, finite-difference
-    velocity and acceleration and is updated. Returns where a limit acted (bool, N)."""
-    wp.init()  # no-op once Warp is initialized
-    hit = torch.empty(q.shape[0], 7, device=q.device, dtype=torch.int32)
+def rate_limit(q, v, last, vmax, amax, jmax, dt: float, lower=None, upper=None):
+    """Limit stream references in place, including supplied feed-forward speeds.
+
+    Per-step position differences obey velocity and acceleration limits. Supplied
+    velocities are bounded by ``vmax``; when a position is changed, its velocity is
+    replaced by the actual finite difference. Optional ``lower``/``upper`` also enforce
+    joint ranges and the wrist octagon (the previous position must be feasible).
+    At a boundary, position safety takes priority over acceleration and jerk: the step
+    is shortened, the intervention counted, and ``last`` records the resulting position,
+    finite-difference velocity and acceleration, not the rejected candidate.
+    Returns where a limit acted (bool, N). Jerk violations are counted, not enforced.
+    """
+    wp.init()
+    if (lower is None) != (upper is None):
+        raise ValueError("give both lower and upper, or neither")
+    hit = torch.empty(q.shape[0], device=q.device, dtype=torch.int32)
     device = wp.device_from_torch(q.device)
-    wp.launch(_rate_limit_kernel, dim=(q.shape[0], 7),
-              inputs=[wp.from_torch(x) for x in (q, v, last, vmax, amax, jmax)] + [float(dt)],
-              outputs=[wp.from_torch(hit)], device=device,
-              stream=wp.stream_from_torch(q.device) if device.is_cuda else None)
-    return hit.any(-1)
+    bounded = lower is not None
+    if not bounded:
+        lower, upper = torch.zeros_like(vmax), torch.zeros_like(vmax)
+    corners = torch.tensor(WRIST_OCTAGON, device=q.device, dtype=torch.float64)
+    wp.launch(
+        _rate_limit_kernel, dim=q.shape[0],
+        inputs=[wp.from_torch(x) for x in (q, v, last, vmax, amax, jmax)]
+        + [float(dt), wp.from_torch(lower), wp.from_torch(upper), wp.from_torch(corners), int(bounded)],
+        outputs=[wp.from_torch(hit)], device=device,
+        stream=wp.stream_from_torch(q.device) if device.is_cuda else None,
+    )
+    return hit.bool()
 
 
 # ------------------------------------------------------------- action
@@ -613,7 +737,10 @@ class ArmAction:
             hits |= changed.any(-1)
             if not self.cfg.interpolation:
                 ref_v = ref_v.contiguous()
-                hits |= rate_limit(ref_q, ref_v, self._last, self._vmax, self._amax, self._jmax, self._dt)
+                hits |= rate_limit(
+                    ref_q, ref_v, self._last, self._vmax, self._amax, self._jmax, self._dt,
+                    self._lower, self._upper,
+                )
         self._ref_q, self._ref_v = ref_q, ref_v
         self._requested.copy_(feed_forward(ref_q, ref_v, self._kp[:, None], self._kd[:, None]).transpose(0, 1))
         self._step = 0
@@ -629,6 +756,8 @@ class ArmAction:
 
     def reset(self):
         q = torch.from_numpy(self._data.qpos[self._qpos])[None]  # float64
+        if self.cfg.limits is not None:
+            q, _ = project(q, self._lower, self._upper)
         for state in (self._plan, self._point):
             state[0][:] = q
             for derivative in state[1:]:

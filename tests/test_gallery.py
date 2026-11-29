@@ -13,6 +13,8 @@ manifest names.
 """
 
 import hashlib
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -73,6 +75,29 @@ def test_wrong_checksum_is_rejected_and_not_kept(fake_gallery):
     with pytest.raises(gallery.GalleryError, match="sha256"):
         gallery.fetch("demo")
     assert not gallery.artifact_path("demo", "weights.bin").exists()
+
+
+def test_concurrent_fetches_use_their_own_temporary_files(fake_gallery, monkeypatch):
+    """Two first runs at once (two terminals) both get the verified file: neither writes into
+    or moves away the other's download."""
+    make_entry(fake_gallery)
+    both_writing = threading.Barrier(2)
+    copy = gallery.shutil.copyfileobj
+    temporary = []
+
+    def simultaneous_copy(response, destination):
+        temporary.append(destination.name)
+        copy(response, destination)
+        destination.flush()
+        both_writing.wait(timeout=5)
+
+    monkeypatch.setattr(gallery.shutil, "copyfileobj", simultaneous_copy)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(gallery.fetch, "demo") for _ in range(2)]
+        paths = [future.result(timeout=10)["weights.bin"] for future in futures]
+    assert len(set(temporary)) == 2
+    assert paths[0] == paths[1] and paths[0].read_bytes() == b"weights"
+    assert list(paths[0].parent.iterdir()) == [paths[0]]
 
 
 def test_unsupported_version_and_bad_manifests(fake_gallery):

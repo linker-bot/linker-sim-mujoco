@@ -162,10 +162,14 @@ The options of one arm's action (a dataclass; make it with
     previous point, so the path never stops at a point.
   - `"points_velocity"`: 7 positions and 7 velocities.
   - `"samples"`: the 8 per-step positions, then the 8 per-step velocities (112 values),
-    used as given.
+    subject to `limits`.
 - `limits`: `"real"` (default): the real controller's limits (`VELOCITY`, `ACCELERATION`,
   `JERK`, the joint ranges, `WRIST_OCTAGON`). `None`: no limits, only with
-  `interpolation=False`.
+  `interpolation=False`. With your own path, each physics step's reference is limited in
+  speed and acceleration, velocities you give are limited in speed, and a jerk above the
+  limit is counted but not changed. A path that reaches a joint range or the wrist region
+  too fast to stop in time is stopped at the edge, faster than the acceleration limit: plan
+  paths that slow down before the edge.
 - `ik_damping`: the damping of the pose commands' least-squares step (default 0.01).
 - `asset_name`, `joint_names`, `body_name`, `body_offset`: the arm unit, its joints and
   the commanded frame, filled in by `arm_action_cfg`.
@@ -271,8 +275,9 @@ contact material `MATERIAL`.
 ### `object_cfg(parts, mass, *, com=None, inertia=None, pos=(0.35, 0, 0), rot=(0, 0, 0, 1), visual=None)`
 
 A free object at `pos` / `rot` (station frame). Without `com` and `inertia` they are
-computed for a uniform density over the parts' hulls. `visual` is a mesh `Part` shown
-instead of the parts; it never collides.
+computed for a uniform density over the parts' hulls. A mass that is not positive, a `com`
+that is not 3 numbers, or an `inertia` that is not a symmetric 3×3 matrix of a physical body
+raises `ValueError`. `visual` is a mesh `Part` shown instead of the parts; it never collides.
 
 ### `fixed_cfg(parts, *, pos=(0, 0, 0), rot=(0, 0, 0, 1))`
 

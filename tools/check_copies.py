@@ -19,10 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 COPIES = {
     "src/linker_sim_mujoco/arm.py": (
         "src/linker_sim_isaac/arm.py",
-        "_CONTROLLER VELOCITY ACCELERATION JERK WRIST_OCTAGON TORQUE_GUARD_MARGIN F64 _vec7 _BISECTIONS _Profile "
-        "_advance _velocity_change _profile _state_at _duration _travel _within _fastest_kernel "
-        "_sample_kernel plan feed_forward _guard_kernel torque_guard hermite _project_kernel project "
-        "_check",
+        "_CONTROLLER VELOCITY ACCELERATION JERK WRIST_OCTAGON TORQUE_GUARD_MARGIN F64 _vec7 _BISECTIONS "
+        "_PROFILE_INTERVALS _PROFILE_INTERVAL_FRACTION _Profile _advance _velocity_change _profile _state_at "
+        "_duration _travel _travel_root _fastest _within _fastest_kernel _sample_kernel plan feed_forward "
+        "_guard_kernel torque_guard hermite _project_kernel project _rate_limit_kernel rate_limit _check",
     ),
     "src/linker_sim_mujoco/hand.py": ("src/linker_sim_isaac/hand.py", "SHAFTS PRESETS THUMB_OPPOSE_YAW thumb_oppose HandMotor"),
     "src/linker_sim_mujoco/assets.py": (
@@ -32,7 +32,7 @@ COPIES = {
     "src/linker_sim_mujoco/physics.py": ("src/linker_sim_isaac/physics.py", "_option _size _flag PHYSICS_HZ DECISION_HZ DECIMATION SOLVER CAPACITY"),
     "src/linker_sim_mujoco/objects.py": (
         "src/linker_sim_isaac/objects.py",
-        "Part MATERIAL load_mesh table on_table _rotation",
+        "Part MATERIAL load_mesh _check_mass mass_properties table on_table _rotation",
     ),
     "src/linker_sim_mujoco/playground.py": (
         "src/linker_sim_isaac/playground.py",
@@ -56,12 +56,16 @@ COPIES = {
         "ruckig_duration one_plan arrival assert_within_limits random_cases "
         "test_generator_arrives_when_ruckig_does_within_the_limits "
         "test_each_joint_alone_is_as_fast_as_ruckig "
+        "test_moving_joint_near_braking_distance_uses_the_shorter_branch "
+        "test_replanning_a_synchronized_cruise_does_not_restart_braking "
         "test_no_overshoot_from_rest_and_straight_line_in_joint_space "
         "test_replanning_every_decision_follows_the_same_trajectory "
         "test_retargeting_while_moving_stays_within_the_limits wrist "
         "test_wrist_octagon_projection test_project_clamps_to_the_joint_ranges "
         "test_servo_feed_forward_and_torque_guard "
-        "test_rate_limit_holds_velocity_and_acceleration_and_counts_jerk"
+        "test_rate_limit_holds_velocity_and_acceleration_and_counts_jerk "
+        "test_sample_feed_forward_speed_is_limited_even_when_positions_do_not_move "
+        "test_stream_reaches_a_boundary_from_rest_without_leaving_the_feasible_region"
     )),
     "tests/test_hand.py": ("tests/test_hand.py", (
         "motor test_a_pushed_finger_does_not_move_its_shaft_back "
@@ -102,8 +106,8 @@ DATA = {"tests/data/drive_reference.npz": "tests/data/drive_reference.npz"}
 """Copied data files, compared byte for byte."""
 
 
-# Runtime adapters, cache layout and the three pending simulation changes are outside
-# the shared-code contract. These lists intentionally include only shared definitions.
+# Runtime adapters and the cache layout are outside the shared-code contract. These lists
+# include only shared definitions.
 def definitions(source: str) -> dict[str, ast.AST]:
     """Top-level functions, classes and assignments of a module, by name, and the methods
     of its classes as ``Class.method``."""
