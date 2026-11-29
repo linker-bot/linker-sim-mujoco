@@ -1,12 +1,12 @@
 # linker-sim-mujoco 快速入门
 
-仓库、Python 发行包和命令行工具统一使用 `linker-sim-mujoco`。在 Python 中使用 `import linker_sim_mujoco`。
+linker-sim-mujoco 在 CPU 上用 MuJoCo 4.0.1 仿真 **LW-v0** 工作站，包括两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机支架。它与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用 LW-v0 资产。具体任务的表现仍需在真实工作站上验证。
 
-linker-sim-mujoco 在普通电脑的 CPU 上用 MuJoCo 4 仿真一台 Linker 工作站 LW-v0（两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机），不需要 GPU。它使用工作站的驱动参数和控制器限位，并与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用同一套 LW-v0 资产。可读取相机位姿和标定参数，当前版本不生成相机图像。部署到真机前，请在实际工作站上验证任务表现。
+你可以在浏览器中手动操作工作站，用 Gallery 运行预训练抓取策略，也可以用 Python 编写自己的脚本和课程。
 
-linker-sim-mujoco 首先是一个 Python 库，用来在上面开发课程和产品。它自带两个基于这个库的示例：手动操作机器人的 **playground**，以及运行预训练策略的 **gallery**。
+![MuJoCo 仿真中，左侧 O6 灵巧手抓起并抬升苹果。](../images/mujoco-grasp.gif)
 
-本页是中文快速入门，内容与英文文档对应：安装、检查、playground、gallery、第一节课。完整的接口说明见英文的 [API 参考](../api.md)，两个查看器的区别见 [viewers](../viewers.md)，电脑要求见 [requirements](../requirements.md)。英文文档是准确的版本；两者不一致时以英文为准。
+仓库、Python 发行包和命令行工具统一使用 `linker-sim-mujoco`。在 Python 中使用 `import linker_sim_mujoco`。完整说明见[英文首页](../../README.md)、[API 参考](../api.md)和[查看器指南](../viewers.md)。
 
 ## 1. 安装
 
@@ -90,7 +90,9 @@ uv run linker-sim-mujoco gallery run ycb-grasp            # 或加 --viewer vise
 
 **它的权重仅限研究用途（非商业用途）。** `gallery info` 显示各项许可。可以随产品发布的重新训练的策略将在后续版本中提供。
 
-## 5. 第一个脚本
+## 5. Python 脚本与抓取课程
+
+### 第一个脚本
 
 把下面的代码保存为本目录下的 `first.py`，用 `uv run python first.py` 运行：
 
@@ -115,7 +117,7 @@ print("手掌上移了", station.palm_pose("left")[0][2] - pos[2], "m")
 - **位姿指令在各自机械臂的基座坐标系中给出**，与真实控制器一致，所以要先用 `to_base` 转换。
 - 每次 `step()` 是一个**决策步**（1/60 s）。指令是目标而不是瞬移：机械臂在真实的速度限位内向目标运动，手的电机也按自己的速度闭合。
 
-## 6. 第一节课：抓起一个盒子
+### 第一节课：抓起一个盒子
 
 [`examples/pick_up_a_box.py`](../../examples/pick_up_a_box.py) 是一节基于 API 的小课程，英文的 [lesson](../lesson.md) 一步一步地构建它。学生把自己的一个盒子交给 gallery 中的抓取策略（`ycb-grasp`），用面板上的按钮（或键 1–3）运行：把盒子放到桌上、抓取、复位。面板显示场景的状态、手掌点到盒子的距离以及盒子的高度。
 
@@ -152,7 +154,19 @@ panel.button("复位", station.reset, key="r")
 
 **可以读取 MuJoCo 的数据，但不支持写入。** `station.model` 和 `station.data` 是 MuJoCo 的 `MjModel` 和 `MjData`，API 中没有的信息可以从中读取；写入会绕过驱动模型，其效果在任何版本中都可能改变。
 
-## 遇到问题
+## 6. 开发与排查
+
+在克隆的仓库根目录安装开发依赖并运行检查：
+
+```bash
+uv sync --locked --group dev
+uv run --group dev ruff check .
+uv run --group dev pytest
+```
+
+[开发与验证说明](../../.github/CI.md)列出了 wheel 安装、浏览器和跨仓库校验的运行方式。
+
+### 常见问题
 
 | 现象 | 处理 |
 | --- | --- |
