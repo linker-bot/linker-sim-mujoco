@@ -1,6 +1,6 @@
-"""The code copied from linker-lab is unchanged (opt-in: needs a linker-lab checkout).
+"""The code copied from linker-sim-isaac is unchanged (opt-in: needs a linker-sim-isaac checkout).
 
-    LINKER_LAB_CHECKOUT=~/linker-lab uv run pytest tests/test_copies.py
+    LINKER_ISAAC_CHECKOUT=~/linker-sim-isaac uv run pytest tests/test_copies.py
 """
 
 import os
@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-CHECKOUT = os.environ.get("LINKER_LAB_CHECKOUT")
+CHECKOUT = os.environ.get("LINKER_ISAAC_CHECKOUT")
 TOOL = Path(__file__).parents[1] / "tools" / "check_copies.py"
 
 
-@pytest.mark.skipif(not CHECKOUT, reason="set LINKER_LAB_CHECKOUT to a linker-lab checkout")
-def test_copies_match_linker_lab():
+@pytest.mark.skipif(not CHECKOUT, reason="set LINKER_ISAAC_CHECKOUT to a linker-sim-isaac checkout")
+def test_shared_definitions_match_isaac():
     result = subprocess.run([sys.executable, str(TOOL), CHECKOUT], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr

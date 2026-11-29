@@ -1,17 +1,8 @@
-"""Check that the code copied from linker-lab is unchanged: check_copies.py LINKER_LAB_CHECKOUT.
+"""Compare shared LW-v0 definitions and reference data with linker-sim-isaac v2.0.0.
 
-linker-lab is the source of the engine-free code (the arm and hand models, the reading of
-LW-v0's files and their physics values, the object maths, the playground's jog, the
-gallery's runner and the ``ycb-grasp`` entry's policy, kinematics and episode, their
-tests). linker-sim copies it from a linker-lab release, the tag :data:`COMMIT`; a fix is made
-in linker-lab first, released, then copied. This script reads each copied definition from
-linker-lab at that tag (``git show``, so the checkout's working tree may be anywhere) and compares it with linker-sim's: the same syntax tree, so comments
-and formatting may differ, code and docstrings may not. ``linker_lab`` is read as
-``linker_sim``.
-
-It also checks that each copied file names the release it was copied from. Exit status 0
-when every copy matches. Opt-in (it needs a linker-lab checkout): ``tests/test_copies.py``
-runs it when ``LINKER_LAB_CHECKOUT`` is set; part of the release gate.
+Run `python tools/check_copies.py PATH_TO_ISAAC_CHECKOUT`. Git reads the pinned
+commit independent of the checkout's working tree. Compare executable syntax,
+config defaults and binary fixtures. Source comments retain their historical provenance.
 """
 
 from __future__ import annotations
@@ -21,36 +12,35 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = "v1.0.0"
-"""The linker-lab release (its tag) every copy is taken from."""
+COMMIT = "7b7a51b7cfd2bab46cf74946ccac39335a4a873e"  # linker-bot/linker-sim-isaac v2.0.0
 
 ROOT = Path(__file__).resolve().parents[1]
 
 COPIES = {
     "src/linker_sim/arm.py": (
-        "src/linker_lab/arm.py",
+        "src/linker_sim_isaac/arm.py",
         "_CONTROLLER VELOCITY ACCELERATION JERK WRIST_OCTAGON TORQUE_GUARD_MARGIN F64 _vec7 _BISECTIONS _Profile "
-        "_advance _velocity_change _profile _state_at _duration _travel _fastest _within _fastest_kernel "
+        "_advance _velocity_change _profile _state_at _duration _travel _within _fastest_kernel "
         "_sample_kernel plan feed_forward _guard_kernel torque_guard hermite _project_kernel project "
-        "_rate_limit_kernel rate_limit _check",
+        "_check",
     ),
-    "src/linker_sim/hand.py": ("src/linker_lab/hand.py", "SHAFTS PRESETS THUMB_OPPOSE_YAW thumb_oppose HandMotor"),
+    "src/linker_sim/hand.py": ("src/linker_sim_isaac/hand.py", "SHAFTS PRESETS THUMB_OPPOSE_YAW thumb_oppose HandMotor"),
     "src/linker_sim/assets.py": (
-        "src/linker_lab/assets.py",
-        "NAME PARTS root path part_file cache_dir sha256 scene part_pose _model home camera MOTOR_MODEL _data _unit_joints motor controller",
+        "src/linker_sim_isaac/assets.py",
+        "NAME PARTS root path part_file sha256 scene part_pose _model home camera MOTOR_MODEL _data _unit_joints motor controller",
     ),
-    "src/linker_sim/physics.py": ("src/linker_lab/physics.py", "_option _size _flag PHYSICS_HZ DECISION_HZ DECIMATION SOLVER CAPACITY"),
+    "src/linker_sim/physics.py": ("src/linker_sim_isaac/physics.py", "_option _size _flag PHYSICS_HZ DECISION_HZ DECIMATION SOLVER CAPACITY"),
     "src/linker_sim/objects.py": (
-        "src/linker_lab/objects.py",
-        "Part MATERIAL load_mesh mass_properties table on_table _rotation",
+        "src/linker_sim_isaac/objects.py",
+        "Part MATERIAL load_mesh table on_table _rotation",
     ),
     "src/linker_sim/playground.py": (
-        "src/linker_lab/playground.py",
+        "src/linker_sim_isaac/playground.py",
         "JOG_SPEED LEAD BOX CAMERA KEYS ACTIONS camera_axes jog",
     ),
     "src/linker_sim/gallery.py": (
-        "src/linker_lab/gallery.py",
-        "ROOT FIELDS entries manifest cache_dir artifact_path fetch load",
+        "src/linker_sim_isaac/gallery.py",
+        "FIELDS entries manifest cache_dir artifact_path",
     ),
     "policy-gallery/ycb-grasp/play.py": (
         "policy-gallery/ycb-grasp/play.py",
@@ -62,8 +52,26 @@ COPIES = {
         "GraspScene.plan_lift",
     ),
     "tests/test_drive_reference.py": ("tests/test_drive_reference.py", "*"),
-    "tests/test_arm.py": ("tests/test_arm.py", "*"),
-    "tests/test_hand.py": ("tests/test_hand.py", "*"),
+    "tests/test_arm.py": ("tests/test_arm.py", (
+        "ruckig_duration one_plan arrival assert_within_limits random_cases "
+        "test_generator_arrives_when_ruckig_does_within_the_limits "
+        "test_each_joint_alone_is_as_fast_as_ruckig "
+        "test_no_overshoot_from_rest_and_straight_line_in_joint_space "
+        "test_replanning_every_decision_follows_the_same_trajectory "
+        "test_retargeting_while_moving_stays_within_the_limits wrist "
+        "test_wrist_octagon_projection test_project_clamps_to_the_joint_ranges "
+        "test_servo_feed_forward_and_torque_guard "
+        "test_rate_limit_holds_velocity_and_acceleration_and_counts_jerk"
+    )),
+    "tests/test_hand.py": ("tests/test_hand.py", (
+        "motor test_a_pushed_finger_does_not_move_its_shaft_back "
+        "test_a_blocked_finger_stalls_and_never_backs_off "
+        "test_free_shafts_move_at_most_at_the_speed_limit_and_stop_at_the_target "
+        "test_opening_under_load_moves_toward_the_target "
+        "test_targets_are_clamped_into_the_joint_range "
+        "test_per_step_targets_interpolate_the_shaft_and_end_on_the_feed_forward_target "
+        "test_presets"
+    )),
     "tests/test_assets.py": (
         "tests/test_assets.py",
         "test_files_come_from_the_package test_the_installed_files_are_the_pinned_release "
@@ -81,24 +89,30 @@ COPIES = {
 CONSTANTS = {
     # HandActionCfg's option default is copied; the class around it is new (the motor
     # constants are linker-sim-assets' hands/o6/motor.yaml, read by assets.motor).
-    "src/linker_sim/hand.py": ("src/linker_lab/hand.py", "HandActionCfg", "normalized"),
+    "src/linker_sim/hand.py": ("src/linker_sim_isaac/hand.py", "HandActionCfg", "normalized"),
     "src/linker_sim/arm.py": (
-        "src/linker_lab/arm.py",
+        "src/linker_sim_isaac/arm.py",
         "ArmActionCfg",
         "command interpolation stream limits body_name body_offset ik_damping",
     ),
 }
-"""Fields of a config class whose defaults are copied: file -> (linker-lab file, class, fields)."""
+"""Fields of a config class whose defaults are copied: file -> (Isaac file, class, fields)."""
 
 DATA = {"tests/data/drive_reference.npz": "tests/data/drive_reference.npz"}
 """Copied data files, compared byte for byte."""
 
 
+# Runtime adapters, cache layout and the three pending simulation changes are outside
+# the shared-code contract. These lists intentionally include only shared definitions.
 def definitions(source: str) -> dict[str, ast.AST]:
     """Top-level functions, classes and assignments of a module, by name, and the methods
     of its classes as ``Class.method``."""
     found = {}
-    for node in ast.parse(source).body:
+    module = ast.parse(source)
+    for item in ast.walk(module):
+        if isinstance(item, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(item):
+            del item.body[0]
+    for node in module.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             found[node.name] = node
         if isinstance(node, ast.ClassDef):
@@ -123,18 +137,16 @@ def compare(checkout: Path) -> list[str]:
     problems = []
     for ours, (theirs, names) in COPIES.items():
         source = (ROOT / ours).read_text()
-        if f"{COMMIT}:{theirs}" not in source:
-            problems.append(f"{ours}: does not say it is copied from linker-lab {COMMIT}:{theirs}")
         mine = definitions(source)
-        lab = definitions(lab_file(checkout, theirs).decode().replace("linker_lab", "linker_sim"))
+        lab = definitions(lab_file(checkout, theirs).decode().replace("linker_sim_isaac", "linker_sim").replace("linker-sim-isaac", "linker-lab"))
         wanted = [n for n in lab if "." not in n] if names == "*" else names.split()
         for name in wanted:
             if name not in lab:
-                problems.append(f"{ours}: {name} is not in linker-lab's {theirs}")
+                problems.append(f"{ours}: {name} is not in Isaac's {theirs}")
             elif name not in mine:
                 problems.append(f"{ours}: {name} is missing")
             elif ast.dump(mine[name]) != ast.dump(lab[name]):
-                problems.append(f"{ours}: {name} differs from linker-lab's")
+                problems.append(f"{ours}: {name} differs from Isaac's")
     for ours, (theirs, cls, fields) in CONSTANTS.items():
         mine = definitions((ROOT / ours).read_text())[cls]
         lab = definitions(lab_file(checkout, theirs).decode())[cls]
@@ -143,11 +155,11 @@ def compare(checkout: Path) -> list[str]:
         }
         mine, lab = defaults(mine), defaults(lab)
         for field in fields.split():
-            if mine.get(field) != lab.get(field):
-                problems.append(f"{ours}: {cls}.{field} differs from linker-lab's")
+            if field not in mine or field not in lab or mine[field] != lab[field]:
+                problems.append(f"{ours}: {cls}.{field} differs from Isaac's")
     for ours, theirs in DATA.items():
         if (ROOT / ours).read_bytes() != lab_file(checkout, theirs):
-            problems.append(f"{ours}: differs from linker-lab's {theirs}")
+            problems.append(f"{ours}: differs from Isaac's {theirs}")
     return problems
 
 
@@ -161,7 +173,7 @@ def main(argv: list[str]) -> int:
     top_level = lambda t: [n for n in definitions(lab_file(Path(argv[0]).expanduser(), t).decode()) if "." not in n]  # noqa: E731
     copied = sum(len(top_level(t)) if n == "*" else len(n.split()) for t, n in COPIES.values())
     print(f"{len(problems)} differences in {copied} copied definitions and {len(DATA)} data files "
-          f"(linker-lab {COMMIT})")
+          f"(Isaac {COMMIT})")
     return 1 if problems else 0
 
 

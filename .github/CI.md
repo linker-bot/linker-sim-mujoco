@@ -4,7 +4,7 @@ Pull requests and pushes to `main` run static checks, Linux x86_64 core tests,
 and a wheel installation check. A weekly schedule, version tags and manual
 `workflow_dispatch` runs also cover macOS Apple Silicon and Linux ARM64, gallery
 and viser acceptance, real-time diagnostics, the gallery's wheel contents and
-copies from linker-lab. Python is 3.12, the only supported Python minor version.
+additional integration checks. Python is 3.12, the only supported Python minor version.
 
 Static checks install Ruff without the simulator dependencies. Runtime jobs use
 `uv sync --locked` and the uv dependency cache. New pushes cancel older runs of
@@ -25,14 +25,10 @@ with read access to its repository. The token is used only in extended runs, for
 `gh release download`; the files are still checked against the manifest's SHA-256.
 Without this secret the public URLs are used, and an unavailable file fails the job.
 
-The copy check needs access to linker-bot/linker-lab at tag `v1.0.0`. For a private
-repository, set `LINKER_LAB_READ_TOKEN` to a token with read access. The ordinary
-workflow token is tried when that secret is absent; an inaccessible checkout fails
-the job rather than silently skipping comparison. Update this tag together with
-`tools/check_copies.py` when changing the recorded upstream release.
+The shared-code job runs on PRs against the public linker-sim-isaac v2.0.0 commit. It compares shared definitions, configuration defaults and the reference fixture. To reproduce it locally, run `python tools/check_copies.py /path/to/linker-sim-isaac` with the pinned commit available in that checkout.
 
 Extended jobs execute only on scheduled, manual or version-tag runs, not on
-pull requests. Neither read token is passed to the PR jobs. A manual run uses the
+pull requests. The gallery read token is not passed to the PR jobs. A manual run uses the
 selected branch; use a reviewed ref when running with repository secrets.
 
 ## Test groups
@@ -49,7 +45,7 @@ uv run pytest -m 'not gallery and not browser and not copies and not performance
 The manifest, downloader, CLI and lesson/document correspondence tests remain in
 core. `browser` selects the viewer acceptance tests. `performance` selects checks
 whose result includes a real-time requirement, so shared-runner load does not block
-ordinary PR checks. `copies` selects the opt-in linker-lab comparison; the workflow
+ordinary PR checks. `copies` selects the opt-in Isaac comparison; the workflow
 runs the standalone comparison directly without installing simulation dependencies.
 
 The workflow uses viser on hosted runners. Studio's software rendering has not
