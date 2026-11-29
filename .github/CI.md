@@ -7,7 +7,7 @@ and viser acceptance, real-time diagnostics, the gallery's wheel contents and
 copies from linker-lab. Python is 3.12, the only supported Python minor version.
 
 Static checks install Ruff without the simulator dependencies. Runtime jobs use
-`uv sync --locked` and the uv dependency cache. New pushes cancel older runs of
+`uv sync --locked --group dev` for tests and the uv dependency cache. New pushes cancel older runs of
 the same pull request. Action references are pinned to commits. Jobs have total
 time limits; pytest checks also have per-test limits and CDP commands have a
 30-second deadline. Results include slow-test durations and JUnit XML. Browser
@@ -37,11 +37,11 @@ selected branch; use a reviewed ref when running with repository secrets.
 
 ## Test groups
 
-`tests/conftest.py` adds markers during collection. Plain `uv run pytest` still
+`tests/conftest.py` adds markers during collection. Plain `uv run --group dev pytest` still
 runs the full suite. The core command is:
 
 ```sh
-uv run pytest -m 'not gallery and not browser and not copies and not performance' \
+uv run --group dev pytest -m 'not gallery and not browser and not copies and not performance' \
   --timeout=120 --durations=15
 ```
 

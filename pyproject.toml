@@ -46,6 +46,7 @@ dev = [
 ]
 
 [tool.uv]
+default-groups = []
 # Apple Silicon Macs and Linux on x86_64 or ARM; no GPU needed. MuJoCo 4.0.1 and Warp
 # publish no wheels for Intel Macs; Windows is not supported yet.
 environments = [
