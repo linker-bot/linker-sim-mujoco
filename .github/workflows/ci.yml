@@ -166,20 +166,18 @@ jobs:
 
   copies:
     needs: lint
-    name: linker-lab copy check
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    name: Shared Isaac definitions
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Check out the recorded linker-lab release
+      - name: Check out linker-sim-isaac v2.0.0
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: linker-bot/linker-lab
-          ref: v1.0.0
-          path: .ci-linker-lab
-          token: ${{ secrets.LINKER_LAB_READ_TOKEN || github.token }}
+          repository: linker-bot/linker-sim-isaac
+          ref: 7b7a51b7cfd2bab46cf74946ccac39335a4a873e
+          path: .ci-isaac
           persist-credentials: false
-      - run: python3 tools/check_copies.py .ci-linker-lab
+      - run: python3 tools/check_copies.py .ci-isaac

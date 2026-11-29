@@ -90,6 +90,5 @@ uv run --group dev pytest
 - `LINKER_SIM_BROWSER_VIEWERS=viser` opens viser only. Use this on machines without a GPU, where Chrome
   draws LW-v0 too slowly for Studio's input. Run the Studio ones on a computer with a GPU
   before merging.
-- The arm and hand models, the reading of LW-v0's files and the gallery's policy code are
-  copied from linker-lab and must stay identical: `uv run python tools/check_copies.py <linker-lab
-  checkout>` compares them.
+- Compare shared controller definitions and reference data against the pinned Isaac release with
+  `python tools/check_copies.py /path/to/linker-sim-isaac`. The check runs on every PR.
