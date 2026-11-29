@@ -231,7 +231,7 @@ class HandAction:
         target = actions
         if self.cfg.normalized:
             target = self._lower + (actions.clamp(-1, 1) + 1) * 0.5 * (self._upper - self._lower)
-        self._target = torch.where(torch.isfinite(target), target, self._target)
+        self._target = torch.where(torch.isfinite(actions), target, self._target)
         self._motor.decide(self._joint_pos(), self._target)
 
     def apply_actions(self):

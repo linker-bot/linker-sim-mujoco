@@ -92,6 +92,38 @@ def test_each_joint_alone_is_as_fast_as_ruckig():
             )
 
 
+@pytest.mark.parametrize("direction", [-1.0, 1.0])
+@pytest.mark.parametrize("acceleration", [-0.5, 0.0, 0.5])
+def test_moving_joint_near_braking_distance_uses_the_shorter_branch(direction, acceleration):
+    """Travel is not monotone in peak velocity: a root below v0 need not be fastest."""
+    q, v, a, goal = ([0.0] * 7 for _ in range(4))
+    v[6], a[6], goal[6] = direction * 0.4, direction * acceleration, direction * 0.05
+    expected, _ = ruckig_duration(q, v, a, goal)
+    qs, vs, as_ = one_plan(q, v, a, goal, seconds=0.6)
+    assert arrival(qs, vs, goal) == pytest.approx(expected, abs=1.5 * DT)
+    assert_within_limits(q, v, a, qs, vs, as_)
+    if acceleration == 0:
+        # Coast for 25 ms at 0.4 rad/s, then brake with jerk +/-40 for 100 ms
+        # each: this feasible 225 ms motion was faster than the old 277 ms root.
+        assert arrival(qs, vs, goal) <= 0.225 + DT
+
+
+def test_replanning_a_synchronized_cruise_does_not_restart_braking():
+    """The shorter joint reaches the non-monotone travel region while cruising."""
+    goal = torch.zeros(1, 7, **F64)
+    goal[0, 5:] = torch.tensor(np.radians([37.0, -41.0]), **F64)
+    initial = [torch.zeros_like(goal) for _ in range(3)]
+    dt, steps = 1 / 480, 8
+    whole = arm.plan(*initial, goal, V, A, J, dt, 8 * 120)
+    state = initial
+    pieces = []
+    for _ in range(120):
+        out = arm.plan(*state, goal, V, A, J, dt, steps)
+        pieces.append(out[0])
+        state = [x[:, -1].clone() for x in out]
+    torch.testing.assert_close(torch.cat(pieces, 1), whole[0], rtol=0, atol=1e-9)
+
+
 def test_no_overshoot_from_rest_and_straight_line_in_joint_space():
     for q, v, a, goal in random_cases(3, 20, moving=False):
         qs, _, _ = one_plan(q, v, a, goal)
@@ -215,3 +247,58 @@ def test_rate_limit_holds_velocity_and_acceleration_and_counts_jerk():
     t = torch.arange(1, 9, **F64)[:, None] * dt
     ramp = (20 / 6 * t**3).expand(8, 7)[None].clone()
     assert not arm.rate_limit(ramp.clone(), torch.zeros_like(ramp), last, V, A, J, dt).item()
+
+
+def test_sample_feed_forward_speed_is_limited_even_when_positions_do_not_move():
+    last = torch.zeros(2, 7, 3, **F64)
+    q = torch.zeros(2, 8, 7, **F64)
+    v = torch.zeros_like(q)
+    v[0, :, ::2] = 1e6
+    v[0, :, 1::2] = -1e6
+    hit = arm.rate_limit(q, v, last, V, A, J, 1 / 480)
+    assert hit.tolist() == [True, False]
+    assert (v.abs() <= V).all()
+    assert (q == 0).all() and (last == 0).all()
+    torch.testing.assert_close(v[0, :, ::2], V[::2].expand(8, -1))
+    torch.testing.assert_close(v[0, :, 1::2], -V[1::2].expand(8, -1))
+
+
+@pytest.mark.parametrize("wrist_edge", [False, True], ids=["joint_range", "wrist_octagon"])
+def test_stream_reaches_a_boundary_from_rest_without_leaving_the_feasible_region(wrist_edge):
+    """Continuous accepted samples reach a boundary; stored derivatives match actual motion."""
+    dt = 1 / 480
+    lower, upper = -WIDE.clone(), WIDE.clone()
+    start = torch.zeros(1, 7, **F64)
+    goal = torch.zeros(1, 7, **F64)
+    if wrist_edge:
+        start[0, 5:] = torch.tensor(np.radians([20.0, 80.0]), **F64)
+        goal[0, 5:] = torch.tensor(np.radians([60.0, 90.0]), **F64)
+    else:
+        upper[0] = 1.0
+        start[0, 0] = 0.99
+        goal[0, 0] = 1.0
+    last = torch.zeros(1, 7, 3, **F64)
+    last[:, :, 0] = start
+    boundary_stop = False
+    for _ in range(120):
+        q = goal[:, None, :].expand(1, 8, 7).clone()
+        q, _ = arm.project(q, lower, upper)
+        v = torch.zeros_like(q)
+        before = last.clone()
+        arm.rate_limit(q, v, last, V, A, J, dt, lower, upper)
+        projected, _ = arm.project(q, lower, upper)
+        torch.testing.assert_close(q, projected, rtol=0, atol=1e-12)
+        fd = torch.diff(torch.cat((before[:, :, 0][:, None], q), dim=1), dim=1) / dt
+        acc = torch.diff(torch.cat((before[:, :, 1][:, None], fd), dim=1), dim=1) / dt
+        assert (fd.abs() <= V * (1 + TOL)).all()
+        boundary_stop |= bool((acc.abs() > A * (1 + TOL)).any())
+        torch.testing.assert_close(last[:, :, 0], q[:, -1])
+        torch.testing.assert_close(last[:, :, 1], fd[:, -1])
+        torch.testing.assert_close(last[:, :, 2], acc[:, -1])
+    assert boundary_stop, "the regression must exercise a position-priority boundary stop"
+    # The next command starts from the final feasible state, not an outward candidate.
+    q = start[:, None, :].expand(1, 8, 7).clone()
+    v = torch.zeros_like(q)
+    arm.rate_limit(q, v, last, V, A, J, dt, lower, upper)
+    projected, _ = arm.project(q, lower, upper)
+    torch.testing.assert_close(q, projected, rtol=0, atol=1e-12)

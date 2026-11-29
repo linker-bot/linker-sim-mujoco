@@ -198,6 +198,18 @@ def test_omitted_and_non_finite_commands_keep_the_previous_one():
         station.step(arm_right=[0.0] * 6)
 
 
+@pytest.mark.parametrize("normalized", [False, True])
+def test_non_finite_hand_values_keep_their_shafts_targets(normalized):
+    """NaN and either infinity keep that shaft's target, normalized or not (clamping a
+    normalized infinity to +-1 would fully open or close the finger)."""
+    station = Station(floor=False, hand_left=hand_action_cfg("left", normalized=normalized))
+    action = station.actions["hand_left"]
+    before = action.processed_actions.clone()
+    station.step(hand_left=[np.nan, np.inf, -np.inf, 0.3, 0.3, 0.3])
+    torch.testing.assert_close(action.processed_actions[0, :3], before[0, :3], rtol=0, atol=0)
+    assert not torch.equal(action.processed_actions[0, 3:], before[0, 3:])
+
+
 def test_reset_brings_every_action_back_to_home():
     station = Station()
     goal = home("left", ARM_JOINTS["left"])
@@ -212,6 +224,24 @@ def test_reset_brings_every_action_back_to_home():
     for _ in range(30):
         station.step()
     assert np.abs(station.data.qpos - start).max() < 1e-4  # holds home again
+
+
+def test_reset_starts_a_stream_outside_a_joint_range_on_its_edge():
+    """A joint measured just past its range at reset (solver drift) leaves the joint where it is,
+    but the stream starts on the range's edge, and the path back stays inside the range."""
+    station = Station(floor=False, arm_left=arm_action_cfg("left", interpolation=False))
+    action = station.actions["arm_left"]
+    j1 = station.model.jnt_qposadr[station.model.joint(f"left/{ARM_JOINTS['left'][0]}").id]
+    upper = float(action._upper[0])
+    station.data.qpos[j1] = upper + 1e-3
+    action.reset()
+    assert station.data.qpos[j1] == upper + 1e-3
+    assert float(action.reference[0][0, 0]) == upper
+    goal = qpos(station, "left", ARM_JOINTS["left"])
+    goal[0] = upper - 0.01
+    for _ in range(3):
+        station.step(arm_left=goal)
+        assert float(action._ref_q[..., 0].max()) <= upper
 
 
 def test_pose_frame_and_jacobian():

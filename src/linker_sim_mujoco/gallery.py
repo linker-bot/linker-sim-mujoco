@@ -26,6 +26,7 @@ from __future__ import annotations
 import importlib.util
 import shutil
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -132,30 +133,37 @@ def fetch(name: str) -> dict[str, Path]:
             url = spec["url"]
             if legacy.is_file() and assets.sha256(legacy) == spec["sha256"]:
                 url = legacy.resolve().as_uri()
-            _download(url, path)
-            if assets.sha256(path) != spec["sha256"]:
-                path.unlink()
-                raise GalleryError(f"{spec['url']} does not match the sha256 in {name}'s manifest")
+            _download(url, path, spec["sha256"])
         paths[artifact] = path
     return paths
 
 
-def _download(url: str, destination: Path) -> None:
+def _download(url: str, destination: Path, expected_sha256: str) -> None:
+    """Download into a temporary file of its own and move it into the cache only if its
+    sha256 matches, so a concurrent download or a bad file never replaces a good one."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     print(f"linker-sim-mujoco: downloading {url}", file=sys.stderr)
-    partial = destination.with_suffix(destination.suffix + ".partial")
+    partial = None
     try:
-        with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as f:
-            shutil.copyfileobj(response, f)
+        with tempfile.NamedTemporaryFile(
+            dir=destination.parent, prefix=f".{destination.name}-", suffix=".partial", delete=False
+        ) as f:
+            partial = Path(f.name)
+            with urllib.request.urlopen(url, timeout=60) as response:
+                shutil.copyfileobj(response, f)
+        if assets.sha256(partial) != expected_sha256:
+            raise GalleryError(f"{url} does not match the sha256 in the gallery manifest")
+        partial.replace(destination)
     except OSError as error:
-        partial.unlink(missing_ok=True)
         hint = f"download it by hand to {destination}"
         parts = url.split("/")
         if url.startswith("https://github.com/") and parts[5:7] == ["releases", "download"]:
             # every file of the entry's release at once: owner/repo, tag
             hint += f", or all of the entry's files: gh release download {parts[7]} -R {parts[3]}/{parts[4]} -D {destination.parent}"
         raise GalleryError(f"could not download {url} ({error}); {hint}") from error
-    partial.replace(destination)
+    finally:
+        if partial is not None:
+            partial.unlink(missing_ok=True)
 
 
 def run(name: str, viewer: str = "studio", port: int = 0):
