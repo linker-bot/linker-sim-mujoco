@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import torch
 
-from linker_sim import arm
+from linker_sim_mujoco import arm
 
 ruckig = pytest.importorskip("ruckig")
 

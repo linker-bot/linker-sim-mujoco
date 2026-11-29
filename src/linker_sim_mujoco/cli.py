@@ -1,4 +1,4 @@
-"""The ``linker-sim`` command."""
+"""The ``linker-sim-mujoco`` command."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ import sys
 
 def doctor() -> int:
     """Check the installation: versions, Warp and torch on the CPU, and one simulated second."""
-    import linker_sim
-    from linker_sim import engine
+    import linker_sim_mujoco
+    from linker_sim_mujoco import engine
 
     checks = [*engine.check_versions(), engine.check_warp(), engine.check_torch()]
     if all(c.ok for c in checks):
         checks.append(engine.check_simulation())
-    print(f"\nlinker-sim {linker_sim.__version__} doctor ({platform.system()} {platform.machine()},"
+    print(f"\nlinker-sim-mujoco {linker_sim_mujoco.__version__} doctor ({platform.system()} {platform.machine()},"
           f" Python {platform.python_version()})")
     for c in checks:
         print(f"  [{'ok' if c.ok else 'FAIL'}] {c.name}: {c.detail}")
@@ -26,7 +26,7 @@ def doctor() -> int:
 
 def play(viewer: str, port: int) -> int:
     """Drive LW-v0 by hand in a viewer (the playground); open the address it prints."""
-    from linker_sim import playground
+    from linker_sim_mujoco import playground
 
     playground.run(viewer, port)
     return 0
@@ -34,7 +34,7 @@ def play(viewer: str, port: int) -> int:
 
 def gallery(command: str, name: str | None, viewer: str = "studio", port: int = 0) -> int:
     """Pretrained policies on LW-v0: list the entries, show one, or open one in a viewer."""
-    from linker_sim import gallery as g
+    from linker_sim_mujoco import gallery as g
 
     if command == "list":
         for entry in g.entries():
@@ -57,7 +57,7 @@ def _viewer_options(parser: argparse.ArgumentParser) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="linker-sim", description=__doc__)
+    parser = argparse.ArgumentParser(prog="linker-sim-mujoco", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help=doctor.__doc__)
     _viewer_options(commands.add_parser("play", help=play.__doc__))
@@ -69,12 +69,12 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("entry")
     _viewer_options(run_parser)
     args = parser.parse_args(argv)
-    from linker_sim.gallery import GalleryError
+    from linker_sim_mujoco.gallery import GalleryError
 
     try:
         return _run(args)
     except GalleryError as error:  # e.g. a file that could not be downloaded
-        print(f"linker-sim: {error}", file=sys.stderr)
+        print(f"linker-sim-mujoco: {error}", file=sys.stderr)
         return 1
 
 

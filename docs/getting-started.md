@@ -21,7 +21,7 @@ cd linker-sim-mujoco
 it, then Python 3.12 and every package into `.venv` in this folder, exactly as pinned in
 `uv.lock`. uv also stores managed Python installations and caches outside this folder,
 and its installer may update shell startup files. At the end it runs
-`linker-sim doctor` (next section).
+`linker-sim-mujoco doctor` (next section).
 
 If the installer installed uv, this terminal doesn't find it yet (`uv: command not found`):
 open a new terminal, or run `source ~/.local/bin/env`.
@@ -34,7 +34,7 @@ Keep the checkout for the lesson scripts in `examples/`.
 ## 2. Check
 
 ```bash
-uv run linker-sim doctor
+uv run linker-sim-mujoco doctor
 ```
 
 It checks the installed versions, runs Warp and torch on the CPU, and simulates LW-v0 for
@@ -55,7 +55,7 @@ terminal with `source .venv/bin/activate`, then drop the `uv run`.
 ## 3. Play
 
 ```bash
-uv run linker-sim play
+uv run linker-sim-mujoco play
 ```
 
 It prints an address such as `http://127.0.0.1:8080/`. Open it in your browser: the
@@ -80,7 +80,7 @@ limit intervened, the contacts and the speed. Ctrl+C in the terminal stops it.
 The same playground in the other viewer:
 
 ```bash
-uv run linker-sim play --viewer viser
+uv run linker-sim-mujoco play --viewer viser
 ```
 
 In viser each key press moves the goal a little (holding a key repeats it), and you can
@@ -96,14 +96,14 @@ the port: `ssh -L 8080:127.0.0.1:8080 <computer>`, then open
 Pretrained policies running on LW-v0:
 
 ```bash
-uv run linker-sim gallery list
-uv run linker-sim gallery info ycb-grasp
-uv run linker-sim gallery run ycb-grasp            # or --viewer viser
+uv run linker-sim-mujoco gallery list
+uv run linker-sim-mujoco gallery info ycb-grasp
+uv run linker-sim-mujoco gallery run ycb-grasp            # or --viewer viser
 ```
 
 The first run downloads `policy.npz` and `objects.npz` from the URLs in
 `policy-gallery/ycb-grasp/manifest.yaml`. Files are checked against the manifest's
-SHA-256 values and cached under `${XDG_CACHE_HOME:-~/.cache}/linker-lab/gallery/ycb-grasp/`.
+SHA-256 values and cached under `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/ycb-grasp/`.
 The first lesson uses these files too. If a release requires authentication, use the
 URL and destination in the error message to download the files with an authenticated
 client; subsequent runs reuse files whose checksums match.
@@ -117,14 +117,14 @@ licences. A retrained policy that may be shipped in products comes with a later 
 
 ## 5. Your first script
 
-linker-sim is a Python library first; the playground and the gallery are built on it.
+linker-sim-mujoco is a Python library first; the playground and the gallery are built on it.
 Save this as `first.py` in the folder and run `uv run python first.py`:
 
 ```python
 import numpy as np
 
-from linker_sim import hand
-from linker_sim.workstation import Station, arm_action_cfg
+from linker_sim_mujoco import hand
+from linker_sim_mujoco.workstation import Station, arm_action_cfg
 
 station = Station(arm_left=arm_action_cfg("left", command="pose", frame="palm"))
 pos, quat = station.palm_pose("left")  # the palm point, station frame
@@ -141,7 +141,7 @@ can use is in the [API reference](api.md).
 
 | What you see | What to do |
 | --- | --- |
-| `install.sh: linker-sim needs a Mac with Apple Silicon` | Intel Macs aren't supported (MuJoCo 4 has no build for them) |
+| `install.sh: linker-sim-mujoco needs a Mac with Apple Silicon` | Intel Macs aren't supported (MuJoCo 4 has no build for them) |
 | `glibc ... is too old` | Use a newer Linux: Ubuntu 20.04+ on x86_64, 22.04+ on ARM64 |
 | A gallery download fails | The message names the file's URL and where it goes: download it by hand to that path (its sha256 is checked) |
 | `doctor` fails on the simulation, or reports below 1× | The computer is too slow or busy; close other programs and try again, then report it |
@@ -150,4 +150,4 @@ can use is in the [API reference](api.md).
 | Keys do nothing | Click into the scene first. In Studio another tab may hold the panel: close it, or press "Steal control" |
 | `Port N is already in use` (Studio, after `--port N`) | Pick another port, or leave out `--port` to take the first free one from 8080. viser moves to the next free port by itself; read the address it prints |
 
-To report a problem, include the output of `uv run linker-sim doctor`.
+To report a problem, include the output of `uv run linker-sim-mujoco doctor`.

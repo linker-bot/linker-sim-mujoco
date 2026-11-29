@@ -1,9 +1,9 @@
 """The gallery and its ``ycb-grasp`` entry, without a browser: the runner (manifests,
 artifact download and verification, the CLI) and the gallery's acceptance checks.
 
-The port of ``ycb-grasp`` is checked twice. Against linker-lab: for objects dropped and
-settled in linker-lab's scene (Isaac Lab on Newton, GPU; ``tests/data/gallery_reference.npz``,
-recorded in linker-lab's scene with linker-lab's copy of this entry), the
+The port of ``ycb-grasp`` is checked twice. Against linker-sim-isaac: for objects dropped and
+settled in linker-sim-isaac's scene (Isaac Lab on Newton, GPU; ``tests/data/gallery_reference.npz``,
+recorded in linker-sim-isaac's scene with linker-sim-isaac's copy of this entry), the
 same state gives the same observation, action, grasp plan and lift plan here. And in its
 own scene: every object comes to rest when dropped, and the scripted grasps of the tomato
 soup can, the apple and the mustard bottle end in "grasped".
@@ -20,7 +20,7 @@ import pytest
 import torch
 import yaml
 
-from linker_sim import __version__, cli, gallery
+from linker_sim_mujoco import __version__, cli, gallery
 
 REFERENCE = Path(__file__).with_name("data") / "gallery_reference.npz"
 GRASPED = ("005_tomato_soup_can", "013_apple", "006_mustard_bottle")
@@ -42,7 +42,7 @@ def make_entry(root, name="demo", content=b"weights", **changes):
     artifact.write_bytes(content)
     sha = hashlib.sha256(b"weights").hexdigest()
     data = dict(name=name, version="0.1.0", title="A demo", description="d", license="l",
-                linker_sim=">=0.1.0a1", artifacts={"weights.bin": {"url": artifact.as_uri(), "sha256": sha}})
+                linker_sim_mujoco=">=0.1.0a1", artifacts={"weights.bin": {"url": artifact.as_uri(), "sha256": sha}})
     data.update(changes)
     data = {k: v for k, v in data.items() if v is not None}
     (root / name / "manifest.yaml").write_text(yaml.safe_dump(data))
@@ -76,8 +76,8 @@ def test_wrong_checksum_is_rejected_and_not_kept(fake_gallery):
 
 
 def test_unsupported_version_and_bad_manifests(fake_gallery):
-    make_entry(fake_gallery, "old", linker_sim="<0.1")
-    with pytest.raises(gallery.GalleryError, match="runs on linker-sim <0.1"):
+    make_entry(fake_gallery, "old", linker_sim_mujoco="<0.1")
+    with pytest.raises(gallery.GalleryError, match="runs on linker-sim-mujoco <0.1"):
         gallery.run("old")
     make_entry(fake_gallery, "nolicense", license=None)
     with pytest.raises(gallery.GalleryError, match="missing license"):
@@ -91,7 +91,7 @@ def test_cli_list_info_and_run(capsys, monkeypatch):
     assert "ycb-grasp" in capsys.readouterr().out
     assert cli.main(["gallery", "info", "ycb-grasp"]) == 0
     out = capsys.readouterr().out
-    assert "License:" in out and "Runs on linker-sim" in out
+    assert "License:" in out and "Runs on linker-sim-mujoco" in out
     ran = []
     monkeypatch.setattr(gallery, "run", lambda name, viewer, port: ran.append((name, viewer, port)))
     assert cli.main(["gallery", "run", "ycb-grasp", "--viewer", "viser", "--port", "8123"]) == 0
@@ -127,7 +127,7 @@ def run_until(scene, states, limit):
 
 def test_station_holds_every_object_parked_below_the_floor(play, scene):
     """Every object (31), one free body each, parked under the floor where nothing touches them."""
-    from linker_sim import workstation
+    from linker_sim_mujoco import workstation
 
     assert len(scene.items) == 31 and len(scene.station.objects) == 31
     scene._reset()
@@ -143,11 +143,11 @@ def test_station_holds_every_object_parked_below_the_floor(play, scene):
 
 
 def test_observation_action_and_plans_equal_linker_labs(scene):
-    """The state linker-lab's scene saw at Grasp gives the observation, action, grasp plans
+    """The state linker-sim-isaac's scene saw at Grasp gives the observation, action, grasp plans
     (the policy's and three random actions') and lift plans it recorded.
 
-    Tolerances: the observation is float32, and linker-lab reads the joint ranges as
-    float32 (here: the float64 values of LW-v0's files), about 1e-7 apart. linker-lab's actor ran
+    Tolerances: the observation is float32, and linker-sim-isaac reads the joint ranges as
+    float32 (here: the float64 values of LW-v0's files), about 1e-7 apart. linker-sim-isaac's actor ran
     its convolutions in TF32 (cuDNN's default on the GPU), so its action is up to 2e-4 from
     float32 (at most 16 µm of palm translation); the same network on the GPU in float32
     agrees with the CPU to 5e-7. The plans are float64 IK from the same inputs: this code on
@@ -224,7 +224,7 @@ def test_scripted_grasp_ends_grasped(scene, name):
 
 def test_cli_reports_errors_without_a_traceback(capsys):
     """A missing entry (or a file that can't be downloaded) is one line on stderr, exit 1."""
-    from linker_sim import cli
+    from linker_sim_mujoco import cli
 
     assert cli.main(["gallery", "info", "no-such-entry"]) == 1
-    assert capsys.readouterr().err.startswith("linker-sim: no gallery entry 'no-such-entry'")
+    assert capsys.readouterr().err.startswith("linker-sim-mujoco: no gallery entry 'no-such-entry'")

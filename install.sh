@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install linker-sim into ./.venv from uv.lock, then check the installation.
+# Install linker-sim-mujoco into ./.venv from uv.lock, then check the installation.
 #
 # Needs: macOS on Apple Silicon, or Linux on x86_64 (glibc >= 2.28) or ARM64
 # (glibc >= 2.34); internet access; about 2 GB of disk. No GPU. Everything else (uv,
@@ -19,14 +19,14 @@ system="$(uname -s)"
 machine="$(uname -m)"
 case "${system}/${machine}" in
     Darwin/arm64) ;;
-    Darwin/*) fail "linker-sim needs a Mac with Apple Silicon; MuJoCo 4 has no Intel Mac build." ;;
+    Darwin/*) fail "linker-sim-mujoco needs a Mac with Apple Silicon; MuJoCo 4 has no Intel Mac build." ;;
     Linux/x86_64) min_glibc=2.28 ;;
     Linux/aarch64) min_glibc=2.34 ;;
-    *) fail "linker-sim supports macOS on Apple Silicon and Linux on x86_64 or ARM64, not ${system} ${machine}." ;;
+    *) fail "linker-sim-mujoco supports macOS on Apple Silicon and Linux on x86_64 or ARM64, not ${system} ${machine}." ;;
 esac
 if [ "$system" = Linux ]; then
     glibc="$(ldd --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+$' || true)"
-    [ -n "$glibc" ] || fail "could not read the glibc version (linker-sim needs glibc >= ${min_glibc})."
+    [ -n "$glibc" ] || fail "could not read the glibc version (linker-sim-mujoco needs glibc >= ${min_glibc})."
     older "$glibc" "$min_glibc" && fail "glibc ${glibc} is too old; need >= ${min_glibc}."
 fi
 
@@ -51,11 +51,11 @@ echo "Creating .venv from uv.lock (first run downloads up to 250 MB of packages 
 uv sync --locked
 
 status=0
-uv run linker-sim doctor || status=$?
+uv run linker-sim-mujoco doctor || status=$?
 
 echo
-echo "linker-sim is installed in $(pwd)/.venv."
-echo "Run commands with 'uv run linker-sim <command>', or 'source .venv/bin/activate' first."
+echo "linker-sim-mujoco is installed in $(pwd)/.venv."
+echo "Run commands with 'uv run linker-sim-mujoco <command>', or 'source .venv/bin/activate' first."
 if [ -n "${installed_uv:-}" ]; then
     echo "uv was installed into ~/.local/bin: open a new terminal, or run 'source ~/.local/bin/env', so this one finds it."
 fi

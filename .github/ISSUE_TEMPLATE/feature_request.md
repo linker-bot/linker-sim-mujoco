@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea or improvement for linker-sim
+about: Suggest an idea or improvement for linker-sim-mujoco
 title: "[Feature] "
 labels:
   - enhancement

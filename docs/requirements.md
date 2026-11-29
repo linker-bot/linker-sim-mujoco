@@ -14,9 +14,9 @@
 
 ## Speed
 
-linker-sim simulates one LW-v0 station on **one CPU core**, so the speed of a single core
+linker-sim-mujoco simulates one LW-v0 station on **one CPU core**, so the speed of a single core
 matters, not the number of cores. Everything runs at real time when the computer can run
-it faster than real time. `linker-sim doctor` measures yours: it simulates one second with
+it faster than real time. `linker-sim-mujoco doctor` measures yours: it simulates one second with
 the arm and hand actions in the loop and reports the real-time factor.
 
 What has been measured so far:
@@ -58,15 +58,15 @@ To test a computer for the minimum requirements, follow the
 1. **The computer:** operating system and version, processor, memory, GPU, and browser
    with its version.
 2. **The installation:** whether `./install.sh` finished, and how long it took.
-3. **`uv run linker-sim doctor`:** its whole output; the last line gives the real-time
+3. **`uv run linker-sim-mujoco doctor`:** its whole output; the last line gives the real-time
    factor.
-4. **The playground in each viewer** (`uv run linker-sim play`, then
-   `uv run linker-sim play --viewer viser`):
+4. **The playground in each viewer** (`uv run linker-sim-mujoco play`, then
+   `uv run linker-sim-mujoco play --viewer viser`):
    - how many seconds until the robot appears in the browser
    - whether moving the goal with I/K/J/L/U/O and the hand with 1–4 works
    - the panel's last line after a minute of moving: "Speed: …x real time (spare capacity
      …x)"
-5. **The gallery in each viewer** (`uv run linker-sim gallery run ycb-grasp`, then with
+5. **The gallery in each viewer** (`uv run linker-sim-mujoco gallery run ycb-grasp`, then with
    `--viewer viser`): choose an object, press Drop, then Grasp. Record whether it is
    grasped and the panel's last line while grasping.
 6. **The lesson** (`uv run python examples/pick_up_a_box.py --check`): whether it passed (it

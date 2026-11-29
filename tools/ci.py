@@ -25,7 +25,7 @@ def check_fixtures():
 
 
 def fetch_gallery():
-    from linker_sim import assets, gallery
+    from linker_sim_mujoco import assets, gallery
 
     # urllib cannot use gh's authentication for private release assets. On trusted
     # scheduled/manual runs, GALLERY_READ_TOKEN may supply read access through gh.
@@ -53,12 +53,13 @@ def fetch_gallery():
 def wheel_smoke():
     # Run outside the checkout, in isolated mode: an editable/source import would
     # otherwise hide missing wheel files. The workflow installs the wheel first.
-    code = "from linker_sim import assets; assert assets.path('lw_v0.xml').is_file()"
-    code += "; from linker_sim import gallery; assert 'ycb-grasp' in gallery.entries(); gallery.info('ycb-grasp')"
-    with tempfile.TemporaryDirectory(prefix="linker-wheel-smoke-") as directory:
+    code = "from linker_sim_mujoco import assets; assert assets.path('lw_v0.xml').is_file()"
+    code += "; from linker_sim_mujoco import gallery; assert 'ycb-grasp' in gallery.entries(); gallery.info('ycb-grasp')"
+    cli = Path(sys.executable).with_name("linker-sim-mujoco")
+    with tempfile.TemporaryDirectory(prefix="linker-sim-mujoco-wheel-") as directory:
         subprocess.run([sys.executable, "-I", "-c", code], cwd=directory, check=True, timeout=60)
         subprocess.run(
-            [sys.executable, "-I", "-m", "linker_sim.cli", "--help"],
+            [str(cli), "gallery", "info", "ycb-grasp"],
             cwd=directory, check=True, timeout=60,
         )
 

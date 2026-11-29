@@ -5,16 +5,16 @@
 | Interface | Name |
 | --- | --- |
 | Repository | `linker-sim-mujoco` |
-| Python distribution and CLI | `linker-sim` |
-| Python import | `linker_sim` |
+| Python distribution and CLI | `linker-sim-mujoco` |
+| Python import | `linker_sim_mujoco` |
 
 Simulate one **Linker LW-v0** workstation on a CPU with MuJoCo 4.0.1. The scene includes two AR5 arms, two O6 hands, the table and camera mounts. Run it on Apple Silicon or Linux and use the browser to drive the robot. For GPU simulation and training, see [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac).
 
 | First run | Expected result |
 | --- | --- |
-| `uv run linker-sim doctor` | A one-second simulation, a real-time factor and `All checks passed.` |
-| `uv run linker-sim play` | Open the printed URL, click the scene and press I or K to move the palm target. |
-| `uv run linker-sim gallery run ycb-grasp` | Choose an object, press **Drop**, then **Grasp** to attempt a lift. |
+| `uv run linker-sim-mujoco doctor` | A one-second simulation, a real-time factor and `All checks passed.` |
+| `uv run linker-sim-mujoco play` | Open the printed URL, click the scene and press I or K to move the palm target. |
+| `uv run linker-sim-mujoco gallery run ycb-grasp` | Choose an object, press **Drop**, then **Grasp** to attempt a lift. |
 
 ![The left O6 hand lifts an apple in a MuJoCo simulation.](docs/images/mujoco-grasp.gif)
 
@@ -26,16 +26,16 @@ The gallery's policy weights are for research use only (see [the gallery](docs/g
 ```bash
 git clone https://github.com/linker-bot/linker-sim-mujoco.git && cd linker-sim-mujoco
 ./install.sh                              # macOS (Apple Silicon) or Linux; installs everything into .venv
-uv run linker-sim doctor                  # checks the installation and this computer's speed
-uv run linker-sim play                    # drive LW-v0 in your browser (MuJoCo Studio)
-uv run linker-sim gallery run ycb-grasp   # a pretrained grasp policy
+uv run linker-sim-mujoco doctor                  # checks the installation and this computer's speed
+uv run linker-sim-mujoco play                    # drive LW-v0 in your browser (MuJoCo Studio)
+uv run linker-sim-mujoco gallery run ycb-grasp   # a pretrained grasp policy
 ```
 
 ```python
 import numpy as np
 
-from linker_sim import hand
-from linker_sim.workstation import Station, arm_action_cfg
+from linker_sim_mujoco import hand
+from linker_sim_mujoco.workstation import Station, arm_action_cfg
 
 station = Station(arm_left=arm_action_cfg("left", command="pose", frame="palm"))
 pos, quat = station.palm_pose("left")
@@ -67,7 +67,7 @@ The robot assets are installed as the `linker-lw-v0` Python package from a Git U
 No submodule initialization is required, but installation still requires `git` and
 access to GitHub. The gallery and the first lesson download policy and object files
 on first use, verify their SHA-256 checksums and cache them under
-`${XDG_CACHE_HOME:-~/.cache}/linker-lab/gallery/`.
+`${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/`.
 
 Camera poses and intrinsics are available through the API; simulated camera images
 are not provided. Windows and Intel Macs are not supported. For changes from 0.1,
@@ -81,13 +81,13 @@ uv run --group dev ruff check .
 uv run --group dev pytest
 ```
 
-- The tests are linker-sim's acceptance checks: LW-v0 loads unchanged, home holds, the
+- The tests are linker-sim-mujoco's acceptance checks: LW-v0 loads unchanged, home holds, the
   drive reference replays, pose commands settle, the gallery grasps, both viewers work.
 - They also check the docs: `docs/api.md` must list exactly each public module's
   `__all__`, and every Python example in the README and `docs/` must run.
 - The viewer tests open both viewers in headless Chrome and skip without it; set `CHROME`
   to its path if it is not found.
-- `LINKER_SIM_BROWSER_VIEWERS=viser` opens viser only. Use this on machines without a GPU, where Chrome
+- `LINKER_SIM_MUJOCO_BROWSER_VIEWERS=viser` opens viser only. Use this on machines without a GPU, where Chrome
   draws LW-v0 too slowly for Studio's input. Run the Studio ones on a computer with a GPU
   before merging.
 - Compare shared controller definitions and reference data against the pinned Isaac release with

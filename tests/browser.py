@@ -61,7 +61,7 @@ class Browser:
         executable = chrome()
         if executable is None:
             raise RuntimeError("Chrome not found; set CHROME")
-        self._profile = tempfile.mkdtemp(prefix="linker-sim-chrome-")
+        self._profile = tempfile.mkdtemp(prefix="linker-sim-mujoco-chrome-")
         port = free_port()
         self._process = subprocess.Popen(
             [

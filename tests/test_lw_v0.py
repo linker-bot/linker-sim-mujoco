@@ -1,11 +1,11 @@
-"""LW-v0's files as linker-sim uses them: solver options, parts, cameras, the robot, and the
+"""LW-v0's files as linker-sim-mujoco uses them: solver options, parts, cameras, the robot, and the
 acceptance check "LW-v0 loads unchanged".
 
 The tests down to ``test_closing_hand_stops_thumb_on_index_finger`` are copied from linker-lab
-v1.0.0:tests/test_lw_v0.py; change them there first. The rest are linker-sim's: a station adds
+v1.0.0:tests/test_lw_v0.py; change them there first. The rest are linker-sim-mujoco's: a station adds
 a floor and objects to ``lw_v0.xml``; every body, joint, mass, drive, contact exclusion,
 coupling and gravity compensation of LW-v0 must stay exactly as MuJoCo compiles ``lw_v0.xml``
-alone, and the solver options must be those of ``linker_sim.physics``.
+alone, and the solver options must be those of ``linker_sim_mujoco.physics``.
 """
 
 import math
@@ -15,8 +15,8 @@ import numpy as np
 import pytest
 import trimesh
 
-from linker_sim import assets, objects, physics
-from linker_sim.workstation import ARM_JOINTS, HAND_JOINTS, SIDES, Station
+from linker_sim_mujoco import assets, objects, physics
+from linker_sim_mujoco.workstation import ARM_JOINTS, HAND_JOINTS, SIDES, Station
 
 
 def test_physics_values():
@@ -178,7 +178,7 @@ def test_closing_hand_stops_thumb_on_index_finger(scene):
         model.jnt_actfrcrange[:] = saved
 
 
-# ---------------------------------------------------------------- linker-sim: the station
+# ---------------------------------------------------------------- linker-sim-mujoco: the station
 
 
 @pytest.fixture(scope="module")

@@ -25,7 +25,7 @@ coupled finger joints follow their actuated joints through equality constraints 
 LW-v0's files.
 
 :class:`HandAction` passes each physics step's target through the arm's torque guard
-(:func:`linker_sim.arm.torque_guard`): the drive's torque ``Kp·(target − q) − kd·q̇`` stays
+(:func:`linker_sim_mujoco.arm.torque_guard`): the drive's torque ``Kp·(target − q) − kd·q̇`` stays
 1 N·m (``TORQUE_GUARD_MARGIN``) within the joint's force limit, so a drive is never asked for
 more than it can give. On MuJoCo 4 a drive held at its limit loses its implicit damping and
 oscillates there, and the motor model, reading that as a load, would stop the shaft for good;
@@ -33,7 +33,7 @@ the guard keeps every MuJoCo version on the same physics (motor model
 ``geared-shaft-v1``).
 
 The stiffness Kp and the shaft range are read from LW-v0's files (the joints' drive gains and
-position limits); the motor's own constants from ``hands/o6/motor.yaml`` (``linker_sim.assets.motor``,
+position limits); the motor's own constants from ``hands/o6/motor.yaml`` (``linker_sim_mujoco.assets.motor``,
 which also derives the passive damping each shaft sees from LW-v0's files).
 
 Presets (:data:`PRESETS`, shaft targets in rad) are the hand poses used by the playground.
@@ -42,7 +42,7 @@ Copied from linker-lab v1.0.0:src/linker_lab/hand.py: :data:`SHAFTS`, :data:`PRE
 :func:`thumb_oppose`, :class:`HandMotor` and :class:`HandActionCfg`'s ``normalized``;
 change them there first (``tools/check_copies.py`` compares them). New here:
 :class:`HandActionCfg` is a plain description, and :class:`HandAction` reads and writes
-MuJoCo's arrays instead of an Isaac Lab articulation; its steps are linker-lab's.
+MuJoCo's arrays instead of an Isaac Lab articulation; its steps are linker-sim-isaac's.
 """
 
 from __future__ import annotations
@@ -55,14 +55,14 @@ import numpy as np
 import torch
 import warp as wp
 
-from linker_sim import physics
-from linker_sim.arm import TORQUE_GUARD_MARGIN, _Drives, _guard_kernel
+from linker_sim_mujoco import physics
+from linker_sim_mujoco.arm import TORQUE_GUARD_MARGIN, _Drives, _guard_kernel
 
 # The public API (docs/api.md); every other name may change in any release.
 __all__ = ["HandAction", "HandActionCfg", "SHAFTS", "PRESETS", "THUMB_OPPOSE_YAW", "thumb_oppose"]
 
 if TYPE_CHECKING:
-    from linker_sim.workstation import Station
+    from linker_sim_mujoco.workstation import Station
 
 SHAFTS = ("thumb pitch", "thumb yaw", "index", "middle", "ring", "pinky")
 """The six actuated joints, in action order."""
@@ -87,10 +87,10 @@ def thumb_oppose(current: torch.Tensor) -> torch.Tensor:
 
 
 class HandMotor:
-    """The motor model of :mod:`linker_sim.hand` for N hands, on any torch device.
+    """The motor model of :mod:`linker_sim_mujoco.hand` for N hands, on any torch device.
 
     ``kp``, ``lower`` and ``upper`` are the joints' drive stiffness and position limits
-    (6 values each); ``motor`` holds the motor's constants (``linker_sim.assets.motor``).
+    (6 values each); ``motor`` holds the motor's constants (``linker_sim_mujoco.assets.motor``).
     Shaft state is kept in float64; the per-step position targets are float32, as the
     engine's.
     """
@@ -177,8 +177,8 @@ class HandAction:
     joint limit, +1 the upper (``cfg.normalized``). Targets outside the joint range are
     clamped into it. A non-finite target keeps that shaft's previous target.
 
-    :class:`~linker_sim.workstation.Station` makes one per hand and calls it as linker-lab's
-    action manager does (see :class:`~linker_sim.arm.ArmAction`).
+    :class:`~linker_sim_mujoco.workstation.Station` makes one per hand and calls it as linker-sim-isaac's
+    action manager does (see :class:`~linker_sim_mujoco.arm.ArmAction`).
     """
 
     def __init__(self, cfg: HandActionCfg, station: Station):
@@ -192,7 +192,7 @@ class HandAction:
         self._upper = torch.tensor(drives.upper, dtype=torch.float32)
         self._motor = HandMotor(
             self._joint_pos(),
-            drives.kp.astype(np.float32),  # float32, as linker-lab's engine holds it
+            drives.kp.astype(np.float32),  # float32, as linker-sim-isaac's engine holds it
             self._lower,
             self._upper,
             cfg.motor,
@@ -247,9 +247,9 @@ class HandAction:
         self._target[:] = self._motor.shaft.float()
 
     def _record_guard(self, gains) -> wp.Launch:
-        """linker-lab's ``HandAction`` passes each physics step's target through the arm's
-        :func:`~linker_sim.arm.torque_guard`; here the same kernel, recorded once as a Warp
-        launch on this action's buffers (as :class:`~linker_sim.arm.ArmAction` does)."""
+        """linker-sim-isaac's ``HandAction`` passes each physics step's target through the arm's
+        :func:`~linker_sim_mujoco.arm.torque_guard`; here the same kernel, recorded once as a Warp
+        launch on this action's buffers (as :class:`~linker_sim_mujoco.arm.ArmAction` does)."""
         wp.init()  # no-op once Warp is initialized
         joints = torch.arange(6, dtype=torch.int32)
         arrays = [wp.from_torch(x) for x in (self._request, self._q, self._qd, *gains, joints)]
@@ -260,13 +260,13 @@ class HandAction:
         )
 
     def _joint_pos(self) -> torch.Tensor:
-        """Measured positions (1, 6) of the actuated joints, float32 as linker-lab's engine."""
+        """Measured positions (1, 6) of the actuated joints, float32 as linker-sim-isaac's engine."""
         return torch.from_numpy(self._data.qpos[self._qpos].astype(np.float32))[None]
 
 
 @dataclass(kw_only=True)
 class HandActionCfg:
-    """:class:`HandAction`. ``linker_sim.workstation.hand_action_cfg`` fills in the joints and
+    """:class:`HandAction`. ``linker_sim_mujoco.workstation.hand_action_cfg`` fills in the joints and
     the motor."""
 
     asset_name: str = ""
@@ -275,6 +275,6 @@ class HandActionCfg:
     """The 6 actuated joints in :data:`SHAFTS` order (names in the unit's own file): the
     motor's ``shafts``."""
     motor: dict = field(default_factory=dict)
-    """The hand's motor (``linker_sim.assets.motor(side)``): its shafts and constants."""
+    """The hand's motor (``linker_sim_mujoco.assets.motor(side)``): its shafts and constants."""
     normalized: bool = False
     """Actions in [-1, 1] over the joint range instead of radians."""

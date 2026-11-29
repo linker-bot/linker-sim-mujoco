@@ -5,8 +5,8 @@ Copied from linker-lab v1.0.0:tests/test_hand.py; change it there first."""
 import pytest
 import torch
 
-from linker_sim import assets, hand
-from linker_sim.hand import HandMotor
+from linker_sim_mujoco import assets, hand
+from linker_sim_mujoco.hand import HandMotor
 
 KP = (2500.0, 600.0, 1250.0, 1250.0, 1250.0, 1250.0)  # the bundle's drive stiffness
 LOWER = (0.0,) * 6

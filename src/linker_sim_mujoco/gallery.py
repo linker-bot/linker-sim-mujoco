@@ -1,9 +1,9 @@
-"""The policy gallery: pretrained policies that run on LW-v0 (``linker-sim gallery``).
+"""The policy gallery: pretrained policies that run on LW-v0 (``linker-sim-mujoco gallery``).
 
 An entry is a folder in ``policy-gallery/`` of the repository:
 
-    manifest.yaml   name, version, title, description, license, the linker-sim versions it
-                    runs on (``linker_sim``, a version specifier) and its ``artifacts`` (file
+    manifest.yaml   name, version, title, description, license, the linker-sim-mujoco versions it
+                    runs on (``linker_sim_mujoco``, a version specifier) and its ``artifacts`` (file
                     name -> url and sha256)
     play.py         run(artifacts, viewer=, port=): opens the entry's scene in a viewer
 
@@ -13,16 +13,12 @@ viewer. Each entry owns its scene, observation, action and episode code; the run
 interprets nothing else. An entry is for trying a policy interactively; measuring it
 belongs to the repository it was trained in.
 
-The cache is linker-lab's (``~/.cache/linker-lab/gallery/<entry>/<file>``): an entry that
-both products ship uses the same files. To try an entry before its artifacts are
-published, put each file at its cache path (:func:`artifact_path`); it is used if its
+The project cache (``~/.cache/linker-sim-mujoco/gallery/<entry>/<file>``) holds verified entry files.
+To try an entry before its artifacts are published, put each file at its cache path (:func:`artifact_path`); it is used if its
 sha256 matches.
 
-Copied from linker-lab v1.0.0:src/linker_lab/gallery.py (``linker_lab`` read as
-``linker_sim``): the manifest format and its checks, the cache and the download
-(``ROOT``, ``FIELDS``, ``entries``, ``manifest``, ``cache_dir``, ``artifact_path``, ``fetch``,
-``load``); change them there first. New here: :func:`run` passes the viewer, and the texts
-name linker-sim.
+The manifest and policy loading code originated in linker-lab v1.0.0.
+See tools/check_copies.py for the definitions compared with linker-sim-isaac.
 """
 
 from __future__ import annotations
@@ -33,7 +29,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from linker_sim import __version__, assets
+from linker_sim_mujoco import __version__, assets
 
 # The public API (docs/api.md); every other name may change in any release.
 __all__ = ["entries", "info", "manifest", "supported", "run", "load", "fetch", "GalleryError"]
@@ -48,13 +44,13 @@ FIELDS = (
     "title",
     "description",
     "license",
-    "linker_sim",
+    "linker_sim_mujoco",
     "artifacts",
 )
 
 
 class GalleryError(RuntimeError):
-    """An entry is missing, malformed, not for this linker-sim, or its artifacts do not match."""
+    """An entry is missing, malformed, not for this linker-sim-mujoco, or its artifacts do not match."""
 
 
 def entries() -> list[str]:
@@ -83,19 +79,19 @@ def manifest(name: str) -> dict:
         ):
             raise GalleryError(f"{file}: artifact {artifact!r} needs a url and a sha256")
     try:
-        SpecifierSet(data["linker_sim"])
+        SpecifierSet(data["linker_sim_mujoco"])
     except InvalidSpecifier as error:
-        raise GalleryError(f"{file}: linker_sim: {error}") from error
+        raise GalleryError(f"{file}: linker_sim_mujoco: {error}") from error
     if not (ROOT / name / "play.py").is_file():
         raise GalleryError(f"gallery entry {name!r} has no play.py")
     return data
 
 
 def supported(data: dict) -> bool:
-    """Whether this linker-sim's version is in the entry's range."""
+    """Whether this linker-sim-mujoco's version is in the entry's range."""
     from packaging.specifiers import SpecifierSet
 
-    return SpecifierSet(data["linker_sim"]).contains(__version__, prereleases=True)
+    return SpecifierSet(data["linker_sim_mujoco"]).contains(__version__, prereleases=True)
 
 
 def info(name: str) -> str:
@@ -107,7 +103,7 @@ def info(name: str) -> str:
         data["description"].strip(),
         "",
         f"License: {data['license'].strip()}",
-        f"Runs on linker-sim {data['linker_sim']} (this is {__version__}"
+        f"Runs on linker-sim-mujoco {data['linker_sim_mujoco']} (this is {__version__}"
         + ("" if supported(data) else ", NOT supported")
         + ")",
         "Artifacts:",
@@ -132,7 +128,11 @@ def fetch(name: str) -> dict[str, Path]:
     for artifact, spec in data["artifacts"].items():
         path = artifact_path(name, artifact)
         if not (path.is_file() and assets.sha256(path) == spec["sha256"]):
-            _download(spec["url"], path)
+            legacy = cache_dir().parent.parent / "linker-lab" / "gallery" / name / artifact
+            url = spec["url"]
+            if legacy.is_file() and assets.sha256(legacy) == spec["sha256"]:
+                url = legacy.resolve().as_uri()
+            _download(url, path)
             if assets.sha256(path) != spec["sha256"]:
                 path.unlink()
                 raise GalleryError(f"{spec['url']} does not match the sha256 in {name}'s manifest")
@@ -142,7 +142,7 @@ def fetch(name: str) -> dict[str, Path]:
 
 def _download(url: str, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    print(f"linker-sim: downloading {url}", file=sys.stderr)
+    print(f"linker-sim-mujoco: downloading {url}", file=sys.stderr)
     partial = destination.with_suffix(destination.suffix + ".partial")
     try:
         with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as f:
@@ -163,14 +163,14 @@ def run(name: str, viewer: str = "studio", port: int = 0):
     free one from 8080; see the module docstring); returns when it is stopped (Ctrl+C)."""
     data = manifest(name)
     if not supported(data):
-        raise GalleryError(f"{name} runs on linker-sim {data['linker_sim']}, this is {__version__}")
+        raise GalleryError(f"{name} runs on linker-sim-mujoco {data['linker_sim_mujoco']}, this is {__version__}")
     return load(name).run(fetch(name), viewer=viewer, port=port)
 
 
 def load(name: str):
     """An entry's ``play.py`` as a module (importing it prepares the engine)."""
     spec = importlib.util.spec_from_file_location(
-        f"linker_sim_gallery_{name}", ROOT / name / "play.py"
+        f"linker_sim_mujoco_gallery_{name}", ROOT / name / "play.py"
     )
     play = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(play)

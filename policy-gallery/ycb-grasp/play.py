@@ -1,6 +1,6 @@
 """Grasp YCB objects with the left hand (gallery entry ``ycb-grasp``).
 
-``linker-sim gallery run ycb-grasp`` opens one LW-v0 station in a viewer (``--viewer
+``linker-sim-mujoco gallery run ycb-grasp`` opens one LW-v0 station in a viewer (``--viewer
 studio|viser``). Pick an object in the panel and press **Drop**: it is placed at a random
 spot in the region of the table the policy was trained on (the left half: ``demo/region`` in
 ``policy.npz``), turned at random about the vertical, in one of its resting poses chosen at
@@ -55,9 +55,9 @@ Copied unchanged (``tools/check_copies.py`` compares them): the constants but
 :data:`PARKING`, the artifact loaders, the policy, the arm kinematics, ``parking``,
 ``merged``, and the episode's logic and plans (``GraspScene.press``, ``_drop``, ``_grasp``,
 ``_settle_check``, ``_grasp_targets``, ``plan``, ``plan_lift``); change them there first.
-New here: the scene is a :class:`~linker_sim.workstation.Station`; the state is read from
+New here: the scene is a :class:`~linker_sim_mujoco.workstation.Station`; the state is read from
 MuJoCo; "touches nothing but the hand" is read from MuJoCo's contacts instead of a contact
-sensor; the panel is a ``linker_sim.viewer.Panel``. Isaac Lab's quaternion functions, which
+sensor; the panel is a ``linker_sim_mujoco.viewer.Panel``. Isaac Lab's quaternion functions, which
 the observation and the plans use, are copied from Isaac Lab (see ``NOTICE``).
 """
 
@@ -70,10 +70,10 @@ import numpy as np
 import torch
 from torch import nn
 
-from linker_sim import assets, objects, workstation
-from linker_sim import viewer as viewers
-from linker_sim.arm import project
-from linker_sim.viewer import Panel
+from linker_sim_mujoco import assets, objects, workstation
+from linker_sim_mujoco import viewer as viewers
+from linker_sim_mujoco.arm import project
+from linker_sim_mujoco.viewer import Panel
 
 STATE_DIM = 59
 POINTS = 512
@@ -95,7 +95,7 @@ JOINT_LIMIT_TOLERANCE = 0.05
 PARKING = {"origin": (-1.5, -1.5, -2.0), "spacing": 0.6, "columns": 7}
 """Where the objects not on the table wait [m], station frame: a grid below the floor (its
 top at ``workstation.FLOOR_TOP``, -1.267 m), so no view from above the floor shows them,
-wider apart than the largest object (0.28 m). linker-lab parks them 20 m down; here that
+wider apart than the largest object (0.28 m). linker-sim-isaac parks them 20 m down; here that
 would raise MuJoCo's model extent from 8.5 to 23 m, and the viewers scale their near
 clipping plane and default view with it."""
 CAMERA = {"eye": (1.05, 0.75, -0.1), "lookat": (0.4, 0.28, -0.45)}
@@ -475,7 +475,7 @@ class GraspScene:
         self.hand_action = station.actions["hand_left"]
         joints = [model.joint(f"left/{n}").id for n in (*workstation.ARM_JOINTS["left"], *workstation.HAND_JOINTS["left"])]
         self._qpos, self._qvel = model.jnt_qposadr[joints], model.jnt_dofadr[joints]
-        # The left hand: its base link and fingers (linker-lab's contact sensor filter).
+        # The left hand: its base link and fingers (linker-sim-isaac's contact sensor filter).
         self._hand_bodies = frozenset(b for b in range(model.nbody) if model.body(b).name.startswith("left/hand_lh_"))
         self._bodies = [model.body(f"item_{i:02d}").id for i in range(len(items))]
         for body, o in zip(self._bodies, items):
@@ -663,7 +663,7 @@ class GraspScene:
 
     def other_contact_force(self) -> np.ndarray:
         """The net force (3,) [N], station frame, of the last physics step's contacts on the
-        object on the table from anything but the left hand (linker-lab: the contact
+        object on the table from anything but the left hand (linker-sim-isaac: the contact
         sensor's net force minus its force from the hand)."""
         model, data = self.station.model, self.station.data
         body, total, force = self._bodies[self.active], np.zeros(3), np.zeros(6)

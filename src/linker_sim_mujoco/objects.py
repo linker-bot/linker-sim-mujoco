@@ -6,8 +6,8 @@ object's mass, centre of mass and inertia are given to MuJoCo explicitly; if you
 the mass, they are computed for a uniform density over the parts' hulls (what collides).
 Every collider gets the object contact material below.
 
-    from linker_sim import objects
-    from linker_sim.workstation import Station
+    from linker_sim_mujoco import objects
+    from linker_sim_mujoco.workstation import Station
     parts = objects.load_mesh("004_sugar_box.stl")
     box = objects.object_cfg(parts, mass=0.5, pos=objects.on_table(parts, (0.35, 0.0)))
     station = Station(objects={"sugar_box": box})
@@ -15,7 +15,7 @@ Every collider gets the object contact material below.
 ``object_cfg`` describes a free object; ``fixed_cfg`` a fixed one (no joint, it does not
 move: a shelf, a bin, the floor) with the same material. ``Station`` adds them to the scene
 as MuJoCo bodies. Poses are in the station frame (the arm-base frame of LW-v0: x forward
-over the table, z up); quaternions are x, y, z, w, as in linker-lab.
+over the table, z up); quaternions are x, y, z, w, as in linker-sim-isaac.
 
 Copied from linker-lab v1.0.0:src/linker_lab/objects.py: ``MATERIAL``, ``load_mesh``,
 ``mass_properties``, the inertia check, ``table`` and ``on_table``; change them there
@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-from linker_sim import assets
+from linker_sim_mujoco import assets
 
 # The public API (docs/api.md); every other name may change in any release.
 __all__ = ["object_cfg", "fixed_cfg", "load_mesh", "mass_properties", "on_table", "table", "ObjectCfg", "Part", "MATERIAL"]
@@ -61,7 +61,7 @@ torsional friction.
 
 @dataclass(frozen=True, eq=False)
 class ObjectCfg:
-    """An object to add to a :class:`~linker_sim.workstation.Station`; make it with
+    """An object to add to a :class:`~linker_sim_mujoco.workstation.Station`; make it with
     :func:`object_cfg` or :func:`fixed_cfg`."""
 
     parts: tuple[Part, ...]

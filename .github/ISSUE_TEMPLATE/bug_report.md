@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem with linker-sim (multi-robot MuJoCo simulation backbone)
+about: Report a problem with linker-sim-mujoco (LW-v0 MuJoCo workstation)
 title: "[Bug] "
 labels:
   - bug
@@ -29,16 +29,16 @@ assignees: []
 
 - **OS** (e.g. Ubuntu 22.04):
 - **Python version**:
-- **Workstation** (e.g. ar5_l6_bench, a7_lite_l6_dc):
-- **Install profile** (`mujoco` / `lerobot` extras):
+- **Version or Git commit**:
+- **Viewer** (Studio or viser, if applicable):
 
 ## Logs
 
-<!-- Paste relevant terminal output, stack traces, or Hydra config dumps. Use code blocks. -->
+<!-- Paste relevant terminal output, stack traces, or output of `uv run linker-sim-mujoco doctor`. Use code blocks. -->
 
 ```
 ```
 
 ## Additional context
 
-<!-- Screenshots, recipe.yaml snippets, episode data, or anything else that helps reproduce or explain the issue. -->
+<!-- Screenshots, example scripts, gallery entries, or anything else that helps reproduce or explain the issue. -->

@@ -1,7 +1,7 @@
 """The station: home pose, a dropped box, the palm point, observations, reset and the floor.
 
 The first three are acceptance checks: home holds, a box dropped
-on the table comes to rest within 1 mm, and the palm point equals linker-lab's to 1e-4 m.
+on the table comes to rest within 1 mm, and the palm point equals linker-sim-isaac's to 1e-4 m.
 """
 
 import json
@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 import trimesh
 
-from linker_sim import assets, objects, physics
-from linker_sim.workstation import (
+from linker_sim_mujoco import assets, objects, physics
+from linker_sim_mujoco.workstation import (
     ARM_JOINTS,
     FLOOR_TOP,
     HAND_JOINTS,
@@ -24,7 +24,7 @@ from linker_sim.workstation import (
     Station,
 )
 
-BOX = 0.06  # edge [m], as linker-lab's GPU check
+BOX = 0.06  # edge [m], as linker-sim-isaac's GPU check
 MASS = 0.1  # [kg]
 XY = (0.35, 0.0)
 
@@ -113,7 +113,7 @@ def test_set_pose_puts_an_object_at_rest_where_given():
 
 
 def test_velocity_is_the_centre_of_mass_velocity():
-    """velocity(): the centre of mass's linear velocity (linker-lab's root_com_vel_w), not
+    """velocity(): the centre of mass's linear velocity (linker-sim-isaac's root_com_vel_w), not
     the object frame's: an off-centre object spinning about its frame's origin moves its
     centre of mass at omega x r."""
     parts = [(v + (0.02, 0.0, 0.0), f) for v, f in box_parts()]  # centre of mass 2 cm along x
@@ -128,7 +128,7 @@ def test_velocity_is_the_centre_of_mass_velocity():
 
 
 def test_palm_point_equals_linker_labs():
-    """Position and orientation of the palm point at home, against linker-lab's recording.
+    """Position and orientation of the palm point at home, against linker-sim-isaac's recording.
     Orientations are compared as rotations: q and -q are the same one (LW-v0 0.6.0 writes the
     hand mount as exactly pi, which flips the quaternion's sign against the recording's)."""
     reference = json.loads((Path(__file__).parent / "data" / "palm_reference.json").read_text())

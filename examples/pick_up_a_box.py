@@ -1,6 +1,6 @@
 """Lesson: pick up a box with the left hand, grasped by a trained policy.
 
-A small lesson built on linker-sim's public API; ``docs/lesson.md`` builds it step by step.
+A small lesson built on linker-sim-mujoco's public API; ``docs/lesson.md`` builds it step by step.
 The student gives a box of their own to the gallery's grasp policy (``ycb-grasp``) and runs
 it with the panel's buttons (or keys 1-3): drop the box on the table, grasp it, reset. The
 panel shows what the scene is doing, how far the palm point is from the box and how high the
@@ -16,8 +16,8 @@ import argparse
 import numpy as np
 import trimesh
 
-from linker_sim import gallery, objects, physics, viewer
-from linker_sim.viewer import Panel, Sphere
+from linker_sim_mujoco import gallery, objects, physics, viewer
+from linker_sim_mujoco.viewer import Panel, Sphere
 
 # 1. The box, as the policy sees an object.
 mesh = trimesh.creation.box((0.06, 0.06, 0.10))  # 6 x 6 cm, 10 cm high, centred on its origin

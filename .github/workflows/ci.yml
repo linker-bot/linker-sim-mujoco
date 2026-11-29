@@ -105,8 +105,8 @@ jobs:
       matrix:
         group: [gallery, browser]
     env:
-      LINKER_SIM_BROWSER_VIEWERS: viser
-      LINKER_SIM_VIEWER_SHOTS: test-results/screenshots
+      LINKER_SIM_MUJOCO_BROWSER_VIEWERS: viser
+      LINKER_SIM_MUJOCO_VIEWER_SHOTS: test-results/screenshots
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

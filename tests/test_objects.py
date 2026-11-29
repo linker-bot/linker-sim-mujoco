@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 import trimesh
 
-from linker_sim import objects
-from linker_sim.workstation import Station
+from linker_sim_mujoco import objects
+from linker_sim_mujoco.workstation import Station
 
 
 def box(size, offset=(0.0, 0.0, 0.0)):

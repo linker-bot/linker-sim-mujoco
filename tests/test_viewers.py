@@ -10,7 +10,7 @@ panel shows the speed. The speed itself is printed, not checked: here a browser 
 LW-v0 in software on the same computer, so it measures that computer (``doctor`` checks
 real time without a browser).
 
-Skipped without Chrome. ``LINKER_SIM_VIEWER_SHOTS=DIR`` keeps screenshots there.
+Skipped without Chrome. ``LINKER_SIM_MUJOCO_VIEWER_SHOTS=DIR`` keeps screenshots there.
 """
 
 from __future__ import annotations
@@ -26,13 +26,13 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from linker_sim import gallery, hand, playground, viewer, workstation
-from linker_sim.viewer import Axes, Panel, Sphere
+from linker_sim_mujoco import gallery, hand, playground, viewer, workstation
+from linker_sim_mujoco.viewer import Axes, Panel, Sphere
 
 pytestmark = pytest.mark.skipif(browser.chrome() is None, reason="needs Chrome (set CHROME)")
 
-VIEWERS = tuple(os.environ.get("LINKER_SIM_BROWSER_VIEWERS", "studio viser").split())
-"""The viewers these tests open: ``LINKER_SIM_BROWSER_VIEWERS`` (default both).
+VIEWERS = tuple(os.environ.get("LINKER_SIM_MUJOCO_BROWSER_VIEWERS", "studio viser").split())
+"""The viewers these tests open: ``LINKER_SIM_MUJOCO_BROWSER_VIEWERS`` (default both).
 
 CI opens viser only. GitHub's runners have no GPU, so Chrome draws LW-v0 in software at
 0.1-1.6 frames per second, and Studio reads input once per drawn frame: its keys took up
@@ -42,7 +42,7 @@ measured on computers with Intel or Apple GPUs. viser's panel and keys are page 
 responsive under software rendering."""
 PAGE_TIMEOUT = 120.0
 """Seconds the page may take until the scene is drawn (Studio downloads the whole model)."""
-SHOTS = os.environ.get("LINKER_SIM_VIEWER_SHOTS")
+SHOTS = os.environ.get("LINKER_SIM_MUJOCO_VIEWER_SHOTS")
 IFRAME_TOP = 60
 """The test page's heading above the ``<iframe>`` [px]."""
 
@@ -477,7 +477,7 @@ def test_lesson_in_the_browser(name):
     assert all(report[k] for k in ("dropped", "lifted", "grasped")), report
 
 
-@pytest.mark.skipif("viser" not in VIEWERS, reason="LINKER_SIM_BROWSER_VIEWERS leaves out viser")
+@pytest.mark.skipif("viser" not in VIEWERS, reason="LINKER_SIM_MUJOCO_BROWSER_VIEWERS leaves out viser")
 def test_drag_handle_in_viser():
     """Dragging the playground's goal handle in viser (its red arrow, the palm normal,
     pointing down) moves the goal down, and the arm follows. Studio has no handle."""

@@ -1,6 +1,6 @@
 # A first lesson: pick up a box
 
-This page builds a small lesson on linker-sim's API, one piece at a time. A student gives a
+This page builds a small lesson on linker-sim-mujoco's API, one piece at a time. A student gives a
 box of their own to the gallery's grasp policy and runs it with three buttons: drop the box
 on the table, grasp it, reset. On the way it shows the parts of the API a lesson needs most:
 
@@ -36,8 +36,8 @@ on the table. This box is 6 × 6 × 10 cm and 350 g, and rests upright.
 import numpy as np
 import trimesh
 
-from linker_sim import gallery, objects, physics, viewer
-from linker_sim.viewer import Panel, Sphere
+from linker_sim_mujoco import gallery, objects, physics, viewer
+from linker_sim_mujoco.viewer import Panel, Sphere
 
 mesh = trimesh.creation.box((0.06, 0.06, 0.10))  # 6 x 6 cm, 10 cm high, centred on its origin
 parts = [(mesh.vertices, mesh.faces)]

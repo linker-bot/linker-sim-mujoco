@@ -1,15 +1,15 @@
-"""What linker-sim runs on, and the checks ``linker-sim doctor`` runs.
+"""What linker-sim-mujoco runs on, and the checks ``linker-sim-mujoco doctor`` runs.
 
-linker-sim steps LW-v0 with MuJoCo's own C engine (the ``mujoco`` package), one world on
+linker-sim-mujoco steps LW-v0 with MuJoCo's own C engine (the ``mujoco`` package), one world on
 one CPU thread: no GPU, no patches. The versions that decide how LW-v0 behaves or is
 shown are pinned exactly in ``pyproject.toml``:
 
 - ``mujoco`` 4.0.1. 4.0 is new, and 4.0.0 had a solver bug that 4.0.1 fixed; every bump
-  runs the acceptance checks first. linker-lab runs the same LW-v0 files on MuJoCo 3.17
+  runs the acceptance checks first. linker-sim-isaac runs the same LW-v0 files on MuJoCo 3.17
   (its GPU engine requires it); the two agree to 2e-6 rad unless a drive is at its torque cap.
 - ``warp-lang`` 1.17.0 on Warp's CPU device, for the arm's motion generator, torque guard
-  and limits: the same kernels and Warp version as linker-lab.
-- ``torch`` 2.11.0 (CPU build), as in linker-lab: the actions and policies are torch code.
+  and limits: the same kernels and Warp version as linker-sim-isaac.
+- ``torch`` 2.11.0 (CPU build), as in linker-sim-isaac: the actions and policies are torch code.
 - ``viser`` and ``mjviser``: the backup viewer, a young API.
 
 Importing this module imports none of them.
@@ -30,11 +30,11 @@ class Check:
 
 
 def check_versions() -> list[Check]:
-    """Every package linker-sim pins is installed at the pinned version."""
+    """Every package linker-sim-mujoco pins is installed at the pinned version."""
     from packaging.requirements import Requirement
 
     checks = []
-    for line in metadata.requires("linker-sim") or []:
+    for line in metadata.requires("linker-sim-mujoco") or []:
         req = Requirement(line)
         if req.marker is not None and not req.marker.evaluate({"extra": ""}):
             continue
@@ -88,15 +88,15 @@ def check_torch() -> Check:
 def check_simulation(seconds: float = 1.0) -> Check:
     """Simulate LW-v0 for ``seconds`` with the arm and hand actions holding the home pose.
 
-    Builds a :class:`~linker_sim.workstation.Station` (LW-v0's ``lw_v0.xml``, the floor, and
+    Builds a :class:`~linker_sim_mujoco.workstation.Station` (LW-v0's ``lw_v0.xml``, the floor, and
     the default actions) and steps it at 480 Hz on one thread. Passes when the home pose
     holds and the simulation runs at least at real time.
     """
     import mujoco
     import numpy as np
 
-    from linker_sim import physics
-    from linker_sim.workstation import Station
+    from linker_sim_mujoco import physics
+    from linker_sim_mujoco.workstation import Station
 
     station = Station()
     station.step()  # the arm's Warp kernels compile on first use (once per machine): not timed

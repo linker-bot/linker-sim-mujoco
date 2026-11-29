@@ -35,7 +35,7 @@ from mujoco.studio import launch_web, messages, plugin, viewer_protocol
 from mujoco.studio.dear_imgui import dear_imgui as imgui
 from mujoco.studio.web import web_server
 
-from linker_sim.viewer import panel as panels
+from linker_sim_mujoco.viewer import panel as panels
 
 # Messages between the station's thread (sim side) and Studio's thread (viewer side).
 
