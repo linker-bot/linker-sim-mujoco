@@ -44,6 +44,10 @@ for _ in range(60):  # one simulated second
     station.step(arm_left=goal, hand_left=hand.PRESETS["close"])
 ```
 
+## Workstation architecture
+
+![The playground, policy gallery and Python scripts share one LW-v0 Station. It loads MJCF assets, applies arm and hand commands, and advances MuJoCo physics on the CPU.](docs/images/workstation-architecture-en.gif)
+
 ## Documentation
 
 - [Getting started](docs/getting-started.md): install, check, play, the gallery, a first
