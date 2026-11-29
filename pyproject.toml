@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 authors = [{name = "Ryan Zhou"}]
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE", "src/linker_sim/NOTICE", "policy-gallery/ycb-grasp/NOTICE"]
+license-files = ["LICENSE", "NOTICE", "policy-gallery/ycb-grasp/NOTICE"]
 # Exact pins for everything that decides how LW-v0 behaves or is shown; see
 # src/linker_sim/engine.py for why each is pinned.
 dependencies = [
