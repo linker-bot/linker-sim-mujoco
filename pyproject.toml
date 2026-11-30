@@ -26,7 +26,7 @@ dependencies = [
     "trimesh>=4",
     # LW-v0's robot files (data only), from linker-sim-assets at a release tag
     # (linker_sim_mujoco.assets).
-    "linker-lw-v0 @ git+https://github.com/linker-bot/linker-sim-assets@v1.0.0",
+    "linker-lw-v0 @ git+https://github.com/linker-bot/linker-sim-assets@v1.0.1",
 ]
 
 [project.scripts]

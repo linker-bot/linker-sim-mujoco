@@ -74,7 +74,7 @@ The quick start uses the current `main` checkout.
 | Component | Version or tag | What it identifies |
 | --- | --- | --- |
 | Simulation code | 2.0.0 on `main` | The `linker-sim-mujoco` distribution and CLI, and the `linker_sim_mujoco` Python package. See the [changelog](CHANGELOG.md) and [published releases](https://github.com/linker-bot/linker-sim-mujoco/releases). |
-| Robot assets | [linker-sim-assets v1.0.0](https://github.com/linker-bot/linker-sim-assets/tree/v1.0.0) | The `linker-lw-v0` model files installed with the environment. |
+| Robot assets | [linker-sim-assets v1.0.1](https://github.com/linker-bot/linker-sim-assets/tree/v1.0.1) | The `linker-lw-v0` model files installed with the environment. |
 | Grasp policy | [ycb-grasp-0.3.0](https://github.com/linker-bot/linker-sim-isaac/releases/tag/ycb-grasp-0.3.0) | The policy weights and YCB object data used by the gallery and box lesson. |
 
 For the former multi-robot workspace, asset composer and telemetry replay, use [this repository’s v1.0.0 documentation](https://github.com/linker-bot/linker-sim-mujoco/tree/v1.0.0#readme). The [migration guide](docs/migration.md) covers the package rename and the LW-v0 API.

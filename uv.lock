@@ -122,8 +122,8 @@ wheels = [
 
 [[package]]
 name = "linker-lw-v0"
-version = "1.0.0"
-source = { git = "https://github.com/linker-bot/linker-sim-assets?rev=v1.0.0#a2fe2a7918392664b3459e15a5f755789ae8d1af" }
+version = "1.0.1"
+source = { git = "https://github.com/linker-bot/linker-sim-assets?rev=v1.0.1#460eb4f8be729cf42870d7cbb47bf21ce62ecde2" }
 
 [[package]]
 name = "linker-sim-mujoco"
@@ -156,7 +156,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "linker-lw-v0", git = "https://github.com/linker-bot/linker-sim-assets?rev=v1.0.0" },
+    { name = "linker-lw-v0", git = "https://github.com/linker-bot/linker-sim-assets?rev=v1.0.1" },
     { name = "mjviser", specifier = "==0.0.17" },
     { name = "mujoco", specifier = "==4.0.1" },
     { name = "numpy", specifier = ">=2" },

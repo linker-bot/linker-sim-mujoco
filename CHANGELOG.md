@@ -14,7 +14,8 @@ the GPU. It replaces this repository's earlier multi-robot workspace (the packag
 [migration guide](docs/migration.md) lists what changed.
 
 - **LW-v0** (two AR5 arms with O6 hands, the table, the cameras' poses and intrinsics) from
-  the files of linker-sim-assets `v1.0.0`, installed as the package `linker-lw-v0`;
+  the files of linker-sim-assets `v1.0.1`, installed as the package `linker-lw-v0` (linker-sim-isaac
+  2.0.0 uses `v1.0.0`, the same robot; 1.0.1 makes the table matte in MuJoCo Studio);
   `workstation.Station` steps one workstation a decision (1/60 s) at a time, with your
   objects.
 - **Physics** from LW-v0's files: 480 Hz, actions at 60 Hz, on one CPU core.

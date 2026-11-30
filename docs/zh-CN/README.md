@@ -37,7 +37,7 @@ uv run linker-sim-mujoco doctor
 它检查已安装的版本，在 CPU 上运行 Warp 和 torch，并仿真 LW-v0 一秒钟。最后一项检查类似于：
 
 ```text
-[ok] simulation: LW-v0 1.0.0, MuJoCo 4.0.1: home pose held to 9.7e-07 rad; 1 s simulated at 15x real time on one thread
+[ok] simulation: LW-v0 1.0.1, MuJoCo 4.0.1: home pose held to 9.7e-07 rad; 1 s simulated at 15x real time on one thread
 All checks passed.
 ```
 
