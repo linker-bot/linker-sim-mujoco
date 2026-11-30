@@ -5,7 +5,7 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-11-30)
 
 The first release of linker-sim-mujoco: one Linker workstation, LW-v0, simulated on the CPU
 with MuJoCo 4.0.1, with the same robot, controllers and limits as linker-sim-isaac 2.0.0 on
