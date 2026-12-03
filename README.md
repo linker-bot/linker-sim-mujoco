@@ -75,11 +75,11 @@ Viewer tests use headless Chrome. Set `CHROME` to its executable if needed, or `
 
 ## Versions
 
-The quick start uses the current `main` checkout. For the 2.0.0 release, run `git checkout v2.0.0` after cloning.
+The quick start uses the current `main` checkout. For the 2.1.0 release, run `git checkout v2.1.0` after cloning.
 
 | Component | Version or tag | What it identifies |
 | --- | --- | --- |
-| Simulation code | [v2.0.0](https://github.com/linker-bot/linker-sim-mujoco/releases/tag/v2.0.0) | The `linker-sim-mujoco` distribution and CLI, and the `linker_sim_mujoco` Python package. See the [changelog](CHANGELOG.md) and [published releases](https://github.com/linker-bot/linker-sim-mujoco/releases). |
+| Simulation code | [v2.1.0](https://github.com/linker-bot/linker-sim-mujoco/releases/tag/v2.1.0) | The `linker-sim-mujoco` distribution and CLI, and the `linker_sim_mujoco` Python package. See the [changelog](CHANGELOG.md) and [published releases](https://github.com/linker-bot/linker-sim-mujoco/releases). |
 | Robot assets | [linker-sim-assets v1.0.1](https://github.com/linker-bot/linker-sim-assets/tree/v1.0.1) | The `linker-lw-v0` model files installed with the environment. |
 | Grasp policy | [ycb-grasp-0.3.0](https://github.com/linker-bot/linker-sim-isaac/releases/tag/ycb-grasp-0.3.0) | The policy weights and YCB object data used by the gallery and box lesson. |
 | In-hand rotation policy | [l30-cylinder-rotation-0.1.0](https://github.com/linker-bot/linker-sim-isaac/releases/tag/l30-cylinder-rotation-0.1.0) | Policy weights, stored grasps and the L30 left bench from linker-sim-assets 1.1.0, downloaded on first use. |

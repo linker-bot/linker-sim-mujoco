@@ -5,7 +5,7 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-03)
 
 - **Gallery entry `l30-cylinder-rotation` 0.1.0**, linker-sim-isaac 2.1.0's entry on MuJoCo:
   rotate a cylinder in the L30 left hand. The scene is linker-sim-assets' L30 left bench
