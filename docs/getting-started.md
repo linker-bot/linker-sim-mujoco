@@ -125,7 +125,8 @@ linker-sim-assets' L30 left bench (`assemblies/l30_left_bench/`, from linker-sim
 the L30 left hand lying palm up on the centre of LW-v0's table, its fingers towards the
 arm-base column, under LW-v0's top camera, without arms. The entry downloads the assembly and
 every file it loads as one archive, built from a linker-sim-assets release tag, and unpacks it
-in its cache. The `linker-lw-v0` package is not involved.
+in its cache. Of the `linker-lw-v0` package it uses only the table's position, to draw the
+floor below it.
 
 - **Size**: the cylinder, 0.8× to 1.3× (3.2 to 5.2 cm across and as tall; 50 g at every
   size), the six sizes the policy was trained on.

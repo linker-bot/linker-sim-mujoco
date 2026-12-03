@@ -106,7 +106,6 @@ CAMERA = {"eye": (0.1, -0.24, -0.2), "lookat": (0.3, 0.0, -0.42)}
 """Initial viewer camera [m], bench frame: above the table, looking into the open palm."""
 
 
-
 # ---------------------------------------------------------------------------- artifacts
 
 
@@ -353,8 +352,6 @@ def parking(i: int) -> tuple[float, float, float]:
     return (x + PARKING["spacing"] * column, y + PARKING["spacing"] * row, z)
 
 
-
-
 # ---------------------------------------------------------------------------- scene building
 
 
@@ -438,7 +435,7 @@ class RotationScene:
         self._init_episode(limits)
         self._write_rest()  # every cylinder parked, the hand at its zero pose
 
-    # -- shared with linker-sim-mujoco
+    # -- shared with linker-sim-isaac
 
     def _init_episode(self, limits):
         self.lo, self.hi = limits[:, 0], limits[:, 1]
@@ -622,13 +619,14 @@ class RotationScene:
 
     def _prepare(self, targets):
         """Before a decision's physics: the waiting cylinders back in place (they fall freely,
-        0.6 m apart with nothing below), a dropped cylinder that fell off the table too, and the
-        targets (None: hold the last ones)."""
+        0.6 m apart with nothing below), a dropped cylinder that fell through the floor too (it
+        collides with nothing; the parking places are below it, so a parked cylinder stays
+        parked), and the targets (None: hold the last ones)."""
         for i in range(len(SIZES)):
             if i != self.size:
                 self._park(i)
         if self.state == "dropped":
-            if self.data.qpos[self.obj[self.size] + 2] < self.anchor[2] - 2.0:
+            if self.data.qpos[self.obj[self.size] + 2] < workstation.FLOOR_TOP:
                 self._park(self.size)
         if targets is not None:
             self.sent = np.array(targets, dtype=np.float64)

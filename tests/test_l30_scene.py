@@ -6,8 +6,9 @@ recorded with linker-sim-isaac's ``tests/gpu/l30_gallery_check.py --record``), t
 readings give the same observation, privileged input, action and targets here. And in its own
 scene, with linker-sim-isaac's acceptance bars (``tests/gpu/test_gallery_gpu.py``): sizes 0.8,
 1.0 and 1.3 turn for the 20 s at more than 0.35 rad/s, size 1.0 succeeds, the wrist stays
-within 1 mrad, the parked cylinders touch nothing, and Reset parks every cylinder and returns
-the hand to its zero pose. The viewer's 60 Hz ticks are the same physics as the tests' steps.
+within 1 mrad, the parked cylinders touch nothing, a dropped cylinder that fell through the
+floor waits parked, and Reset parks every cylinder and returns the hand to its zero pose. The
+viewer's 60 Hz ticks are the same physics as the tests' steps.
 
 The entry's artifacts are downloaded into the user cache on first use, from the release the
 manifest names.
@@ -105,6 +106,25 @@ def test_reset_parks_every_cylinder_and_rests_the_hand(scene):
     assert scene.state == "empty" and scene.message == "Pick a size and press Start."
     assert max(d.qpos[a + 2] for a in scene.obj) < play.workstation.FLOOR_TOP
     assert np.abs(d.qpos[scene.hand_qadr]).max() < 0.01  # back in its zero pose
+
+
+def test_a_cylinder_dropped_through_the_floor_waits_parked(scene):
+    """Below the floor a dropped cylinder is parked each decision, as the waiting ones are: it
+    stays within one decision's free fall (1.2 cm) of its parking place."""
+    big = play.SIZES.index(1.3)
+    scene.press("start", big, 11)  # stored grasp 11 drops the 1.3x cylinder within 0.3 s
+    scene.step()
+    while scene.state == "rotating":
+        scene.step()
+    assert scene.state == "dropped"
+    a = scene.obj[big]
+    scene.data.qpos[a + 2] = play.workstation.FLOOR_TOP - 0.01  # as if it had fallen off the table
+    heights = []
+    for _ in range(20):
+        scene.step()
+        heights.append(scene.data.qpos[a + 2])
+    assert scene.state == "dropped"
+    assert max(abs(h - scene.model.qpos0[a + 2]) for h in heights) < 0.02, heights
 
 
 def test_viewer_ticks_are_the_tests_decisions(scene):

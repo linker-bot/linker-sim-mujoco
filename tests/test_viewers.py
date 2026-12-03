@@ -456,6 +456,7 @@ def test_l30_cylinder_rotation_in_the_browser(name):
     the atlas-textured L30 hand and the cylinder's visual-only stripes."""
     play = gallery.load("l30-cylinder-rotation")
     scene = play.scene(gallery.fetch("l30-cylinder-rotation"))
+    scene.rng = np.random.default_rng(0)  # Start's grasp: stored row 850, held for the 10 s at 1.3x
     front = front_end(name, play.make_panel(scene), camera=(play.CAMERA["eye"], play.CAMERA["lookat"]))
     big = play.SIZES.index(1.3)
     label = front.panel._elements[0].options[big]
