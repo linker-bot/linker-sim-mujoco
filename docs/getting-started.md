@@ -119,6 +119,8 @@ licences. A retrained policy that may be shipped in products comes with a later 
 
 ### `l30-cylinder-rotation`: rotate a cylinder in the L30 left hand
 
+![In a MuJoCo simulation, the L30 left hand, palm up, turns a striped 4 cm cylinder about the vertical, recorded in MuJoCo Studio at real speed.](images/l30-cylinder-rotation.gif)
+
 linker-sim-assets' L30 left bench (`assemblies/l30_left_bench/`, from linker-sim-assets 1.1.0):
 the L30 left hand lying palm up on the centre of LW-v0's table, its fingers towards the
 arm-base column, under LW-v0's top camera, without arms. The entry downloads the assembly and
