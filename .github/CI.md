@@ -22,7 +22,7 @@ with read access to its repository. The token is used only in extended runs, for
 `gh release download`; the files are still checked against the manifest's SHA-256.
 Without this secret the public URLs are used, and an unavailable file fails the job.
 
-The shared-code job runs on pull requests against the pinned public Isaac v2.0.0 commit. Run `python tools/check_copies.py /path/to/linker-sim-isaac` to compare definitions, config defaults and the reference fixture locally.
+The shared-code job runs on pull requests against the pinned public Isaac v2.1.0 commit. Run `python tools/check_copies.py /path/to/linker-sim-isaac` to compare definitions, config defaults and the reference fixture locally.
 
 Extended jobs execute only on scheduled, manual or version-tag runs, not on
 pull requests. The gallery read token is not passed to the PR jobs. A manual run uses the
@@ -53,7 +53,7 @@ does not turn the entire group into a passing skipped run.
 
 ## Wheel installation
 
-Every PR checks the installed CLI, asset package, and packaged `ycb-grasp` entry in an isolated interpreter outside the checkout. Listing entries and reading the manifest work offline.
+Every PR checks the installed CLI, asset package, and packaged gallery entries (`ycb-grasp`, `l30-cylinder-rotation`) in an isolated interpreter outside the checkout: listing them, reading each manifest and loading each entry's `play.py` work offline.
 
 The initial job limits are safeguards, not measured performance targets. Use the
 reported durations and cache hit rates from hosted runs before changing test

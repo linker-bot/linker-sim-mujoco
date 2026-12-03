@@ -412,7 +412,7 @@ shows the speed and the capacity.
 
 ## `linker_sim_mujoco.gallery`
 
-Pretrained policies that run on LW-v0 (`linker-sim-mujoco gallery`).
+Pretrained policies that run on LW-v0 and on linker-sim-assets assemblies (`linker-sim-mujoco gallery`).
 
 **An entry** is a folder in the repository's `policy-gallery/` with two files:
 - `manifest.yaml`: `name` (the folder's name), `version`, `title`, `description`,

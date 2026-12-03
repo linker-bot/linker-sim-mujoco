@@ -3,4 +3,4 @@
 Importing ``linker_sim_mujoco`` starts nothing and imports neither MuJoCo, Warp nor torch.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"

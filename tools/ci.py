@@ -11,7 +11,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ("drive_reference.npz", "gallery_reference.npz", "palm_reference.json")
+FIXTURES = ("drive_reference.npz", "gallery_reference.npz", "palm_reference.json", "l30_gallery_reference.npz")
+ENTRIES = ("ycb-grasp", "l30-cylinder-rotation")
+"""The gallery entries the wheel must hold, each with every file its play.py loads."""
 
 
 def check_fixtures():
@@ -54,14 +56,14 @@ def wheel_smoke():
     # Run outside the checkout, in isolated mode: an editable/source import would
     # otherwise hide missing wheel files. The workflow installs the wheel first.
     code = "from linker_sim_mujoco import assets; assert assets.path('lw_v0.xml').is_file()"
-    code += "; from linker_sim_mujoco import gallery; assert 'ycb-grasp' in gallery.entries(); gallery.info('ycb-grasp')"
+    code += "; from linker_sim_mujoco import gallery"
+    code += f"; assert set(gallery.entries()) >= {set(ENTRIES)!r}"
+    code += f"; [(gallery.info(n), gallery.load(n)) for n in {ENTRIES!r}]"  # load: the entry's own files
     cli = Path(sys.executable).with_name("linker-sim-mujoco")
     with tempfile.TemporaryDirectory(prefix="linker-sim-mujoco-wheel-") as directory:
         subprocess.run([sys.executable, "-I", "-c", code], cwd=directory, check=True, timeout=60)
-        subprocess.run(
-            [str(cli), "gallery", "info", "ycb-grasp"],
-            cwd=directory, check=True, timeout=60,
-        )
+        for name in ENTRIES:
+            subprocess.run([str(cli), "gallery", "info", name], cwd=directory, check=True, timeout=60)
 
 
 if __name__ == "__main__":

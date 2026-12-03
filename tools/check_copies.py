@@ -1,4 +1,4 @@
-"""Compare shared LW-v0 definitions and reference data with linker-sim-isaac v2.0.0.
+"""Compare shared LW-v0 and gallery definitions and reference data with linker-sim-isaac v2.1.0.
 
 Run `python tools/check_copies.py PATH_TO_ISAAC_CHECKOUT`. Git reads the pinned
 commit independent of the checkout's working tree. Compare executable syntax,
@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = "7b7a51b7cfd2bab46cf74946ccac39335a4a873e"  # linker-bot/linker-sim-isaac v2.0.0
+COMMIT = "6de8a4faedcca2d575163d4dc4ddb8c5158dd03e"  # linker-bot/linker-sim-isaac v2.1.0
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +51,20 @@ COPIES = {
         "GraspScene._grasp GraspScene._settle_check GraspScene._grasp_targets GraspScene.plan "
         "GraspScene.plan_lift",
     ),
+    # The engine hooks (RotationScene's reads, writes, physics and parking), PART (Isaac's unit
+    # prefix) and PARKING (20 m down there; here 2 m, see play.py) are each product's own.
+    "policy-gallery/l30-cylinder-rotation/play.py": (
+        "policy-gallery/l30-cylinder-rotation/play.py",
+        "NAME PHYSICS_HZ DECIMATION ACTION_SCALE TARGET_LIMIT_SCALE OBS_CLIP TACTILE_CLIP TACTILE_SMOOTH "
+        "HEIGHT_WINDOW MAX_TILT MIN_ROT_SPEED SUCCESS_DECISIONS SIZES ASSEMBLY HAND COUPLED_FINGERS "
+        "STRIPES STRIPE_COLOURS ARC_SEGMENTS CAMERA extract_assembly Actor load_policy load_grasps "
+        "quat_mul quat_conj quat_matrix rotvec z_axis Placement _numbers _rgba wedge cylinder_name _write "
+        "cylinder_files write_cylinder parking RotationScene._init_episode RotationScene.press "
+        "RotationScene._start RotationScene._reset RotationScene._frame RotationScene._decide "
+        "RotationScene._after RotationScene.status RotationScene._begin RotationScene._end "
+        "RotationScene.step",
+    ),
+    "tests/test_l30_gallery.py": ("tests/test_l30_gallery.py", "*"),
     "tests/test_drive_reference.py": ("tests/test_drive_reference.py", "*"),
     "tests/test_arm.py": ("tests/test_arm.py", (
         "ruckig_duration one_plan arrival assert_within_limits random_cases "

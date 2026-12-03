@@ -93,17 +93,19 @@ the port: `ssh -L 8080:127.0.0.1:8080 <computer>`, then open
 
 ## 4. The gallery
 
-Pretrained policies running on LW-v0:
+Pretrained policies running on LW-v0 and on linker-sim-assets assemblies:
 
 ```bash
 uv run linker-sim-mujoco gallery list
 uv run linker-sim-mujoco gallery info ycb-grasp
 uv run linker-sim-mujoco gallery run ycb-grasp            # or --viewer viser
+uv run linker-sim-mujoco gallery run l30-cylinder-rotation
 ```
 
-The first run downloads `policy.npz` and `objects.npz` from the URLs in
-`policy-gallery/ycb-grasp/manifest.yaml`. Files are checked against the manifest's
-SHA-256 values and cached under `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/ycb-grasp/`.
+The first run of an entry downloads its files (for `ycb-grasp`: `policy.npz` and `objects.npz`;
+for `l30-cylinder-rotation`: `policy.npz`, `grasps.npz` and the robot files
+`l30_left_bench.tar.gz`) from the URLs in its `manifest.yaml`. Files are checked against the manifest's
+SHA-256 values and cached under `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/<entry>/`.
 The first lesson uses these files too. If a release requires authentication, use the
 URL and destination in the error message to download the files with an authenticated
 client; subsequent runs reuse files whose checksums match.
@@ -114,6 +116,41 @@ up, and the panel says whether it was grasped. **Reset** clears the table.
 
 **Its weights are for research use only (non-commercial).** `gallery info` shows the
 licences. A retrained policy that may be shipped in products comes with a later version.
+
+### `l30-cylinder-rotation`: rotate a cylinder in the L30 left hand
+
+linker-sim-assets' L30 left bench (`assemblies/l30_left_bench/`, from linker-sim-assets 1.1.0):
+the L30 left hand lying palm up on the centre of LW-v0's table, its fingers towards the
+arm-base column, under LW-v0's top camera, without arms. The entry downloads the assembly and
+every file it loads as one archive, built from a linker-sim-assets release tag, and unpacks it
+in its cache. The `linker-lw-v0` package is not involved.
+
+- **Size**: the cylinder, 0.8× to 1.3× (3.2 to 5.2 cm across and as tall; 50 g at every
+  size), the six sizes the policy was trained on.
+- **Start**: puts the cylinder in the hand in one of the policy's stored grasps, chosen at
+  random (1,000 per size). The policy turns it about the vertical from the first decision.
+  The episode runs until the cylinder drops, meaning it leaves a 4 cm height window or tilts
+  more than 45°, or until Reset. After 20 s, a mean rotation speed of at least 0.35 rad/s is
+  reported as a success under the training criterion; the cylinder keeps turning.
+- **Reset**: takes the cylinder out of the hand.
+
+The panel shows the time, the mean and current rotation speed about the vertical, the turns
+so far, and why the cylinder dropped. The cylinder has a striped visual to show it turning,
+8 sectors with one orange-red as the marker. The stripes have no mass and no contacts; the
+physics is the trained cylinder's. The scene runs much faster than real time on one core (about
+45 times on the development machine), so the viewer holds it to real time.
+
+The policy is the teacher of an in-hand rotation policy (HORA), trained in simulation with
+domain randomization. It reads privileged information from the simulator: the cylinder's
+displacement since the start, its friction, mass and size. It therefore runs in simulation
+only. The policy for the real hand is a student distilled from it, not part of this entry.
+The [acceptance tests](../tests/test_l30_scene.py) check that the 0.8×, 1.0× and 1.3× cylinders
+turn for 20 s from the same stored grasp, that the wrist stays held, that the parked
+cylinders touch nothing, and that the same engine readings give the decisions
+linker-sim-isaac's scene made.
+
+**Licences.** The policy weights, the stored grasps and the robot files are Apache-2.0; the
+archive carries linker-sim-assets' NOTICE.
 
 ## 5. Your first script
 
