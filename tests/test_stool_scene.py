@@ -19,6 +19,7 @@ before a release (``pytest -m slow``).
 
 import gzip
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -131,6 +132,41 @@ def test_contacts_classify_as_isaacs(scene):
 
 
 # ---------------------------------------------------------------------------- the scene
+
+
+def test_the_replay_starts_when_the_viewer_has_opened(monkeypatch):
+    """A viewer that takes a while to open (Studio's first launch: up to a minute) does not
+    skip the replay ahead: its first frame is near the recording's start."""
+
+    class SlowFront:
+        def __init__(self, panel):
+            self.panel = panel
+
+        def open(self, env):
+            time.sleep(1.0)  # 4 s of replay at the default 4x
+            return "about:blank"
+
+        def is_open(self):
+            return True
+
+        def poll(self):
+            pass
+
+        def show(self, *args):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(play.viewers, "_front_end", lambda viewer, panel, **kw: SlowFront(panel))
+    seen = []
+
+    def script(scene, front):
+        seen.append(scene.replay_time)
+        return len(seen) < 2  # stop after the first frame
+
+    play.run(gallery.fetch(NAME), script=script)
+    assert seen[0] == 0.0 and seen[1] < 0.5, seen
 
 
 def test_replay_ends_assembled(scene):

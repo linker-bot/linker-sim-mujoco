@@ -518,6 +518,7 @@ def run(artifacts: dict, viewer: str = "studio", port: int = 0, script=None) -> 
     s.viz = front = viewers._front_end(viewer, make_panel(s), port=port, camera=camera)
     try:
         url = front.open(s.env)
+        s._last = time.perf_counter()  # the replay's clock starts now, not before the viewer's start-up
         print(f"{viewers._NAMES[viewer]}: {url} (this computer only; Ctrl+C stops)", flush=True)
         while s._open() and (script is None or script(s, front) is not False):
             s.step()
