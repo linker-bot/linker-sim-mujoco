@@ -16,6 +16,8 @@ Simulate one **Linker LW-v0** workstation on a CPU with MuJoCo 4.0.1. The scene 
 
 ![The left O6 hand lifts an apple in a MuJoCo simulation.](docs/images/mujoco-grasp.gif)
 
+![In a MuJoCo simulation, both arms of LW-v0 assemble the Fabrica stool: legs into the seat, then a foot onto each leg, from the stool-assembly gallery's live run, sped up 24 times with the middle cut.](docs/images/stool-assembly.gif)
+
 ## Quick start
 
 | Machine | First run |
