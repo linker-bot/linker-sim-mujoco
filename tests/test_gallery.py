@@ -33,7 +33,7 @@ GRASPED = ("005_tomato_soup_can", "013_apple", "006_mustard_bottle")
 
 def test_every_entry_has_a_valid_manifest_for_this_version():
     names = gallery.entries()
-    assert {"ycb-grasp", "l30-cylinder-rotation"} <= set(names)
+    assert {"ycb-grasp", "l30-cylinder-rotation", "stool-assembly"} <= set(names)
     for name in names:
         assert gallery.supported(gallery.manifest(name)), f"{name}: not for {__version__}"
 
@@ -125,8 +125,10 @@ def test_unsupported_version_and_bad_manifests(fake_gallery):
 def test_cli_list_info_and_run(capsys, monkeypatch):
     assert cli.main(["gallery", "list"]) == 0
     listed = capsys.readouterr().out
-    assert all(name in listed for name in ("ycb-grasp", "l30-cylinder-rotation"))
+    assert all(name in listed for name in ("ycb-grasp", "l30-cylinder-rotation", "stool-assembly"))
     assert cli.main(["gallery", "info", "l30-cylinder-rotation"]) == 0
+    assert "License:" in capsys.readouterr().out
+    assert cli.main(["gallery", "info", "stool-assembly"]) == 0
     assert "License:" in capsys.readouterr().out
     assert cli.main(["gallery", "info", "ycb-grasp"]) == 0
     out = capsys.readouterr().out

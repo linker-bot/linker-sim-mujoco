@@ -5,7 +5,7 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-03)
 
 - **Gallery entry `l30-cylinder-rotation` 0.1.0**, linker-sim-isaac 2.1.0's entry on MuJoCo:
   rotate a cylinder in the L30 left hand. The scene is linker-sim-assets' L30 left bench
@@ -18,8 +18,21 @@ version.
   has downloaded is copied). The episode, policy and placement code is linker-sim-isaac's
   (`tools/check_copies.py`, now pinned to linker-sim-isaac v2.1.0); fed linker-sim-isaac's engine
   readings, it makes the same decisions (`tests/data/l30_gallery_reference.npz`).
-- The gallery runs on LW-v0 and on linker-sim-assets assemblies (wording in `gallery`, the
-  CLI help and the documentation).
+- **Gallery entry `stool-assembly` 0.1.0**, linker-sim-isaac 2.1.0's entry on MuJoCo: both arms
+  assemble the Fabrica stool (nine parts, scaled 2.5x) with a scripted controller that reads
+  the simulator's ground truth. Modes: a recorded whole-stool run on linker-sim-isaac 2.0.0's
+  physics (opens playing, 1x-8x), the whole stool live (about 395 s simulated), one leg and
+  the feet live. On the CPU a live run is deterministic, and every mode ends with its parts in
+  place; live modes run at about 2-3x real time on one core. `controller.py` is
+  linker-sim-isaac's (`tools/check_copies.py`), and replays the research controller's recorded
+  run command for command (`tests/test_stool_gallery.py`); the controller reads the contacts
+  here as it does there (`tests/test_stool_scene.py`). Stool meshes: MIT (Fabrica, Yunsheng
+  Tian et al.). The entry runs its own viewer loop: a live run is one call into the
+  controller, which serves the viewer tick by tick.
+- The gallery holds pretrained policies and scripted controllers, on LW-v0 and on
+  linker-sim-assets assemblies (wording in `gallery`, the CLI help and the documentation).
+- Tests marked `slow` (the whole stool live, minutes) run before a release (`pytest -m slow`);
+  CI's scheduled gallery job leaves them out.
 
 ## 2.0.0 (2026-11-30)
 

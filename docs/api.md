@@ -412,14 +412,17 @@ shows the speed and the capacity.
 
 ## `linker_sim_mujoco.gallery`
 
-Pretrained policies that run on LW-v0 and on linker-sim-assets assemblies (`linker-sim-mujoco gallery`).
+Pretrained policies and scripted controllers that run on LW-v0 and on linker-sim-assets assemblies
+(`linker-sim-mujoco gallery`).
 
-**An entry** is a folder in the repository's `policy-gallery/` with two files:
+**An entry** is a folder in the repository's `policy-gallery/` with these two files, and any
+other file its `play.py` loads from the folder (`stool-assembly`'s `controller.py`; wheels carry
+the whole folder):
 - `manifest.yaml`: `name` (the folder's name), `version`, `title`, `description`,
   `license`, `linker_sim_mujoco` (the linker-sim-mujoco versions it runs on, a version specifier such as
   `">=2.0,<3"`) and `artifacts` (file name → `url` and `sha256`).
-- `play.py`: `run(artifacts, viewer="studio", port=0)`, which opens the entry's scene with
-  `viewer.run`; `artifacts` maps each file name to its path.
+- `play.py`: `run(artifacts, viewer="studio", port=0)`, which opens the entry's scene in the
+  viewer (usually with `viewer.run`); `artifacts` maps each file name to its path.
 
 The files are cached in `~/.cache/linker-sim-mujoco/gallery/<entry>/`. A
 file put there by hand is used if its sha256 matches. A file linker-sim-isaac has already
