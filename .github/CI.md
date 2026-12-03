@@ -53,7 +53,7 @@ does not turn the entire group into a passing skipped run.
 
 ## Wheel installation
 
-Every PR checks the installed CLI, asset package, and packaged gallery entries (`ycb-grasp`, `l30-cylinder-rotation`) in an isolated interpreter outside the checkout: listing them, reading each manifest and loading each entry's `play.py` work offline.
+Every PR checks the installed CLI, asset package, and packaged gallery entries (`ycb-grasp`, `l30-cylinder-rotation`, `stool-assembly`) in an isolated interpreter outside the checkout: listing them, reading each manifest and loading each entry's `play.py` work offline.
 
 The initial job limits are safeguards, not measured performance targets. Use the
 reported durations and cache hit rates from hosted runs before changing test

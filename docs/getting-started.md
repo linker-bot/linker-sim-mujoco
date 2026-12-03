@@ -93,18 +93,20 @@ the port: `ssh -L 8080:127.0.0.1:8080 <computer>`, then open
 
 ## 4. The gallery
 
-Pretrained policies running on LW-v0 and on linker-sim-assets assemblies:
+Pretrained policies and scripted controllers running on LW-v0 and on linker-sim-assets assemblies:
 
 ```bash
 uv run linker-sim-mujoco gallery list
 uv run linker-sim-mujoco gallery info ycb-grasp
 uv run linker-sim-mujoco gallery run ycb-grasp            # or --viewer viser
 uv run linker-sim-mujoco gallery run l30-cylinder-rotation
+uv run linker-sim-mujoco gallery run stool-assembly
 ```
 
 The first run of an entry downloads its files (for `ycb-grasp`: `policy.npz` and `objects.npz`;
 for `l30-cylinder-rotation`: `policy.npz`, `grasps.npz` and the robot files
-`l30_left_bench.tar.gz`) from the URLs in its `manifest.yaml`. Files are checked against the manifest's
+`l30_left_bench.tar.gz`; for `stool-assembly`: the stool and its recorded run,
+`fabrica_stool.tar.gz`) from the URLs in its `manifest.yaml`. Files are checked against the manifest's
 SHA-256 values and cached under `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/<entry>/`.
 The first lesson uses these files too. If a release requires authentication, use the
 URL and destination in the error message to download the files with an authenticated
@@ -154,6 +156,48 @@ linker-sim-isaac's scene made.
 
 **Licences.** The policy weights, the stored grasps and the robot files are Apache-2.0; the
 archive carries linker-sim-assets' NOTICE.
+
+### `stool-assembly`: assemble the Fabrica stool with both arms
+
+One workstation with the nine parts of a stool on the table, scaled 2.5×: the seat (face
+down), four legs and four feet. Both arms and O6 hands put it together: each leg into its
+socket in the seat, then a foot onto the end of each leg. The stool is the `stool_circular`
+model of the Fabrica project by Yunsheng Tian et al. (MIT licence, github.com/yunshengtian/Fabrica).
+
+The entry is a **scripted controller**, not a learned policy: every tick it reads the ground
+truth of the simulator (the parts' and palms' poses, the contacts) and corrects the arms' paths
+from it. It works on one fixed layout of the parts. It is the controller of the
+fabrica-stool-gt research repository, retuned for linker-sim-isaac 2.0, and the same
+`controller.py` as linker-sim-isaac's entry.
+
+The panel:
+
+- **Mode**:
+  - **Whole stool, replay** (opens playing): a recorded run of the controller on
+    linker-sim-isaac 2.0.0's physics (391 s of simulated time). It poses the robot and the parts
+    frame by frame without stepping physics, so **Speed** (1×, 2×, 4×, 8×; it opens at 4×) is
+    exact at every level.
+  - **Whole stool, live**: the controller on this product's physics, in about 395 s of
+    simulated time.
+  - **One leg, live** (about 43 s) and **Feet, live** (the four legs placed in their sockets,
+    then the four feet; about 200 s).
+- **Start** runs a live mode from the reset scene, **Pause / Play** holds it and the replay,
+  **Reset** puts every part back. Changing the mode resets the scene. A button that does not
+  apply (Start while a run is going, Speed in a live mode) does nothing.
+- The panel shows what the controller is doing, how many legs and feet are in place (the
+  task's own check: pose and peg geometry), the simulated time and the speed.
+
+On the CPU a live run is deterministic: every run of a mode is the same, bit for bit, and each
+mode ends with all its parts in place. (On the GPU, linker-sim-isaac measures rates instead:
+31 of 40 whole-stool runs.) Live modes run as fast as one core allows, drawing every second
+control tick: about 2-3× real time on the development machine, so they have no speed button.
+The [acceptance tests](../tests/test_stool_scene.py) run the modes through the entry's own
+scene and check that the controller reads the contacts here as it does in linker-sim-isaac;
+[tests/test_stool_gallery.py](../tests/test_stool_gallery.py) replays a recorded run of the
+research controller through `controller.py`, command for command.
+
+**Licences.** The stool's meshes and collision shapes are MIT (Fabrica; the licence is in the
+archive). The recorded run was generated with linker-sim-isaac's code.
 
 ## 5. Your first script
 

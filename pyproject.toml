@@ -87,6 +87,7 @@ markers = [
     "browser: headless browser acceptance checks",
     "copies: requires a linker-sim-isaac checkout at the recorded release",
     "performance: includes a wall-clock real-time requirement",
+    "slow: a long run checked before a release (the whole stool live, minutes)",
 ]
 
 [tool.ruff]

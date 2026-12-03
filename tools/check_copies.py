@@ -65,6 +65,19 @@ COPIES = {
         "RotationScene.step",
     ),
     "tests/test_l30_gallery.py": ("tests/test_l30_gallery.py", "*"),
+    "policy-gallery/stool-assembly/controller.py": ("policy-gallery/stool-assembly/controller.py", "*"),
+    # The engine hooks (LiveSim, StoolScene._open and _render), the scene's construction, the
+    # panel and run are each product's own; StoolScene._select names the product the replay was
+    # recorded on (linker-sim-isaac), which the comparison's renaming would turn into this one.
+    "policy-gallery/stool-assembly/play.py": (
+        "policy-gallery/stool-assembly/play.py",
+        "ARCHIVE CAMERA RENDER_EVERY REPLAY_SPEEDS REPLAY_SPEED FRAME_TIME MODES _controller controller "
+        "load_archive load_parts load_replay count_due Interrupted StoolScene.__init__ StoolScene.press "
+        "StoolScene.replay_speed StoolScene.step StoolScene.serve StoolScene._interrupting "
+        "StoolScene.ticked StoolScene._handle StoolScene._run StoolScene._replay_frame StoolScene._show "
+        "StoolScene.replay_button StoolScene.status_lines",
+    ),
+    "tests/test_stool_gallery.py": ("tests/test_stool_gallery.py", "*"),
     "tests/test_drive_reference.py": ("tests/test_drive_reference.py", "*"),
     "tests/test_arm.py": ("tests/test_arm.py", (
         "ruckig_duration one_plan arrival assert_within_limits random_cases "
@@ -116,7 +129,10 @@ CONSTANTS = {
 }
 """Fields of a config class whose defaults are copied: file -> (Isaac file, class, fields)."""
 
-DATA = {"tests/data/drive_reference.npz": "tests/data/drive_reference.npz"}
+DATA = {
+    "tests/data/drive_reference.npz": "tests/data/drive_reference.npz",
+    "tests/data/stool_one_leg_transcript.jsonl.gz": "tests/data/stool_one_leg_transcript.jsonl.gz",
+}
 """Copied data files, compared byte for byte."""
 
 

@@ -4,7 +4,7 @@
 
 linker-sim-mujoco 在 CPU 上用 MuJoCo 4.0.1 仿真 **LW-v0** 工作站，包括两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机支架。它与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用 LW-v0 资产。具体任务的表现仍需在真实工作站上验证。
 
-你可以在浏览器中手动操作工作站，用 Gallery 运行预训练的抓取策略和 L30 手内旋转策略，也可以用 Python 编写自己的脚本和课程。
+你可以在浏览器中手动操作工作站，用 Gallery 运行预训练的抓取策略、L30 手内旋转策略和双臂圆凳装配的脚本控制器，也可以用 Python 编写自己的脚本和课程。
 
 ![MuJoCo 仿真中，左侧 O6 灵巧手抓起并抬升苹果。](../images/mujoco-grasp.gif)
 
@@ -78,7 +78,7 @@ uv run linker-sim-mujoco play --viewer viser
 
 **在远程 Linux 电脑上工作？** 页面只对那台电脑本身开放。用 SSH 转发端口：`ssh -L 8080:127.0.0.1:8080 <电脑>`，然后在你自己的电脑上打开 `http://127.0.0.1:8080/`。
 
-## 4. Gallery：预训练策略
+## 4. Gallery：预训练策略与脚本控制器
 
 ```bash
 uv run linker-sim-mujoco gallery list
@@ -93,6 +93,8 @@ uv run linker-sim-mujoco gallery run ycb-grasp            # 或加 --viewer vise
 **它的权重仅限研究用途（非商业用途）。** `gallery info` 显示各项许可。可以随产品发布的重新训练的策略将在后续版本中提供。
 
 `uv run linker-sim-mujoco gallery run l30-cylinder-rotation` 打开 linker-sim-assets 的 L30 左手台架：L30 左手掌心朝上平放在 LW-v0 工作台中央，上方是 LW-v0 的顶部相机。选择圆柱尺寸（0.8× 到 1.3×，直径 3.2 到 5.2 cm）后按 **Start**，圆柱按策略保存的抓取姿态放入手中，策略绕竖直轴转动它，直到圆柱掉落或按下 **Reset**。圆柱带有条纹外观，便于看清转动。该策略是在仿真中训练的手内旋转教师策略（HORA），需要读取仿真中的特权信息，因此只能在仿真中运行。权重、抓取数据和机器人文件均为 Apache-2.0 许可。
+
+`uv run linker-sim-mujoco gallery run stool-assembly` 打开 Fabrica 圆凳装配：桌上是放大 2.5 倍的凳子九个零件（凳面朝下、四条腿、四个脚端件），双臂和 O6 手先把四条腿插进凳面的孔，再把脚端件装到每条腿的末端。凳子模型是 Yunsheng Tian 等人 Fabrica 项目的 `stool_circular`（MIT 许可，github.com/yunshengtian/Fabrica）。控制器是脚本控制器而非学习得到的策略：每个控制周期读取仿真真值（零件和掌心位姿、接触）修正手臂轨迹，只适用于一种固定的零件摆放，与 linker-sim-isaac 的同名条目使用同一份 `controller.py`。默认模式回放在 linker-sim-isaac 2.0.0 物理下录制的一次完整装配（以 4 倍速打开，可切换 1×–8×）；也可以选实时模式按 **Start** 在本产品的物理中运行：整凳约 395 秒仿真时间，单腿约 43 秒，装脚约 200 秒。CPU 上的实时运行是确定性的，每次结果完全相同，三种模式都能把零件全部装到位。实时模式按单个 CPU 核心的能力全速运行，在开发机上约为实时的 2 到 3 倍。
 
 ## 5. Python 脚本与抓取课程
 

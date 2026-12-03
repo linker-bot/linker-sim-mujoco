@@ -490,6 +490,89 @@ def test_l30_cylinder_rotation_in_the_browser(name):
 
 
 @pytest.mark.parametrize("name", VIEWERS)
+def test_stool_assembly_in_the_browser(name):
+    """The stool-assembly entry through the page, in the entry's own loop (a live run is one
+    call into the controller, which serves the page tick by tick): the replay opens playing,
+    Speed doubles it, Pause holds it; One leg from the list, Start runs it, Pause holds the
+    live run and Play resumes it, Reset puts the scene back; no console errors."""
+    play = gallery.load("stool-assembly")
+    scene = play.scene(gallery.fetch("stool-assembly"))
+    front = front_end(name, play.make_panel(scene), camera=(play.CAMERA["eye"], play.CAMERA["lookat"]))
+    done = threading.Event()
+
+    class Until:  # the entry's loop runs until the script is done
+        def __getattr__(self, attribute):
+            return getattr(front, attribute)
+
+        def is_open(self):
+            return not done.is_set() and front.is_open()
+
+    def script(b, url):
+        report = {"page_ready_s": open_page(b, front, url, "stool")}
+        report["opens_playing"] = scene.mode == "replay" and scene.state == "running" and not scene.paused
+        clicked = time.time()
+        b.click(*center(front, b, "Speed"))
+        report["speed_8x"] = eventually(b, lambda: scene.replay_speed == 8)
+        report["click_lag_s"] = time.time() - clicked
+        b.click(*center(front, b, "Pause / Play"))
+        report["replay_paused"] = eventually(b, lambda: scene.paused)
+        pick(b, front, "Mode", play.MODES["one-leg"], lambda: scene.mode == "one-leg", report["click_lag_s"])
+        report["one_leg_ready"] = eventually(b, lambda: scene.state == "ready")
+        b.click(*center(front, b, "Start"))
+        report["running"] = eventually(b, lambda: scene.state == "running" and scene.sim_time > 2)
+        shot(b, f"{front.name}_stool_running")
+        b.click(*center(front, b, "Pause / Play"))
+        report["live_paused"] = eventually(b, lambda: scene.paused)
+        held = scene.sim_time
+        b.wait(2.0)
+        report["held_while_paused"] = scene.sim_time == held
+        b.click(*center(front, b, "Pause / Play"))
+        report["resumed"] = eventually(b, lambda: not scene.paused and scene.sim_time > held)
+        b.click(*center(front, b, "Reset"))
+        report["reset"] = eventually(b, lambda: scene.state == "ready" and scene.sim_time == 0.0)
+        report["lines"] = scene.status_lines()
+        return report
+
+    scene.viz = Until()
+    url = front.open(scene.env)
+    result = {}
+
+    def drive():
+        b = None
+        try:
+            b = browser.Browser()
+            result["report"] = script(b, url)
+            result["errors"] = b.errors()
+        except BaseException as error:  # re-raised below, on the test's thread
+            result["error"] = error
+        finally:
+            try:
+                if b is not None:
+                    b.close()
+            finally:
+                done.set()
+
+    thread = threading.Thread(target=drive, daemon=True)
+    thread.start()
+    try:
+        while scene._open():
+            scene.step()
+    finally:
+        done.set()
+        thread.join(30)
+        front.close()
+    if "error" in result:
+        raise result["error"]
+    report = result["report"]
+    print(f"\n{name}: {report}")
+    assert not page_errors(result["errors"]), result["errors"]
+    for check in ("opens_playing", "speed_8x", "replay_paused", "one_leg_ready", "running", "live_paused",
+                  "held_while_paused", "resumed", "reset"):  # fmt: skip
+        assert report[check], (check, report)
+    assert any(line.startswith("In place: ") for line in report["lines"]), report["lines"]
+
+
+@pytest.mark.parametrize("name", VIEWERS)
 def test_lesson_in_the_browser(name):
     """The worked lesson (``examples/pick_up_a_box.py``) through the page: key 1 drops the box,
     it comes to rest, key 2 grasps it; the policy lifts it more than 8 cm above the table
