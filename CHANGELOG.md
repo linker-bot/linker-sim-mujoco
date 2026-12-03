@@ -5,6 +5,22 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
+## 2.1.0 (unreleased)
+
+- **Gallery entry `l30-cylinder-rotation` 0.1.0**, linker-sim-isaac 2.1.0's entry on MuJoCo:
+  rotate a cylinder in the L30 left hand. The scene is linker-sim-assets' L30 left bench
+  (`assemblies/l30_left_bench/`, linker-sim-assets 1.1.0): the hand lying palm up on LW-v0's
+  table, under LW-v0's top camera. The policy, an in-hand rotation teacher, turns a cylinder
+  of six sizes taken from its stored grasps; a striped visual shows the rotation. The entry
+  downloads the assembly as an archive built from a linker-sim-assets release tag and unpacks
+  it in its cache, so the `linker-lw-v0` package stays at v1.0.1. Weights, grasps and robot
+  files are Apache-2.0, from the same release as linker-sim-isaac's (a file linker-sim-isaac
+  has downloaded is copied). The episode, policy and placement code is linker-sim-isaac's
+  (`tools/check_copies.py`, now pinned to linker-sim-isaac v2.1.0); fed linker-sim-isaac's engine
+  readings, it makes the same decisions (`tests/data/l30_gallery_reference.npz`).
+- The gallery runs on LW-v0 and on linker-sim-assets assemblies (wording in `gallery`, the
+  CLI help and the documentation).
+
 ## 2.0.0 (2026-11-30)
 
 The first release of linker-sim-mujoco: one Linker workstation, LW-v0, simulated on the CPU

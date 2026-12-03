@@ -4,7 +4,7 @@
 
 linker-sim-mujoco 在 CPU 上用 MuJoCo 4.0.1 仿真 **LW-v0** 工作站，包括两台 AR5 机械臂、两只 O6 灵巧手、桌子和相机支架。它与 [linker-sim-isaac](https://github.com/linker-bot/linker-sim-isaac) 共用 LW-v0 资产。具体任务的表现仍需在真实工作站上验证。
 
-你可以在浏览器中手动操作工作站，用 Gallery 运行预训练抓取策略，也可以用 Python 编写自己的脚本和课程。
+你可以在浏览器中手动操作工作站，用 Gallery 运行预训练的抓取策略和 L30 手内旋转策略，也可以用 Python 编写自己的脚本和课程。
 
 ![MuJoCo 仿真中，左侧 O6 灵巧手抓起并抬升苹果。](../images/mujoco-grasp.gif)
 
@@ -86,11 +86,13 @@ uv run linker-sim-mujoco gallery info ycb-grasp
 uv run linker-sim-mujoco gallery run ycb-grasp            # 或加 --viewer viser
 ```
 
-首次运行 gallery 或第一节课时，会按 `policy-gallery/ycb-grasp/manifest.yaml` 下载策略和物体文件，校验 SHA-256，并缓存到 `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/ycb-grasp/`。文件校验通过后可复用，无需重复下载。
+首次运行某个 gallery 条目或第一节课时，会按该条目的 `manifest.yaml` 下载策略、物体和机器人文件，校验 SHA-256，并缓存到 `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/<条目>/`。文件校验通过后可复用，无需重复下载。
 
 在 `ycb-grasp` 中，从面板的列表里选择 31 个物体之一，按 **Drop**：物体落在桌面左半部分的随机位置；停稳后按 **Grasp**。左臂和左手把它抓起并举高 15 cm，面板显示是否抓取成功。**Reset** 清空桌面。
 
 **它的权重仅限研究用途（非商业用途）。** `gallery info` 显示各项许可。可以随产品发布的重新训练的策略将在后续版本中提供。
+
+`uv run linker-sim-mujoco gallery run l30-cylinder-rotation` 打开 linker-sim-assets 的 L30 左手台架：L30 左手掌心朝上平放在 LW-v0 工作台中央，上方是 LW-v0 的顶部相机。选择圆柱尺寸（0.8× 到 1.3×，直径 3.2 到 5.2 cm）后按 **Start**，圆柱按策略保存的抓取姿态放入手中，策略绕竖直轴转动它，直到圆柱掉落或按下 **Reset**。圆柱带有条纹外观，便于看清转动。该策略是在仿真中训练的手内旋转教师策略（HORA），需要读取仿真中的特权信息，因此只能在仿真中运行。权重、抓取数据和机器人文件均为 Apache-2.0 许可。
 
 ## 5. Python 脚本与抓取课程
 

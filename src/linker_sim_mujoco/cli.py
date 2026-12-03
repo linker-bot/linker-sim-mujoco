@@ -33,7 +33,8 @@ def play(viewer: str, port: int) -> int:
 
 
 def gallery(command: str, name: str | None, viewer: str = "studio", port: int = 0) -> int:
-    """Pretrained policies on LW-v0: list the entries, show one, or open one in a viewer."""
+    """Pretrained policies on LW-v0 and linker-sim-assets assemblies: list the entries, show
+    one, or open one in a viewer."""
     from linker_sim_mujoco import gallery as g
 
     if command == "list":

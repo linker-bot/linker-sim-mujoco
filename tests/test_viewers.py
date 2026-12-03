@@ -449,6 +449,47 @@ def test_gallery_in_the_browser(name):
 
 
 @pytest.mark.parametrize("name", VIEWERS)
+def test_l30_cylinder_rotation_in_the_browser(name):
+    """The l30-cylinder-rotation entry through the page: choose the 1.3x cylinder in the list,
+    Start (the cylinder turns, held, for 10 s of simulated time), Reset (the hand is empty);
+    at real time, with no console errors. Its scene is the first non-LW-v0 model in the viewers:
+    the atlas-textured L30 hand and the cylinder's visual-only stripes."""
+    play = gallery.load("l30-cylinder-rotation")
+    scene = play.scene(gallery.fetch("l30-cylinder-rotation"))
+    scene.rng = np.random.default_rng(0)  # Start's grasp: stored row 850, held for the 10 s at 1.3x
+    front = front_end(name, play.make_panel(scene), camera=(play.CAMERA["eye"], play.CAMERA["lookat"]))
+    big = play.SIZES.index(1.3)
+    label = front.panel._elements[0].options[big]
+
+    def script(b, url):
+        report = {"page_ready_s": open_page(b, front, url, "l30")}
+        clicked, before = time.time(), scene.data.time
+        b.click(*center(front, b, "Reset"))  # a click's lag: Reset sets the simulated time to 0
+        eventually(b, lambda: scene.data.time < before)
+        report["click_lag_s"] = time.time() - clicked
+        pick(b, front, "Size", label, lambda: scene.choice == big, report["click_lag_s"])
+        report["chosen"] = scene.choice == big
+        b.click(*center(front, b, "Start"))
+        report["started"] = eventually(b, lambda: scene.state == "rotating" and scene.size == big)
+        report["turned"] = eventually(b, lambda: scene.state != "rotating" or scene.decisions >= 200, timeout=INPUT_TIMEOUT + 20)
+        report["state"], report["mean_omega"] = scene.state, scene.rot / max(scene.decisions, 1)
+        shot(b, f"{front.name}_l30_rotating")
+        b.click(*center(front, b, "Reset"))
+        eventually(b, lambda: scene.state == "empty")
+        report["state_after_reset"] = scene.state
+        report["status"] = status(b, front)
+        return report
+
+    stats, report, errors = run_with_browser(scene, front, script, step=scene.tick)
+    print(f"\n{name}: {report}, speed {stats.speed:.2f}x, spare capacity {stats.capacity:.1f}x")
+    assert not page_errors(errors), errors
+    assert report["chosen"] and report["started"] and report["turned"], report
+    assert report["state"] == "rotating" and report["mean_omega"] > play.MIN_ROT_SPEED, report
+    assert report["state_after_reset"] == "empty"
+    assert report["status"].startswith("Speed: ")
+
+
+@pytest.mark.parametrize("name", VIEWERS)
 def test_lesson_in_the_browser(name):
     """The worked lesson (``examples/pick_up_a_box.py``) through the page: key 1 drops the box,
     it comes to rest, key 2 grasps it; the policy lifts it more than 8 cm above the table
