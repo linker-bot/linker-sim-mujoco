@@ -1,4 +1,4 @@
-"""Compare shared LW-v0 and gallery definitions and reference data with linker-sim-isaac v2.1.0.
+"""Compare shared LW-v0 and gallery definitions and reference data with linker-sim-isaac (the pinned commit).
 
 Run `python tools/check_copies.py PATH_TO_ISAAC_CHECKOUT`. Git reads the pinned
 commit independent of the checkout's working tree. Compare executable syntax,
@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = "6de8a4faedcca2d575163d4dc4ddb8c5158dd03e"  # linker-bot/linker-sim-isaac v2.1.0
+COMMIT = "3058cd2ca9863433511a15d5a52f05aa7cfb35cd"  # linker-sim-isaac feat/o30-hand (O30 station, geared-shaft-v2), on v2.1.0
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,12 +24,23 @@ COPIES = {
         "_duration _travel _travel_root _fastest _within _fastest_kernel _sample_kernel plan feed_forward "
         "_guard_kernel torque_guard hermite _project_kernel project _rate_limit_kernel rate_limit _check",
     ),
-    "src/linker_sim_mujoco/hand.py": ("src/linker_sim_isaac/hand.py", "SHAFTS PRESETS THUMB_OPPOSE_YAW thumb_oppose HandMotor"),
+    "src/linker_sim_mujoco/hand.py": (
+        "src/linker_sim_isaac/hand.py",
+        "F64 SHAFTS PRESETS O30_CLOSE presets THUMB_OPPOSE_YAW thumb_oppose HandMotor _motor_v2_kernel HandMotorV2",
+    ),
     "src/linker_sim_mujoco/assets.py": (
         "src/linker_sim_isaac/assets.py",
-        "NAME PARTS root path part_file sha256 scene part_pose _model home camera MOTOR_MODEL _data _unit_joints motor controller",
+        "NAME ASSEMBLIES PARTS _check root path part_file sha256 scene part_pose _model home joint_limits camera "
+        "MOTOR_MODELS _data _unit_joints motor controller",
     ),
-    "src/linker_sim_mujoco/physics.py": ("src/linker_sim_isaac/physics.py", "_option _size _flag PHYSICS_HZ DECISION_HZ DECIMATION SOLVER CAPACITY"),
+    "src/linker_sim_mujoco/physics.py": (
+        "src/linker_sim_isaac/physics.py", "settings _settings PHYSICS_HZ DECISION_HZ DECIMATION SOLVER CAPACITY",
+    ),
+    "src/linker_sim_mujoco/workstation.py": (
+        "src/linker_sim_isaac/workstation.py",
+        "SIDES ARM_JOINTS HAND_JOINTS TCP_BODY PALM_BODY PALM_OFFSET PALM_OFFSETS _palm_offset hand_joints "
+        "arm_action_cfg hand_action_cfg",
+    ),
     "src/linker_sim_mujoco/objects.py": (
         "src/linker_sim_isaac/objects.py",
         "Part MATERIAL load_mesh _check_mass mass_properties table on_table _rotation",
@@ -106,8 +117,36 @@ COPIES = {
     "tests/test_assets.py": (
         "tests/test_assets.py",
         "test_files_come_from_the_package test_the_installed_files_are_the_pinned_release "
-        "test_motor_constants_and_derived_passive_damping test_arm_controller_limits",
+        "test_motor_constants_and_derived_passive_damping test_arm_controller_limits "
+        "test_the_motor_model_and_its_shaft_inertia motor_file test_a_v1_motor_file_still_loads "
+        "test_v2_constants_one_or_one_per_shaft V2 test_motor_constants_outside_the_domain_are_refused "
+        "test_scalar_output_damping_and_null_shaft_inertia",
     ),
+    # Isaac Lab's HandAction tests (Field .. test_hand_action_lifecycle, and the action's non-finite
+    # targets) are linker-sim-isaac's own; linker-sim-mujoco's HandAction is tested in test_actions.py.
+    "tests/test_motor_v2.py": ("tests/test_motor_v2.py", (
+        "DT STEPS spec reference hand port step_port guard compare assert_agree "
+        "test_the_port_matches_the_numpy_reference test_the_kernel_reads_the_driven_columns_of_wider_arrays "
+        "test_the_port_matches_the_reference_on_the_edges_of_the_domain o6 decide_and_step "
+        "test_a_pushed_finger_does_not_move_its_shaft_back test_a_blocked_finger_stalls_and_never_backs_off "
+        "test_free_shafts_move_at_most_at_the_speed_limit_and_reach_the_target "
+        "test_opening_under_load_moves_toward_the_target "
+        "test_targets_are_clamped_into_the_joint_range_and_non_finite_ones_keep_the_previous "
+        "test_the_drive_target_is_the_shaft_plus_the_feed_forward_every_step "
+        "test_reset_rows_zero_the_speed_and_take_the_target_onto_the_shaft test_invalid_constants_are_refused "
+        "buffers test_the_launch_is_recorded_once_and_again_when_an_array_changes "
+        "test_arrays_that_do_not_fit_are_refused_before_a_launch test_constants_outside_the_domain_are_refused"
+    )),
+    # The station's configuration and USD tests are each product's own.
+    "tests/test_o30.py": ("tests/test_o30.py", (
+        "A pytestmark SIDES JOINTS mj motor_yaml test_motor_has_20_shafts_in_motor_yaml_order "
+        "test_passive_damping_is_the_joints_own test_urdf_speeds_are_the_motor_speed_limits "
+        "test_v1_motor_moves_each_shaft_at_most_at_its_own_speed_limit "
+        "test_v2_motor_moves_each_shaft_at_its_own_speed_limit test_motor_constants_are_motor_yamls "
+        "test_physics_settings_are_lw_v0s test_palm_point_lies_in_front_of_the_palm hand_contacts "
+        "test_presets_are_in_shaft_order_and_open_is_home test_close_touches_nothing_also_on_the_way "
+        "test_a_side_roll_beyond_a_few_degrees_touches_the_neighbour"
+    )),
     "tests/test_lw_v0.py": ("tests/test_lw_v0.py", "*"),
     "tests/test_objects.py": (
         "tests/test_objects.py",
@@ -131,6 +170,9 @@ CONSTANTS = {
 
 DATA = {
     "tests/data/drive_reference.npz": "tests/data/drive_reference.npz",
+    "tests/data/drive_reference_v1.npz": "tests/data/drive_reference_v1.npz",
+    "tests/data/o6_motor_v1.yaml": "tests/data/o6_motor_v1.yaml",
+    "tests/reference/motor_v2.py": "tests/reference/motor_v2.py",
     "tests/data/stool_one_leg_transcript.jsonl.gz": "tests/data/stool_one_leg_transcript.jsonl.gz",
 }
 """Copied data files, compared byte for byte."""
