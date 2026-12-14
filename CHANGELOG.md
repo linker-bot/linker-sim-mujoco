@@ -5,6 +5,23 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
+## Unreleased
+
+- **LW-v0 with O30 hands** (linker-sim-assets' assembly `lw_v0_o30`; needs a `linker-lw-v0` that
+  contains it): `Station(assembly="lw_v0_o30")` loads the station with a LinkerHand O30 (20 driven
+  joints) on each arm, the same arms, cameras, support, poses and physics. Each hand takes 20 shaft
+  targets (`workstation.hand_joints`), `observe()` reports 27 joints per unit, and
+  `hand.presets("lw_v0_o30")` has its "open" and "close" (a power grasp, `hand.O30_CLOSE`).
+  `assets` and `physics` take an `assembly` argument (default `"lw_v0"`, read as before);
+  `workstation.PALM_OFFSETS` holds each hand's palm point.
+- **Hand motor `geared-shaft-v2`** for every hand whose `motor.yaml` names it (linker-sim-assets
+  from the O30 on, the O6 too): the shaft is updated every physics step from the measured joint
+  position and speed, with an optional `shaft_inertia`, fused with the torque guard in one Warp
+  kernel (`hand.HandMotorV2`, linker-sim-isaac's, copied). Robot files that name
+  `geared-shaft-v1` (linker-lw-v0 1.0.x) still run it (`hand.HandMotor`). `tests/data/
+  drive_reference.npz` is linker-sim-isaac's v2 recording; the v1 one is kept as
+  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 3058cd2.
+
 ## 2.1.0 (2026-12-03)
 
 - **Gallery entry `l30-cylinder-rotation` 0.1.0**, linker-sim-isaac 2.1.0's entry on MuJoCo:

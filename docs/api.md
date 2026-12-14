@@ -38,10 +38,11 @@ print(linker_sim_mujoco.__version__)
 
 The station, its frames and its action configurations.
 
-### `Station(objects=None, floor=True, *, arm_left=None, arm_right=None, hand_left=None, hand_right=None)`
+### `Station(objects=None, floor=True, *, arm_left=None, arm_right=None, hand_left=None, hand_right=None, assembly="lw_v0")`
 
 One LW-v0 workstation simulated on the CPU. It loads LW-v0's scene `lw_v0.xml`
-unchanged: the two arm units, the top camera, the support with its table, the solver
+(with `assembly="lw_v0_o30"`: `lw_v0_o30.xml`, LW-v0 with LinkerHand O30 hands; another
+assembly raises `ValueError`) unchanged: the two arm units, the top camera, the support with its table, the solver
 options and the home keyframe. It adds the floor (`floor=True`) and your objects
 (`objects`: name → `objects.object_cfg(...)` or `objects.fixed_cfg(...)`; `"floor"` is
 taken). It makes one action per arm and hand from the configurations given:
@@ -53,7 +54,8 @@ joint goals and the hands take shaft targets in radians. A new station is at hom
   - An arm's command is 7 joint positions [rad] by default (14 with
     `stream="points_velocity"`, 112 with `stream="samples"`). With `command="pose"` it is
     a position and a quaternion, 7 values, in the arm's base frame.
-  - A hand's command is 6 shaft targets in `hand.SHAFTS` order.
+  - A hand's command is its shaft targets: 6 in `hand.SHAFTS` order; the O30's 20 in
+    `hand_joints(side, "lw_v0_o30")` order.
   - An omitted command repeats the previous one (after a reset: hold home). A non-finite
     value (`nan`) keeps that value of the previous command.
   - A stream (`interpolation=False`) is your own path: send its next point every decision.
@@ -61,9 +63,11 @@ joint goals and the hands take shaft targets in radians. A new station is at hom
   the objects are back at their initial poses and at rest, and every action holds home.
 - `observe()`: an array (52,): the positions [rad] of the 13 driven joints of the left
   unit, then of the right unit, then their velocities [rad/s] in the same order. Per unit:
-  `ARM_JOINTS[side]`, then `HAND_JOINTS[side]`. This is linker-sim-isaac's observation.
+  `ARM_JOINTS[side]`, then `hand_joints(side, assembly)` (`HAND_JOINTS[side]` on LW-v0).
+  With O30 hands, 27 joints per unit (108,). This is linker-sim-isaac's observation.
 - `palm_pose(side)`: position (3,) and quaternion (4,) of the palm point of `"left"` or
-  `"right"`, station frame. The orientation is the hand base frame's (see `PALM_OFFSET`).
+  `"right"`, station frame. The orientation is the hand base frame's (see `PALM_OFFSETS`).
+- `assembly`: the robot files the station is built from.
 - `to_base(side, pos, quat)`: a station-frame pose expressed in that arm's base frame,
   the frame its pose commands are given in. E.g. the palm 5 cm higher:
   `station.to_base("left", pos + (0, 0, 0.05), quat)`.
@@ -86,16 +90,23 @@ A free object of a station (`station.objects[name]`).
   the new pose at once, and the next `step()` starts from it. The solver's starting guess
   for the object is cleared too, so what follows depends only on where it was put.
 
-### `arm_action_cfg(side, *, frame="tcp", **options)`
+### `arm_action_cfg(side, *, frame="tcp", assembly="lw_v0", **options)`
 
 An `arm.ArmActionCfg` for one arm. `options` are its fields: `command`, `interpolation`,
 `stream`, `limits`, `ik_damping`. With `command="pose"`, `frame` is the frame that is
 commanded: `"tcp"` is the arm's tool point (the frame the real controller reports), and
-`"palm"` is the hand's palm point (`PALM_OFFSET`).
+`"palm"` is the hand's palm point (`PALM_OFFSETS[assembly]`).
 
-### `hand_action_cfg(side, **options)`
+### `hand_action_cfg(side, assembly="lw_v0", **options)`
 
-A `hand.HandActionCfg` for one hand; `options` are its fields, e.g. `normalized=True`.
+A `hand.HandActionCfg` for one hand of `assembly` (the O6's 6 shafts, the O30's 20);
+`options` are its fields, e.g. `normalized=True`.
+
+### `hand_joints(side, assembly="lw_v0")`
+
+The driven hand joints of a unit, in its motor's shaft order: `HAND_JOINTS[side]` for LW-v0;
+for `"lw_v0_o30"` all 20 joints of the O30 (`hands/o30/motor.yaml`: thumb CMC roll, CMC yaw,
+MCP, IP, then per finger, index to pinky, MCP roll, MCP pitch, PIP, DIP).
 
 ### `SIDES`
 
@@ -124,6 +135,11 @@ Side → the hand's base link, the body the palm point is on.
 hands. That frame's x axis is the palm normal (the fingers flex towards +x), and z points
 from the wrist to the knuckles. The point is 3.5 cm in front of the palm, halfway between
 wrist and knuckles.
+
+### `PALM_OFFSETS`
+
+Assembly → its hand's palm point in the `PALM_BODY` frame: `"lw_v0"`: `PALM_OFFSET`;
+`"lw_v0_o30"`: `(0.058, 0.0, 0.048)` [m], the O30 palm's centre, 3.5 cm in front of it.
 
 ### `HOME`
 
@@ -216,12 +232,17 @@ octagon, in order.
 
 ## `linker_sim_mujoco.hand`
 
-The O6 hand. Each of its six driven joints has a motor behind a gear that can't be pushed
-back: the shaft moves toward its target, slowly and only as far as its torque allows, and
-a load can stop it but never push it back. So a grasp holds without any command. Each
-physics step the drive's target is kept so the drive never asks for more than its force limit
-less 1 N·m (`arm.TORQUE_GUARD_MARGIN`), as for the arm (motor model
-`geared-shaft-v1`).
+The hands. Each of the O6's six driven joints (the O30's 20, `Station(assembly="lw_v0_o30")`)
+has a motor behind a gear that can't be pushed back: the shaft moves toward its target, only as
+fast and as far as its torque allows, and a load can stop it but never push it back. So a grasp
+holds without any command. Each physics step the drive's target is kept so the drive never asks
+for more than its force limit less 1 N·m (`arm.TORQUE_GUARD_MARGIN`), as for the arm. The motor
+model is the one the hand's `motor.yaml` names (linker-sim-assets, "Hand motor"):
+
+- `geared-shaft-v2` (`HandMotorV2`): the shaft is updated every physics step from that step's
+  measured joint position and speed, fused with the torque guard in one Warp kernel.
+- `geared-shaft-v1` (`HandMotor`): the shaft advances once per decision; kept for robot files
+  that name it (linker-lw-v0 1.0.x's O6).
 
 ### `HandActionCfg`
 
@@ -230,23 +251,50 @@ The options of one hand's action (a dataclass; make it with
 
 - `normalized`: `False` (default): targets in radians. `True`: in [-1, 1] over each
   joint's range.
-- `motor`: the motor model's constants, read from linker-sim-assets' `hands/o6/motor.yaml`
-  (its shafts, `motor_stiffness`, `advancing_cap`, `output_damping`, `viscosity`,
-  `speed_limit`, and the `passive_damping` each shaft sees, derived from LW-v0's files).
-  They model the real O6; change them only to study the model.
+- `motor`: the motor model and its constants, read from linker-sim-assets'
+  `hands/<hand>/motor.yaml` (`model`, its shafts, `motor_stiffness`, `advancing_cap`,
+  `output_damping`, `viscosity`, `speed_limit`, v2's `shaft_inertia`, and the
+  `passive_damping` each shaft sees, derived from the robot files). They model the real
+  hand; change them only to study the model.
 - `asset_name`, `joint_names`, `motor`: filled in by `hand_action_cfg`.
 
 ### `HandAction`
 
 One hand's action (`station.actions["hand_left"]`). The station calls it; read its state:
 
-- `shaft`: the motor shaft positions [rad], (1, 6).
-- `processed_actions`: the shaft targets in effect [rad], (1, 6). Targets outside a
+- `shaft`: the motor shaft positions [rad], (1, K): K = 6 (O6), 20 (O30).
+- `processed_actions`: the shaft targets in effect [rad], (1, K). Targets outside a
   joint's range are clamped into it.
-- `raw_actions`: the last command (1, 6).
-- `action_dim`: 6.
+- `raw_actions`: the last command (1, K).
+- `action_dim`: K.
 - `cfg`: its `HandActionCfg`.
 - `process_actions(actions)`, `apply_actions()`, `reset()`: called by the station.
+
+### `HandMotorV2`
+
+`HandMotorV2(q, kp, lower, upper, motor, physics_dt)`: the motor model `geared-shaft-v2` for
+N hands of K shafts (here N = 1). `q`: the measured joint positions (N, K); `kp`, `lower`,
+`upper`: the joints' drive stiffness and range (K each); `motor`: the motor's constants;
+`physics_dt` [s]. Its state, `shaft`, `speed` and `target` (N, K), is float64 and updated in
+place; `request` holds the latest drive targets before the guard (float32). Constants outside
+the model's domain (negative, non-finite) raise `ValueError`.
+
+`decide(target)` takes a decision's shaft targets (N, K) [rad], clamped into the range (a
+non-finite value keeps that shaft's target). `step(q, qd, kp, kd, cap, joints, out,
+margin=arm.TORQUE_GUARD_MARGIN)` is one physics step: it advances the shafts and writes the
+guarded drive targets (float32) into `out` (N, K); `q`, `qd`, `kp`, `kd`, `cap` are float32
+arrays (N, J) and `joints` (K, int32) the driven columns. It is one recorded Warp launch,
+replayed while the arrays stay the same buffers with the same shapes, strides and types, which
+are checked (`ValueError`) when it is recorded. `reset(q, rows=slice(None))` puts those hands'
+shafts at `q` clamped into the range, at rest, their targets on the shafts.
+
+### `HandMotor`
+
+`HandMotor(q, kp, lower, upper, motor, steps_per_decision, decision_dt)`: the motor model
+`geared-shaft-v1`. `decide(q, target)` advances the shafts once per decision toward `target`
+given the measured `q` and returns them; `step_target()` is the next physics step's drive target
+(before the guard); `reset(q, rows=slice(None))` puts those hands' shafts at `q` clamped into the
+range.
 
 ### `SHAFTS`
 
@@ -257,6 +305,20 @@ pinky.
 
 Name → six shaft targets [rad]: `"open"`, `"close"` (the thumb turned in and every finger
 closed) and `"pinch"` (thumb and index).
+
+### `O30_CLOSE`
+
+The O30's `"close"` [rad] by joint name without its `lh_`/`rh_` prefix: a power grasp, the
+fingers curled around a cylinder of about 4 cm (MCP pitch 1.0, PIP 1.0, DIP 0.8) and the thumb
+opposed to them (CMC roll 0.5, CMC yaw 1.1, MCP 0.2, IP 0.5). Nothing touches, also on the way
+from `"open"`; the side-roll joints stay at 0 (each finger touches its neighbour beyond about
+2-3 degrees).
+
+### `presets(assembly="lw_v0")`
+
+An assembly's hand presets, name → shaft targets [rad] in its motor's shaft order: `PRESETS`
+for LW-v0; for `"lw_v0_o30"`, `"open"` (every joint at 0, clamped into its range: the home
+pose) and `"close"` (`O30_CLOSE`).
 
 ### `THUMB_OPPOSE_YAW`
 
@@ -337,6 +399,12 @@ read from the `<option>` of LW-v0's `lw_v0.xml`, which MuJoCo also loads.
 ### `SOLVER`
 
 The solver settings, with the names of MJCF's `<option>`.
+
+### `settings(assembly="lw_v0")`
+
+The time step [s] (`timestep`), solver settings (`solver`, as `SOLVER`) and capacity
+(`capacity`) in an assembly's scene file. The constants above are LW-v0's; a `Station` of
+another assembly is built only if its settings are the same.
 
 ## `linker_sim_mujoco.viewer`
 
@@ -477,16 +545,22 @@ controllers' constants, the visual meshes' shape and place). Nothing is download
 
 ### `NAME`
 
-`"lw_v0"`.
+`"lw_v0"`, the default assembly.
 
-### `root()`
+### `ASSEMBLIES`
 
-The installed `assemblies/lw_v0/` folder.
+The assemblies a station can be built from → the hand on their arms (its folder under
+`hands/`): `{"lw_v0": "o6", "lw_v0_o30": "o30"}`. `lw_v0_o30` needs a `linker-lw-v0` that
+contains it.
 
-### `path(name)`
+### `root(assembly="lw_v0")`
 
-The path of one of LW-v0's files, e.g. `path("lw_v0.xml")` (the scene a station loads) or
-`path("left.xml")`; `FileNotFoundError` if there is no such file.
+The installed `assemblies/<assembly>/` folder.
+
+### `path(name, assembly="lw_v0")`
+
+The path of one of the assembly's files, e.g. `path("lw_v0.xml")` (the scene a station
+loads) or `path("left.xml")`; `FileNotFoundError` if there is no such file.
 
 ## Command line
 
