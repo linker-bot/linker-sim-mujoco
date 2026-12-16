@@ -9,7 +9,7 @@ command it gave. The first line is a header: the body and geom name table, each 
 lowest collision vertex [m], the mode and the outcome. States and contact forces were
 float32 on the GPU and are stored as their shortest float32 text.
 
-Copied from linker-sim-isaac 72e5c92 (``feat/o30-hand``):tests/test_stool_gallery.py
+Copied from linker-sim-isaac ff1c185 (``feat/o30-hand``):tests/test_stool_gallery.py
 (``tools/check_copies.py``); the tests of this entry in its MuJoCo scene are in
 ``tests/test_stool_scene.py``.
 """
