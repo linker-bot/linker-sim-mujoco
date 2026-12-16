@@ -51,7 +51,7 @@ model is built. The ones not on the table are parked below the floor, 0.6 m apar
 fall together, side by side, with nothing below them; one of them is put back each
 decision, so none falls more than about 2 m and none ever touches anything.
 
-Ported from linker-sim-isaac 52974f2:policy-gallery/ycb-grasp/play.py, with the same
+Ported from linker-sim-isaac 26c7816:policy-gallery/ycb-grasp/play.py, with the same
 artifacts and hands (:data:`HANDS`: the O6, or the O30 on ``Station(assembly="lw_v0_o30")``).
 Copied unchanged (``tools/check_copies.py`` compares them): the constants but
 :data:`PARKING`, :data:`HANDS`, the artifact loaders, the policy, the arm kinematics, ``parking``,

@@ -40,7 +40,7 @@ which also derives the passive damping each shaft sees).
 Presets (:data:`PRESETS`, shaft targets in rad) are the O6 poses used by the playground;
 :func:`presets` gives an assembly's (the O30's "open" and "close").
 
-Copied from linker-sim-isaac 52974f2:src/linker_sim_isaac/hand.py: :data:`SHAFTS`,
+Copied from linker-sim-isaac 26c7816:src/linker_sim_isaac/hand.py: :data:`SHAFTS`,
 :data:`PRESETS`, :data:`O30_CLOSE`, :func:`presets`, :func:`thumb_oppose`, :class:`HandMotor`,
 :class:`HandMotorV2` and its kernel, and :class:`HandActionCfg`'s ``normalized``; change them
 there first (``tools/check_copies.py`` compares them). New here: :class:`HandActionCfg` is a

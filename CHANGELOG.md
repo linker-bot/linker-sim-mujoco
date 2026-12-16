@@ -45,7 +45,7 @@ version.
   kernel (`hand.HandMotorV2`, linker-sim-isaac's, copied). Robot files that name
   `geared-shaft-v1` (linker-lw-v0 1.0.x) still run it (`hand.HandMotor`). `tests/data/
   drive_reference.npz` is linker-sim-isaac's v2 recording; the v1 one is kept as
-  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 52974f2.
+  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 26c7816.
 
 ## 2.1.0 (2026-12-03)
 

@@ -30,7 +30,7 @@ takes 20 shaft targets (:func:`hand_joints`), and :meth:`Station.observe` report
 joints of each unit.
 
 Joint, body and frame names, :data:`PALM_OFFSETS`, :func:`hand_joints`, :func:`arm_action_cfg`
-and :func:`hand_action_cfg` are copied from linker-sim-isaac 52974f2:
+and :func:`hand_action_cfg` are copied from linker-sim-isaac 26c7816:
 src/linker_sim_isaac/workstation.py; change them there first. In MuJoCo every name of an arm
 unit is prefixed with its side, e.g. ``left/hand_lh_hand_base_link``.
 """

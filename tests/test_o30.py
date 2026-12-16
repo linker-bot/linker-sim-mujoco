@@ -1,7 +1,7 @@
 """The station with O30 hands (assembly ``lw_v0_o30``) against its files: the motor, the
 station, the presets, the palm point.
 
-Copied from linker-sim-isaac 52974f2:tests/test_o30.py, without its tests of Isaac
+Copied from linker-sim-isaac 26c7816:tests/test_o30.py, without its tests of Isaac
 Lab's configuration and of the USD conversion; the tests of the station are linker-sim-mujoco's
 own (``tools/check_copies.py``).
 

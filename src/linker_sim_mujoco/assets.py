@@ -1,6 +1,6 @@
 """LW-v0's robot files, and those of LW-v0 with O30 hands.
 
-Copied from linker-sim-isaac 52974f2:src/linker_sim_isaac/assets.py; change it there first
+Copied from linker-sim-isaac 26c7816:src/linker_sim_isaac/assets.py; change it there first
 (``tools/check_copies.py`` compares them). Copied: the package and its files (``NAME``,
 ``ASSEMBLIES``, ``PARTS``, ``root``, ``path``, ``part_file``, ``sha256``), the facts read from the
 scene (``scene``, ``part_pose``, ``home``, ``joint_limits``, ``camera``) and the controller data
