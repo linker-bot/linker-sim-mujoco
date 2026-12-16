@@ -83,7 +83,7 @@ The quick start uses the current `main` checkout. For the 2.1.0 release, run `gi
 | Robot assets | [linker-sim-assets v2.0.0](https://github.com/linker-bot/linker-sim-assets/tree/v2.0.0) | The `linker-lw-v0` model files installed with the environment: LW-v0 (its O6 on the hand motor `geared-shaft-v2`) and LW-v0 with O30 hands. |
 | Grasp policy | [ycb-grasp-0.3.0](https://github.com/linker-bot/linker-sim-isaac/releases/tag/ycb-grasp-0.3.0) | The policy weights and YCB object data used by the gallery and box lesson. |
 | In-hand rotation policy | [l30-cylinder-rotation-0.1.0](https://github.com/linker-bot/linker-sim-isaac/releases/tag/l30-cylinder-rotation-0.1.0) | Policy weights, stored grasps and the L30 left bench from linker-sim-assets 1.1.0, downloaded on first use. |
-| Stool assembly | [stool-assembly-0.1.0](https://github.com/linker-bot/linker-sim-isaac/releases/tag/stool-assembly-0.1.0) | The Fabrica stool's meshes and collision shapes and a recorded run, downloaded on first use. |
+| Stool assembly | [stool-assembly-0.2.0](https://github.com/linker-bot/linker-sim-isaac/releases/tag/stool-assembly-0.2.0) | The Fabrica stool's meshes and collision shapes and a recorded run, downloaded on first use. |
 
 For the former multi-robot workspace, asset composer and telemetry replay, use [this repository’s v1.0.0 documentation](https://github.com/linker-bot/linker-sim-mujoco/tree/v1.0.0#readme). The [migration guide](docs/migration.md) covers the package rename and the LW-v0 API.
 

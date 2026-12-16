@@ -7,6 +7,10 @@ version.
 
 ## Unreleased
 
+- **Gallery entry `stool-assembly` 0.2.0** (linker-sim-isaac's, copied): its recorded run is
+  re-recorded with the current controller on linker-lw-v0 2.0.0 (`whole_replay.npz`, 365 s), and
+  linker-sim-isaac's quoted rate is 33 of 40 whole-stool runs. Here on linker-lw-v0 2.0.0 the live
+  modes still end assembled: one leg 43 s, the feet 204 s, the whole stool 398 s.
 - **LW-v0's files: `linker-lw-v0` 2.0.0** (linker-sim-assets 2.0.0; was 1.0.1), as linker-sim-isaac
   pins. It changes LW-v0's physics in one place, the O6: the hand motor model `geared-shaft-v2`
   and softer joint limits (solimplimit 0.95); and it carries LW-v0 with O30 hands. A policy
@@ -39,7 +43,7 @@ version.
   kernel (`hand.HandMotorV2`, linker-sim-isaac's, copied). Robot files that name
   `geared-shaft-v1` (linker-lw-v0 1.0.x) still run it (`hand.HandMotor`). `tests/data/
   drive_reference.npz` is linker-sim-isaac's v2 recording; the v1 one is kept as
-  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac e4ffa53.
+  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 72e5c92.
 
 ## 2.1.0 (2026-12-03)
 

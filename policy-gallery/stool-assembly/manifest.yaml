@@ -1,5 +1,5 @@
 name: stool-assembly
-version: 0.1.0
+version: 0.2.0
 title: Assemble the Fabrica stool with both arms
 description: |
   One LW-v0 workstation in the viewer with the nine parts of a stool on the table, scaled
@@ -8,10 +8,10 @@ description: |
   stool is the stool_circular model of the Fabrica project by Yunsheng Tian et al. (MIT
   licence, github.com/yunshengtian/Fabrica).
 
-  Modes: the whole stool as a recorded run on linker-sim-isaac 2.0.0's physics, which opens
-  playing at 4x (speed 1x-8x); the whole stool live on this product's physics, in about
-  395 s of simulated time; one leg live (about 43 s) and the feet live with the legs already
-  in place (about 200 s). On the CPU every live run is the same (deterministic), and each
+  Modes: the whole stool as a recorded run on linker-sim-isaac's physics (linker-lw-v0 2.0.0,
+  365 s), which opens playing at 4x (speed 1x-8x); the whole stool live on this product's
+  physics, in about 398 s of simulated time; one leg live (about 43 s) and the feet live with
+  the legs already in place (about 204 s). On the CPU every live run is the same (deterministic), and each
   mode ends with its parts in place. The live modes run as fast as one CPU core allows,
   about 2-3x real time on the development machine.
 
@@ -19,12 +19,13 @@ description: |
   simulator (the parts' and palms' poses, the contacts) and corrects the arms' paths from
   it: grasp, align over the socket, insert under lateral feedback, release, check. It works
   on one fixed layout of the parts. It is the controller of fabrica-stool-gt, retuned for
-  linker-sim-isaac 2.0, the same code as linker-sim-isaac 2.1.0's entry.
+  linker-sim-isaac 2.0, with the near feet's grasp turned further since; the same code as
+  linker-sim-isaac's entry.
 license: |
   Stool meshes and collision shapes: MIT (Fabrica, Yunsheng Tian et al.; the licence is in
   the archive). Recorded run: generated with linker-sim-isaac's code.
 linker_sim_mujoco: ">=2.1.0,<3"
 artifacts:
   fabrica_stool.tar.gz:
-    url: https://github.com/linker-bot/linker-sim-isaac/releases/download/stool-assembly-0.1.0/fabrica_stool.tar.gz
-    sha256: c6fb5881e22f96d0f6453e7ca0281fc2fe02a1e72a0acef3b8e5321411c89711
+    url: https://github.com/linker-bot/linker-sim-isaac/releases/download/stool-assembly-0.2.0/fabrica_stool.tar.gz
+    sha256: 53841b5cf780931a117e3fd55c961c137e90ecfaaeabb33c96a97d07dd23a1a7

@@ -15,13 +15,13 @@ name on MuJoCo, with the same ``controller.py`` (``tools/check_copies.py``).
 Modes (the panel):
 
 - **Whole stool, replay** (opens playing): a recorded run of the controller on
-  linker-sim-isaac 2.0.0's physics (391 s), shown by posing the robot and parts frame by frame,
-  without stepping physics. **Speed** cycles 1x / 2x / 4x / 8x.
+  linker-sim-isaac's physics (linker-lw-v0 2.0.0, 365 s), shown by posing the robot and parts
+  frame by frame, without stepping physics. **Speed** cycles 1x / 2x / 4x / 8x.
 - **Whole stool, live**: the controller assembles the stool on this product's physics, in
-  about 395 s of simulated time. The run is deterministic on the CPU: every run is the same,
+  about 398 s of simulated time. The run is deterministic on the CPU: every run is the same,
   and it ends with all eight parts in place.
 - **One leg, live** (about 43 s) and **Feet, live** (the four legs placed in their sockets,
-  then the four feet; about 200 s): deterministic too, and they succeed.
+  then the four feet; about 204 s): deterministic too, and they succeed.
 
 The live modes run as fast as one CPU core allows (about 2-3x real time on the development
 machine). **Start** runs a live mode from the reset scene; **Pause / Play** holds it (and
@@ -100,7 +100,7 @@ def load_archive(path) -> dict[str, bytes]:
             for member in archive.getmembers()
             if member.isfile()
         }
-    expected = {f"{i}.obj.gz" for i in range(9)} | {"collisions.npz", "trial03_replay.npz"}
+    expected = {f"{i}.obj.gz" for i in range(9)} | {"collisions.npz", "whole_replay.npz"}
     if missing := expected - set(files):
         raise RuntimeError(f"{ARCHIVE} lacks {', '.join(sorted(missing))}")
     return files
@@ -119,7 +119,7 @@ def load_parts(files):
 
 
 def load_replay(files) -> dict:
-    with np.load(io.BytesIO(files["trial03_replay.npz"])) as d:
+    with np.load(io.BytesIO(files["whole_replay.npz"])) as d:
         return {k: d[k] for k in d.files}
 
 
@@ -398,7 +398,10 @@ class StoolScene:
         if mode == "replay":
             self.state = "running"
             self.replay_time, self._last = 0.0, time.perf_counter()
-            self.message = "A recorded run on linker-sim-isaac 2.0.0's physics (trial-03, 391 s)."
+            self.message = (
+                f"A recorded run on linker-sim-isaac's physics ({self.replay['case']}, "
+                f"{float(self.replay['t'][-1]):.0f} s)."
+            )
             self._show(0)
         else:
             self.state = "ready"

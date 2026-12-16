@@ -180,13 +180,13 @@ The panel:
 
 - **Mode**:
   - **Whole stool, replay** (opens playing): a recorded run of the controller on
-    linker-sim-isaac 2.0.0's physics (391 s of simulated time). It poses the robot and the parts
+    linker-sim-isaac's physics (linker-lw-v0 2.0.0, 365 s of simulated time). It poses the robot and the parts
     frame by frame without stepping physics, so **Speed** (1×, 2×, 4×, 8×; it opens at 4×) is
     exact at every level.
-  - **Whole stool, live**: the controller on this product's physics, in about 395 s of
+  - **Whole stool, live**: the controller on this product's physics, in about 398 s of
     simulated time.
   - **One leg, live** (about 43 s) and **Feet, live** (the four legs placed in their sockets,
-    then the four feet; about 200 s).
+    then the four feet; about 204 s).
 - **Start** runs a live mode from the reset scene, **Pause / Play** holds it and the replay,
   **Reset** puts every part back. Changing the mode resets the scene. A button that does not
   apply (Start while a run is going, Speed in a live mode) does nothing.
@@ -195,7 +195,7 @@ The panel:
 
 On the CPU a live run is deterministic: every run of a mode is the same, bit for bit, and each
 mode ends with all its parts in place. (On the GPU, linker-sim-isaac measures rates instead:
-31 of 40 whole-stool runs.) Live modes run as fast as one core allows, drawing every second
+33 of 40 whole-stool runs.) Live modes run as fast as one core allows, drawing every second
 control tick: about 2-3× real time on the development machine, so they have no speed button.
 The [acceptance tests](../tests/test_stool_scene.py) run the modes through the entry's own
 scene and check that the controller reads the contacts here as it does in linker-sim-isaac;
