@@ -7,6 +7,11 @@ version.
 
 ## Unreleased
 
+- **Gallery entry `stool-assembly`: the near feet (`foot_2`, `foot_3`) are grasped with the palm
+  turned to azimuth ±55°, roll 25°** (linker-sim-isaac's controller, copied; was ±35° with roll 12°), so the
+  wrist keeps 0.35-0.66 rad inside its joint limits during their insert (it had 0.004 rad and
+  failed with `insert-ik` when the foot pivoted in the hand). Feet live over 10 start offsets:
+  8/10 -> 10/10 with v1 files and with geared-shaft-v2 files; the whole stool 3 of 3 with each.
 - **LW-v0 with O30 hands** (linker-sim-assets' assembly `lw_v0_o30`; needs a `linker-lw-v0` that
   contains it): `Station(assembly="lw_v0_o30")` loads the station with a LinkerHand O30 (20 driven
   joints) on each arm, the same arms, cameras, support, poses and physics. Each hand takes 20 shaft
@@ -20,7 +25,7 @@ version.
   kernel (`hand.HandMotorV2`, linker-sim-isaac's, copied). Robot files that name
   `geared-shaft-v1` (linker-lw-v0 1.0.x) still run it (`hand.HandMotor`). `tests/data/
   drive_reference.npz` is linker-sim-isaac's v2 recording; the v1 one is kept as
-  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 3058cd2.
+  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac e4ffa53.
 
 ## 2.1.0 (2026-12-03)
 

@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = "3058cd2ca9863433511a15d5a52f05aa7cfb35cd"  # linker-sim-isaac feat/o30-hand (O30 station, geared-shaft-v2), on v2.1.0
+COMMIT = "e4ffa53cbd9179129ff0612e73ad96add1a06b40"  # linker-sim-isaac feat/o30-hand (O30 station, geared-shaft-v2), on v2.1.0
 
 ROOT = Path(__file__).resolve().parents[1]
 

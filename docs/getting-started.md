@@ -196,7 +196,10 @@ control tick: about 2-3× real time on the development machine, so they have no 
 The [acceptance tests](../tests/test_stool_scene.py) run the modes through the entry's own
 scene and check that the controller reads the contacts here as it does in linker-sim-isaac;
 [tests/test_stool_gallery.py](../tests/test_stool_gallery.py) replays a recorded run of the
-research controller through `controller.py`, command for command.
+research controller through `controller.py`, command for command. After 2.1.0 the near
+feet (`foot_2`, `foot_3`) are grasped with the palm turned further (`NEAR_FOOT_GRASP`), so in
+Feet and the whole stool the commands are the research controller's only up to the first near
+foot's pickup.
 
 **Licences.** The stool's meshes and collision shapes are MIT (Fabrica; the licence is in the
 archive). The recorded run was generated with linker-sim-isaac's code.
