@@ -34,7 +34,7 @@ version.
   contains it): `Station(assembly="lw_v0_o30")` loads the station with a LinkerHand O30 (20 driven
   joints) on each arm, the same arms, cameras, support, poses and physics. Each hand takes 20 shaft
   targets (`workstation.hand_joints`), `observe()` reports 27 joints per unit, and
-  `hand.presets("lw_v0_o30")` has its "open" and "close" (a power grasp, `hand.O30_CLOSE`).
+  `hand.presets("lw_v0_o30")` has its "open" (its home) and "close" (a power grasp, `hand.O30_CLOSE`).
   `assets` and `physics` take an `assembly` argument (default `"lw_v0"`, read as before);
   `workstation.PALM_OFFSETS` holds each hand's palm point.
 - **Hand motor `geared-shaft-v2`** for every hand whose `motor.yaml` names it (linker-sim-assets
@@ -43,7 +43,7 @@ version.
   kernel (`hand.HandMotorV2`, linker-sim-isaac's, copied). Robot files that name
   `geared-shaft-v1` (linker-lw-v0 1.0.x) still run it (`hand.HandMotor`). `tests/data/
   drive_reference.npz` is linker-sim-isaac's v2 recording; the v1 one is kept as
-  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 72e5c92.
+  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 31bbadd.
 
 ## 2.1.0 (2026-12-03)
 
