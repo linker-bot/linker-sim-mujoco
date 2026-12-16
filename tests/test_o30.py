@@ -1,7 +1,7 @@
 """The station with O30 hands (assembly ``lw_v0_o30``) against its files: the motor, the
 station, the presets, the palm point.
 
-Copied from linker-sim-isaac 3058cd2 (``feat/o30-hand``):tests/test_o30.py, without its tests of Isaac
+Copied from linker-sim-isaac 52974f2:tests/test_o30.py, without its tests of Isaac
 Lab's configuration and of the USD conversion; the tests of the station are linker-sim-mujoco's
 own (``tools/check_copies.py``).
 
@@ -211,6 +211,8 @@ def test_presets_are_in_shaft_order_and_open_is_home():
         home, limits = assets.home(side, A), assets.joint_limits(side, A)
         shafts = assets.motor(side, A)["shafts"]
         assert presets["open"] == tuple(home[s] for s in shafts)
+        for s, angle in zip(shafts, presets["open"]):
+            assert limits[s][0] <= angle <= limits[s][1]
         for s, angle in zip(shafts, presets["close"]):
             assert limits[s][0] <= angle <= limits[s][1]
             if s.endswith("_mcp_roll"):

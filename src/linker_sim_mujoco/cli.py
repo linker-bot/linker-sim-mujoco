@@ -45,7 +45,7 @@ def gallery(command: str, name: str | None, viewer: str = "studio", port: int = 
     elif command == "info":
         print(g.info(name))
     else:
-        g.run(name, viewer=viewer, port=port, **({"hand": hand} if hand else {}))
+        g.run(name, viewer=viewer, port=port, **({"hand": hand} if hand is not None else {}))
     return 0
 
 

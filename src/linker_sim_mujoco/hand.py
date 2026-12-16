@@ -40,7 +40,7 @@ which also derives the passive damping each shaft sees).
 Presets (:data:`PRESETS`, shaft targets in rad) are the O6 poses used by the playground;
 :func:`presets` gives an assembly's (the O30's "open" and "close").
 
-Copied from linker-sim-isaac 3058cd2 (``feat/o30-hand``):src/linker_sim_isaac/hand.py: :data:`SHAFTS`,
+Copied from linker-sim-isaac 52974f2:src/linker_sim_isaac/hand.py: :data:`SHAFTS`,
 :data:`PRESETS`, :data:`O30_CLOSE`, :func:`presets`, :func:`thumb_oppose`, :class:`HandMotor`,
 :class:`HandMotorV2` and its kernel, and :class:`HandActionCfg`'s ``normalized``; change them
 there first (``tools/check_copies.py`` compares them). New here: :class:`HandActionCfg` is a
@@ -120,7 +120,7 @@ def presets(assembly: str = "lw_v0") -> dict[str, tuple[float, ...]]:
             "close": tuple(min(max(O30_CLOSE.get(s.removeprefix(prefix), 0.0), limits[s][0]), limits[s][1]) for s in shafts),
         }
         if result and found != result:
-            raise ValueError(f"{assembly}: the hands' joint ranges differ, so do their presets")
+            raise ValueError(f"{assembly}: the hands' home keyframes or joint ranges differ, so do their presets")
         result = found
     return result
 

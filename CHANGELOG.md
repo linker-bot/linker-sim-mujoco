@@ -19,9 +19,11 @@ version.
 - **Gallery entry `ycb-grasp` 0.4.0: choose the hand** (linker-sim-isaac's, copied).
   `gallery run ycb-grasp --hand o30` opens `Station(assembly="lw_v0_o30")` with an O30 grasp
   policy (deterministic evaluation over the drop region: 95.3% of training objects, 80.8% of all
-  YCB objects; the O6's 91.4% and 76.8%) and the 33 YCB objects it grasps in at least 95% of
-  trials there; `--hand o6` (the default) keeps 0.3.0's policy and objects. Here, with the O30:
-  every object comes to rest, and six objects were grasped in 18 of 18 drops. The gallery has
+  YCB objects) and the 33 YCB objects it grasps in at least 95% of trials there; `--hand o6`
+  (the default) keeps 0.3.0's policy and objects, trained, evaluated (91.4% and 76.8%) and
+  selected on the O6's first motor model, geared-shaft-v1. Here, with the O30: every object comes
+  to rest, and six objects, three drops each, were grasped in 18 of 18 drops (the test suite's
+  check drops each once). The gallery has
   entry options: a manifest's `options` and artifacts for one choice only; `gallery.run` and
   `fetch` take them (`gallery.options`), `gallery run` takes `--hand`, and only the chosen
   hand's files are downloaded.
@@ -43,7 +45,7 @@ version.
   kernel (`hand.HandMotorV2`, linker-sim-isaac's, copied). Robot files that name
   `geared-shaft-v1` (linker-lw-v0 1.0.x) still run it (`hand.HandMotor`). `tests/data/
   drive_reference.npz` is linker-sim-isaac's v2 recording; the v1 one is kept as
-  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac ea1d1ae.
+  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 52974f2.
 
 ## 2.1.0 (2026-12-03)
 

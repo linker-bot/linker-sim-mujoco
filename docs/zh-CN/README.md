@@ -84,17 +84,18 @@ uv run linker-sim-mujoco play --viewer viser
 uv run linker-sim-mujoco gallery list
 uv run linker-sim-mujoco gallery info ycb-grasp
 uv run linker-sim-mujoco gallery run ycb-grasp            # 或加 --viewer viser
+uv run linker-sim-mujoco gallery run ycb-grasp --hand o30 # 换成 LinkerHand O30 灵巧手
 ```
 
 首次运行某个 gallery 条目或第一节课时，会按该条目的 `manifest.yaml` 下载策略、物体和机器人文件，校验 SHA-256，并缓存到 `${XDG_CACHE_HOME:-~/.cache}/linker-sim-mujoco/gallery/<条目>/`。文件校验通过后可复用，无需重复下载。
 
-在 `ycb-grasp` 中，从面板的列表里选择 31 个物体之一，按 **Drop**：物体落在桌面左半部分的随机位置；停稳后按 **Grasp**。左臂和左手把它抓起并举高 15 cm，面板显示是否抓取成功。**Reset** 清空桌面。
+在 `ycb-grasp` 中，`--hand` 选择灵巧手：`o6`（默认，LW-v0 原配）或 `o30`（`Station(assembly="lw_v0_o30")`，装 LinkerHand O30 灵巧手的 LW-v0），两种手各有自己的策略和物体。从面板的列表里选择一个物体（O6 手 31 个，O30 手 33 个），按 **Drop**：物体落在桌面左半部分的随机位置；停稳后按 **Grasp**。左臂和左手把它抓起并举高 15 cm，面板显示是否抓取成功。**Reset** 清空桌面。
 
 **它的权重仅限研究用途（非商业用途）。** `gallery info` 显示各项许可。可以随产品发布的重新训练的策略将在后续版本中提供。
 
 `uv run linker-sim-mujoco gallery run l30-cylinder-rotation` 打开 linker-sim-assets 的 L30 左手台架：L30 左手掌心朝上平放在 LW-v0 工作台中央，上方是 LW-v0 的顶部相机。选择圆柱尺寸（0.8× 到 1.3×，直径 3.2 到 5.2 cm）后按 **Start**，圆柱按策略保存的抓取姿态放入手中，策略绕竖直轴转动它，直到圆柱掉落或按下 **Reset**。圆柱带有条纹外观，便于看清转动。该策略是在仿真中训练的手内旋转教师策略（HORA），需要读取仿真中的特权信息，因此只能在仿真中运行。权重、抓取数据和机器人文件均为 Apache-2.0 许可。
 
-`uv run linker-sim-mujoco gallery run stool-assembly` 打开 Fabrica 圆凳装配：桌上是放大 2.5 倍的凳子九个零件（凳面朝下、四条腿、四个脚端件），双臂和 O6 手先把四条腿插进凳面的孔，再把脚端件装到每条腿的末端。凳子模型是 Yunsheng Tian 等人 Fabrica 项目的 `stool_circular`（MIT 许可，github.com/yunshengtian/Fabrica）。控制器是脚本控制器而非学习得到的策略：每个控制周期读取仿真真值（零件和掌心位姿、接触）修正手臂轨迹，只适用于一种固定的零件摆放，与 linker-sim-isaac 的同名条目使用同一份 `controller.py`。默认模式回放在 linker-sim-isaac 2.0.0 物理下录制的一次完整装配（以 4 倍速打开，可切换 1×–8×）；也可以选实时模式按 **Start** 在本产品的物理中运行：整凳约 395 秒仿真时间，单腿约 43 秒，装脚约 200 秒。CPU 上的实时运行是确定性的，每次结果完全相同，三种模式都能把零件全部装到位。实时模式按单个 CPU 核心的能力全速运行，在开发机上约为实时的 2 到 3 倍。
+`uv run linker-sim-mujoco gallery run stool-assembly` 打开 Fabrica 圆凳装配：桌上是放大 2.5 倍的凳子九个零件（凳面朝下、四条腿、四个脚端件），双臂和 O6 手先把四条腿插进凳面的孔，再把脚端件装到每条腿的末端。凳子模型是 Yunsheng Tian 等人 Fabrica 项目的 `stool_circular`（MIT 许可，github.com/yunshengtian/Fabrica）。控制器是脚本控制器而非学习得到的策略：每个控制周期读取仿真真值（零件和掌心位姿、接触）修正手臂轨迹，只适用于一种固定的零件摆放，与 linker-sim-isaac 的同名条目使用同一份 `controller.py`。默认模式回放在 linker-sim-isaac 物理和 linker-lw-v0 2.0.0 下录制的一次完整装配（365 秒仿真时间，以 4 倍速打开，可切换 1×–8×）；也可以选实时模式按 **Start** 在本产品的物理中运行：整凳约 398 秒仿真时间，单腿约 43 秒，装脚约 204 秒。CPU 上的实时运行是确定性的，每次结果完全相同，三种模式都能把零件全部装到位。实时模式按单个 CPU 核心的能力全速运行，在开发机上约为实时的 2 到 3 倍。
 
 ## 5. Python 脚本与抓取课程
 

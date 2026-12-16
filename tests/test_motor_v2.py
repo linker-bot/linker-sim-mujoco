@@ -3,7 +3,7 @@ reference (``tests/reference/motor_v2.py``, linker-lab-dev's ``motor_v2.py``) on
 for both hands' constants; and the model's behaviour as ``tests/test_hand.py`` checks v1's
 (the porting note's per-step version of those tests).
 
-Copied from linker-sim-isaac 3058cd2 (``feat/o30-hand``):tests/test_motor_v2.py, without its tests of
+Copied from linker-sim-isaac 52974f2:tests/test_motor_v2.py, without its tests of
 Isaac Lab's ``HandAction`` (linker-sim-mujoco's are in ``tests/test_actions.py``); change it there
 first (``tools/check_copies.py``)."""
 

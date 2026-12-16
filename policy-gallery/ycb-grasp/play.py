@@ -4,7 +4,7 @@
 (``--viewer studio|viser``), with its O6 hands (``o6``, the default) or with LinkerHand O30
 hands (``o30``: ``Station(assembly="lw_v0_o30")``), each hand with its own policy and objects. Pick an object in the panel and press **Drop**: it is placed at a random
 spot in the region of the table the policy was trained on (the left half: ``demo/region`` in
-``policy.npz``), turned at random about the vertical, in one of its resting poses chosen at
+the hand's policy file), turned at random about the vertical, in one of its resting poses chosen at
 random. Once it has come to rest, press **Grasp**: the policy
 looks at it once (512 points on its surface, its pose, the robot's state) and corrects a
 recorded grasp demonstration (move and turn the palm's path, offset the six finger
@@ -20,7 +20,7 @@ Robot: LW-v0 as shipped. The left arm streams its own path through
 xCore SDK's servo mode, as a planned path is deployed on the real arm); the left hand takes
 shaft targets (``HandAction``); the right unit holds its home pose.
 
-Episode (ticks at 60 Hz; the demonstration's phases are in ``policy.npz``):
+Episode (ticks at 60 Hz; the demonstration's phases are in the hand's policy file, ``policy.npz`` or ``policy_o30.npz``):
 
 1. Drop: robot at home; the object in a resting pose, turned by a random yaw, the centre of
    its bounds uniform over the placement region (x0..x1, y0..y1 in the LW-v0 frame; for this
@@ -51,7 +51,7 @@ model is built. The ones not on the table are parked below the floor, 0.6 m apar
 fall together, side by side, with nothing below them; one of them is put back each
 decision, so none falls more than about 2 m and none ever touches anything.
 
-Ported from linker-sim-isaac (``feat/o30-hand``):policy-gallery/ycb-grasp/play.py, with the same
+Ported from linker-sim-isaac 52974f2:policy-gallery/ycb-grasp/play.py, with the same
 artifacts and hands (:data:`HANDS`: the O6, or the O30 on ``Station(assembly="lw_v0_o30")``).
 Copied unchanged (``tools/check_copies.py`` compares them): the constants but
 :data:`PARKING`, :data:`HANDS`, the artifact loaders, the policy, the arm kinematics, ``parking``,
