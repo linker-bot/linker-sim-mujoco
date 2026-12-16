@@ -134,12 +134,50 @@ def test_cli_list_info_and_run(capsys, monkeypatch):
     out = capsys.readouterr().out
     assert "License:" in out and "Runs on linker-sim-mujoco" in out
     ran = []
-    monkeypatch.setattr(gallery, "run", lambda name, viewer, port: ran.append((name, viewer, port)))
+    monkeypatch.setattr(gallery, "run", lambda name, viewer, port, **options: ran.append((name, viewer, port, options)))
     assert cli.main(["gallery", "run", "ycb-grasp", "--viewer", "viser", "--port", "8123"]) == 0
     assert cli.main(["gallery", "run", "ycb-grasp"]) == 0
-    assert ran == [("ycb-grasp", "viser", 8123), ("ycb-grasp", "studio", 0)]
+    assert cli.main(["gallery", "run", "ycb-grasp", "--hand", "o30"]) == 0
+    assert ran == [("ycb-grasp", "viser", 8123, {}), ("ycb-grasp", "studio", 0, {}), ("ycb-grasp", "studio", 0, {"hand": "o30"})]
     with pytest.raises(SystemExit):
         cli.main(["gallery", "run", "ycb-grasp", "--headless"])  # an entry is for trying, not measuring
+
+
+def make_hand_entry(root, name="hands"):
+    """An entry with a hand option: a shared file, and a file per hand."""
+    (root / name).mkdir(parents=True)
+    artifacts = {}
+    for artifact, hand in (("common.bin", None), ("o6.bin", "o6"), ("o30.bin", "o30")):
+        source = root / f"{name}-{artifact}"
+        source.write_bytes(artifact.encode())
+        spec = {"url": source.as_uri(), "sha256": hashlib.sha256(artifact.encode()).hexdigest()}
+        artifacts[artifact] = {**spec, **({"hand": hand} if hand else {})}
+    data = dict(name=name, version="0.1.0", title="Hands", description="d", license="l", linker_sim_mujoco=">=0.1.0a1",
+                options={"hand": {"choices": ["o6", "o30"], "default": "o6"}}, artifacts=artifacts)
+    (root / name / "manifest.yaml").write_text(yaml.safe_dump(data))
+    (root / name / "play.py").write_text(
+        "RAN = []\ndef run(artifacts, viewer, port, hand):\n    RAN.append((sorted(artifacts), hand))\n"
+    )
+
+
+def test_an_option_picks_its_artifacts_and_reaches_play(fake_gallery, monkeypatch):
+    """The default hand fetches the shared file and its own; another hand its own instead, and
+    play.run gets the choice; nothing of the other hand is downloaded; a bad choice is refused."""
+    make_hand_entry(fake_gallery)
+    loaded = []
+    load = gallery.load
+    monkeypatch.setattr(gallery, "load", lambda name: loaded.append(load(name)) or loaded[-1])
+    assert gallery.options("hands") == {"hand": "o6"}
+    gallery.run("hands")
+    assert loaded[-1].RAN == [(["common.bin", "o6.bin"], "o6")]
+    assert not gallery.artifact_path("hands", "o30.bin").exists()
+    gallery.run("hands", hand="o30")
+    assert loaded[-1].RAN == [(["common.bin", "o30.bin"], "o30")]
+    with pytest.raises(gallery.GalleryError, match="must be one of"):
+        gallery.run("hands", hand="l30")
+    make_entry(fake_gallery)
+    with pytest.raises(gallery.GalleryError, match="has no option 'hand'"):
+        gallery.run("demo", hand="o30")
 
 
 # ---------------------------------------------------------------------------- ycb-grasp
@@ -269,3 +307,40 @@ def test_cli_reports_errors_without_a_traceback(capsys):
 
     assert cli.main(["gallery", "info", "no-such-entry"]) == 1
     assert capsys.readouterr().err.startswith("linker-sim-mujoco: no gallery entry 'no-such-entry'")
+
+
+# ---------------------------------------------------------------------------- ycb-grasp, O30 hands
+
+O30_GRASPS = ("005_tomato_soup_can", "013_apple", "025_mug", "065-c_cups", "077_rubiks_cube", "006_mustard_bottle")
+
+
+@pytest.fixture(scope="module")
+def scene_o30(play):
+    return play.scene(gallery.fetch("ycb-grasp", hand="o30"), "o30")
+
+
+def test_with_o30_hands_every_object_comes_to_rest(scene_o30):
+    """--hand o30: the station with O30 hands holds its 33 objects; each comes to rest when dropped."""
+    assert scene_o30.station.assembly == "lw_v0_o30" and scene_o30.actor.state_dim == 101
+    assert len(scene_o30.items) == 33
+    scene_o30.rng = np.random.default_rng(0)
+    not_at_rest = []
+    for i, o in enumerate(scene_o30.items):
+        scene_o30.press("drop", i)
+        run_until(scene_o30, {"ready", "empty"}, 400)
+        if scene_o30.state != "ready":
+            not_at_rest.append(o["name"])
+    assert not_at_rest == []
+
+
+@pytest.mark.parametrize("name", O30_GRASPS)
+def test_o30_scripted_grasp_ends_grasped(scene_o30, name):
+    """Drop, Grasp with the O30: the episode runs to "grasped" (seed 5)."""
+    scene_o30.rng = np.random.default_rng(5)
+    scene_o30.press("drop", index(scene_o30, name))
+    run_until(scene_o30, {"ready", "empty"}, 400)
+    assert scene_o30.state == "ready", scene_o30.message
+    scene_o30.press("grasp")
+    run_until(scene_o30, {"done"}, 800)
+    assert scene_o30.message.endswith(": grasped."), scene_o30.message
+    assert np.linalg.norm(scene_o30.other_contact_force()) < 0.01

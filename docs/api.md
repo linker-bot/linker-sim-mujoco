@@ -488,9 +488,11 @@ other file its `play.py` loads from the folder (`stool-assembly`'s `controller.p
 the whole folder):
 - `manifest.yaml`: `name` (the folder's name), `version`, `title`, `description`,
   `license`, `linker_sim_mujoco` (the linker-sim-mujoco versions it runs on, a version specifier such as
-  `">=2.0,<3"`) and `artifacts` (file name → `url` and `sha256`).
-- `play.py`: `run(artifacts, viewer="studio", port=0)`, which opens the entry's scene in the
-  viewer (usually with `viewer.run`); `artifacts` maps each file name to its path.
+  `">=2.0,<3"`) and `artifacts` (file name → `url` and `sha256`); optionally `options`
+  (name → `choices` and `default`, e.g. the hand), with an artifact for one choice only marked
+  `hand: o30` beside its URL.
+- `play.py`: `run(artifacts, viewer="studio", port=0, **options)`, which opens the entry's
+  scene in the viewer (usually with `viewer.run`); `artifacts` maps each file name to its path.
 
 The files are cached in `~/.cache/linker-sim-mujoco/gallery/<entry>/`. A
 file put there by hand is used if its sha256 matches. A file linker-sim-isaac has already
@@ -513,10 +515,16 @@ on, and its files.
 
 Whether this linker-sim-mujoco's version is in the manifest's range.
 
-### `run(name, viewer="studio", port=0)`
+### `run(name, viewer="studio", port=0, **options)`
 
-Open an entry in a viewer. It downloads its files on first use, checks them against their
-sha256, and returns when stopped.
+Open an entry in a viewer with its options (e.g. `hand="o30"`; the others their default). It
+downloads the files they need on first use, checks them against their sha256, and returns
+when stopped.
+
+### `options(name, **options)`
+
+The entry's options, name → value: each given value checked against its choices
+(`GalleryError` for a value or an option the entry does not have), the others their default.
 
 ### `load(name)`
 
@@ -524,10 +532,11 @@ An entry's `play.py` as a module, for using its policy and scene from your own c
 [the lesson](lesson.md) does with `ycb-grasp`). What a module holds is the entry's own; see
 its docstring.
 
-### `fetch(name)`
+### `fetch(name, **options)`
 
-An entry's files: a dict from each file name to its path in the cache, downloaded on first
-use and checked against their sha256.
+An entry's files for the chosen options (a file for another choice is skipped): a dict from
+each file name to its path in the cache, downloaded on first use and checked against their
+sha256.
 
 ### `GalleryError`
 
@@ -570,4 +579,4 @@ loads) or `path("left.xml")`; `FileNotFoundError` if there is no such file.
 | `linker-sim-mujoco play [--viewer studio\|viser] [--port N]` | The playground: drive LW-v0 by hand |
 | `linker-sim-mujoco gallery list` | The gallery's entries |
 | `linker-sim-mujoco gallery info ENTRY` | An entry's description and licences |
-| `linker-sim-mujoco gallery run ENTRY [--viewer studio\|viser] [--port N]` | Open an entry |
+| `linker-sim-mujoco gallery run ENTRY [--hand HAND] [--viewer studio\|viser] [--port N]` | Open an entry; `--hand` for an entry with a hand option (`ycb-grasp`: `o6`, `o30`) |

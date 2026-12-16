@@ -7,6 +7,15 @@ version.
 
 ## Unreleased
 
+- **Gallery entry `ycb-grasp` 0.4.0: choose the hand** (linker-sim-isaac's, copied).
+  `gallery run ycb-grasp --hand o30` opens `Station(assembly="lw_v0_o30")` with an O30 grasp
+  policy (deterministic evaluation over the drop region: 95.3% of training objects, 80.8% of all
+  YCB objects; the O6's 91.4% and 76.8%) and the 33 YCB objects it grasps in at least 95% of
+  trials there; `--hand o6` (the default) keeps 0.3.0's policy and objects. Here, with the O30:
+  every object comes to rest, and six objects were grasped in 18 of 18 drops. The gallery has
+  entry options: a manifest's `options` and artifacts for one choice only; `gallery.run` and
+  `fetch` take them (`gallery.options`), `gallery run` takes `--hand`, and only the chosen
+  hand's files are downloaded.
 - **Gallery entry `stool-assembly`: the near feet (`foot_2`, `foot_3`) are grasped with the palm
   turned to azimuth ±55°, roll 25°** (linker-sim-isaac's controller, copied; was ±35° with roll 12°), so the
   wrist keeps 0.35-0.66 rad inside its joint limits during their insert (it had 0.004 rad and

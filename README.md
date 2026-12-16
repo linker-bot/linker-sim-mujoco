@@ -40,7 +40,7 @@ The installer creates `.venv`, installs the robot assets and runs `linker-sim-mu
 | --- | --- | --- |
 | Headless lesson | `uv run python examples/pick_up_a_box.py --check` | The grasp check reports the box height and prints `passed` on success. |
 | Manual control | `uv run linker-sim-mujoco play` | Open the printed URL, click the scene, then press I or K to move the palm target. |
-| Grasp demo | `uv run linker-sim-mujoco gallery run ycb-grasp` | Choose an object, press **Drop**, wait for it to settle, then press **Grasp** to attempt a lift. |
+| Grasp demo | `uv run linker-sim-mujoco gallery run ycb-grasp [--hand o30]` | Choose an object, press **Drop**, wait for it to settle, then press **Grasp** to attempt a lift (the O6 hand, or with `--hand o30` the O30). |
 | In-hand rotation demo | `uv run linker-sim-mujoco gallery run l30-cylinder-rotation` | Choose a cylinder size and press **Start**. The L30 left hand turns the striped cylinder until it drops or you press **Reset**. |
 | Assembly demo | `uv run linker-sim-mujoco gallery run stool-assembly` | A recorded assembly of the stool plays at 4x. Pick a live mode and press **Start** to run the controller on live physics. |
 

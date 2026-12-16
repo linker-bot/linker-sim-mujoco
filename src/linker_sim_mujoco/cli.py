@@ -32,7 +32,7 @@ def play(viewer: str, port: int) -> int:
     return 0
 
 
-def gallery(command: str, name: str | None, viewer: str = "studio", port: int = 0) -> int:
+def gallery(command: str, name: str | None, viewer: str = "studio", port: int = 0, hand: str | None = None) -> int:
     """Pretrained policies and scripted controllers on LW-v0 and linker-sim-assets assemblies:
     list the entries, show one, or open one in a viewer."""
     from linker_sim_mujoco import gallery as g
@@ -45,7 +45,7 @@ def gallery(command: str, name: str | None, viewer: str = "studio", port: int = 
     elif command == "info":
         print(g.info(name))
     else:
-        g.run(name, viewer=viewer, port=port)
+        g.run(name, viewer=viewer, port=port, **({"hand": hand} if hand else {}))
     return 0
 
 
@@ -68,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     gallery_commands.add_parser("info", help="an entry's description and license").add_argument("entry")
     run_parser = gallery_commands.add_parser("run", help="open an entry in a viewer")
     run_parser.add_argument("entry")
+    run_parser.add_argument("--hand", help="the hand, for an entry that offers a choice (see its info)")
     _viewer_options(run_parser)
     args = parser.parse_args(argv)
     from linker_sim_mujoco.gallery import GalleryError
@@ -86,7 +87,7 @@ def _run(args: argparse.Namespace) -> int:
         return play(args.viewer, args.port)
     if args.command == "gallery":
         if args.gallery_command == "run":
-            return gallery("run", args.entry, args.viewer, args.port)
+            return gallery("run", args.entry, args.viewer, args.port, args.hand)
         return gallery(args.gallery_command, getattr(args, "entry", None))
     return 2
 

@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = "e4ffa53cbd9179129ff0612e73ad96add1a06b40"  # linker-sim-isaac feat/o30-hand (O30 station, geared-shaft-v2), on v2.1.0
+COMMIT = "42d6a22524af510075c09520951ad4043119a7b1"  # linker-sim-isaac feat/o30-hand (O30 station, geared-shaft-v2), on v2.1.0
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,16 +51,17 @@ COPIES = {
     ),
     "src/linker_sim_mujoco/gallery.py": (
         "src/linker_sim_isaac/gallery.py",
-        "FIELDS entries manifest cache_dir artifact_path",
+        "FIELDS OPTIONAL entries manifest options cache_dir artifact_path",
     ),
     "policy-gallery/ycb-grasp/play.py": (
         "policy-gallery/ycb-grasp/play.py",
         "STATE_DIM POINTS ACTION_SCALE DROP_CLEARANCE SETTLE_TICKS QUIET_TICKS WINDOW RETRIES "
         "LIFT_HEIGHT RISE IK_ITERATIONS PLAN_POSITION_TOLERANCE PLAN_ROTATION_TOLERANCE PLAN_MAX_STEP "
-        "CONTACT_TOLERANCE JOINT_LIMIT_TOLERANCE CAMERA load_objects label load_policy PointNet Actor LeftArm "
+        "CONTACT_TOLERANCE JOINT_LIMIT_TOLERANCE CAMERA HANDS load_objects label load_policy state_dim PointNet "
+        "Actor LeftArm "
         "_rotation _rotation_error _smoothstep parking merged GraspScene.press GraspScene._drop "
         "GraspScene._grasp GraspScene._settle_check GraspScene._grasp_targets GraspScene.plan "
-        "GraspScene.plan_lift",
+        "GraspScene.hand_plan GraspScene.plan_lift",
     ),
     # The engine hooks (RotationScene's reads, writes, physics and parking), PART (Isaac's unit
     # prefix) and PARKING (20 m down there; here 2 m, see play.py) are each product's own.

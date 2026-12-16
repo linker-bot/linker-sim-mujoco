@@ -99,11 +99,13 @@ Pretrained policies and scripted controllers running on LW-v0 and on linker-sim-
 uv run linker-sim-mujoco gallery list
 uv run linker-sim-mujoco gallery info ycb-grasp
 uv run linker-sim-mujoco gallery run ycb-grasp            # or --viewer viser
+uv run linker-sim-mujoco gallery run ycb-grasp --hand o30 # with LinkerHand O30 hands
 uv run linker-sim-mujoco gallery run l30-cylinder-rotation
 uv run linker-sim-mujoco gallery run stool-assembly
 ```
 
-The first run of an entry downloads its files (for `ycb-grasp`: `policy.npz` and `objects.npz`;
+The first run of an entry downloads its files (for `ycb-grasp`: `policy.npz` and `objects.npz`,
+with `--hand o30` `policy_o30.npz` and `objects_o30.npz` instead;
 for `l30-cylinder-rotation`: `policy.npz`, `grasps.npz` and the robot files
 `l30_left_bench.tar.gz`; for `stool-assembly`: the stool and its recorded run,
 `fabrica_stool.tar.gz`) from the URLs in its `manifest.yaml`. Files are checked against the manifest's
@@ -112,8 +114,10 @@ The first lesson uses these files too. If a release requires authentication, use
 URL and destination in the error message to download the files with an authenticated
 client; subsequent runs reuse files whose checksums match.
 
-In `ycb-grasp`, choose one of 31 objects in the panel's list and press **Drop**: it lands at
-a random spot on the left half of the table. Once it rests there, press **Grasp**. The left arm and hand pick it up and hold it 15 cm
+In `ycb-grasp`, `--hand` picks the hand: `o6` (the default, LW-v0 as shipped) or `o30`
+(`Station(assembly="lw_v0_o30")`, LW-v0 with LinkerHand O30 hands), each with its own policy
+and objects. Choose one of the objects in the panel's list (31 with the O6, 33 with the O30)
+and press **Drop**: it lands at a random spot on the left half of the table. Once it rests there, press **Grasp**. The left arm and hand pick it up and hold it 15 cm
 up, and the panel says whether it was grasped. **Reset** clears the table.
 
 **Its weights are for research use only (non-commercial).** `gallery info` shows the

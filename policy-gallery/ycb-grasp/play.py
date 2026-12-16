@@ -1,7 +1,8 @@
 """Grasp YCB objects with the left hand (gallery entry ``ycb-grasp``).
 
-``linker-sim-mujoco gallery run ycb-grasp`` opens one LW-v0 station in a viewer (``--viewer
-studio|viser``). Pick an object in the panel and press **Drop**: it is placed at a random
+``linker-sim-mujoco gallery run ycb-grasp [--hand o6|o30]`` opens one LW-v0 station in a viewer
+(``--viewer studio|viser``), with its O6 hands (``o6``, the default) or with LinkerHand O30
+hands (``o30``: ``Station(assembly="lw_v0_o30")``), each hand with its own policy and objects. Pick an object in the panel and press **Drop**: it is placed at a random
 spot in the region of the table the policy was trained on (the left half: ``demo/region`` in
 ``policy.npz``), turned at random about the vertical, in one of its resting poses chosen at
 random. Once it has come to rest, press **Grasp**: the policy
@@ -50,11 +51,13 @@ model is built. The ones not on the table are parked below the floor, 0.6 m apar
 fall together, side by side, with nothing below them; one of them is put back each
 decision, so none falls more than about 2 m and none ever touches anything.
 
-Ported from linker-sim-isaac v2.0.0:policy-gallery/ycb-grasp/play.py, with the same artifacts.
+Ported from linker-sim-isaac (``feat/o30-hand``):policy-gallery/ycb-grasp/play.py, with the same
+artifacts and hands (:data:`HANDS`: the O6, or the O30 on ``Station(assembly="lw_v0_o30")``).
 Copied unchanged (``tools/check_copies.py`` compares them): the constants but
-:data:`PARKING`, the artifact loaders, the policy, the arm kinematics, ``parking``,
+:data:`PARKING`, :data:`HANDS`, the artifact loaders, the policy, the arm kinematics, ``parking``,
 ``merged``, and the episode's logic and plans (``GraspScene.press``, ``_drop``, ``_grasp``,
-``_settle_check``, ``_grasp_targets``, ``plan``, ``plan_lift``); change them there first.
+``_settle_check``, ``_grasp_targets``, ``plan``, ``hand_plan``, ``plan_lift``); change them
+there first.
 New here: the scene is a :class:`~linker_sim_mujoco.workstation.Station`; the state is read from
 MuJoCo; "touches nothing but the hand" is read from MuJoCo's contacts instead of a contact
 sensor; the panel is a ``linker_sim_mujoco.viewer.Panel``. Isaac Lab's quaternion functions, which
@@ -76,6 +79,7 @@ from linker_sim_mujoco.arm import project
 from linker_sim_mujoco.viewer import Panel
 
 STATE_DIM = 59
+"""The state's size with the O6 (:func:`state_dim`)."""
 POINTS = 512
 ACTION_SCALE = (0.05, 0.05, 0.08, math.pi / 2, math.pi / 2, math.pi / 2, 1, 1, 1, 1, 1, 1)
 DROP_CLEARANCE = 0.0002
@@ -91,6 +95,13 @@ PLAN_ROTATION_TOLERANCE = 0.01
 PLAN_MAX_STEP = 0.05
 CONTACT_TOLERANCE = 0.01
 JOINT_LIMIT_TOLERANCE = 0.05
+
+HANDS = {
+    "o6": {"assembly": "lw_v0", "env": "Linker-LW-v0", "policy": "policy.npz", "objects": "objects.npz"},
+    "o30": {"assembly": "lw_v0_o30", "env": "Linker-LW-v0-O30", "policy": "policy_o30.npz", "objects": "objects_o30.npz"},
+}
+"""The hands the entry runs with (``--hand``): the station's assembly, its environment and the
+hand's artifacts (its policy is trained on that hand)."""
 
 PARKING = {"origin": (-1.5, -1.5, -2.0), "spacing": 0.6, "columns": 7}
 """Where the objects not on the table wait [m], station frame: a grid below the floor (its
@@ -139,7 +150,8 @@ def label(name: str) -> str:
 
 
 def load_policy(path):
-    """The actor network and the demonstration it edits."""
+    """The actor network and the demonstration it edits (its hand's: K = ``demo["hand"]``'s
+    columns)."""
     with np.load(path) as d:
         weights = {k: torch.from_numpy(d[k]) for k in d.files if not k.startswith("demo/")}
         demo = {
@@ -147,9 +159,15 @@ def load_policy(path):
             for k in d.files
             if k.startswith("demo/")
         }
-    actor = Actor()
+    actor = Actor(state_dim(demo["hand"].shape[1]))
     actor.load_state_dict(weights)
     return actor.eval(), demo
+
+
+def state_dim(shafts: int) -> int:
+    """The state's size for a hand of K shafts: arm and hand joint positions (7 + K), their
+    velocities (7 + K), the shafts (K) and 27 object and palm values: 59 (O6), 101 (O30)."""
+    return 2 * (7 + shafts) + shafts + 27
 
 
 # ---------------------------------------------------------------------------- policy
@@ -175,10 +193,11 @@ class PointNet(nn.Module):
 class Actor(nn.Module):
     """Observation -> action: tanh of the mean of the trained Gaussian policy (no sampling)."""
 
-    def __init__(self):
+    def __init__(self, state_dim: int = STATE_DIM):
         super().__init__()
+        self.state_dim = state_dim
         self.pointnet = PointNet()
-        sizes = [STATE_DIM + 128, 1024, 1024, 512, 512]
+        sizes = [state_dim + 128, 1024, 1024, 512, 512]
         layers = []
         for a, b in zip(sizes[:-1], sizes[1:]):
             layers += [nn.Linear(a, b), nn.ELU()]
@@ -186,19 +205,20 @@ class Actor(nn.Module):
 
     @torch.no_grad()
     def forward(self, obs):
-        cloud = obs[:, STATE_DIM:].reshape(len(obs), POINTS, 3)
-        return torch.tanh(self.actor(torch.cat((obs[:, :STATE_DIM], self.pointnet(cloud)), -1)))
+        cloud = obs[:, self.state_dim:].reshape(len(obs), POINTS, 3)
+        return torch.tanh(self.actor(torch.cat((obs[:, : self.state_dim], self.pointnet(cloud)), -1)))
 
 
 # ---------------------------------------------------------------------------- kinematics
 
 
 class LeftArm:
-    """Batched FK/IK of the left arm's palm point (float64), from LW-v0's scene MJCF.
-    Positions are in the environment frame (the arm-base frame of LW-v0)."""
+    """Batched FK/IK of the left arm's palm point (float64), from the station's scene MJCF
+    (``assembly``: LW-v0, or LW-v0 with O30 hands). Positions are in the environment frame
+    (the arm-base frame of LW-v0)."""
 
-    def __init__(self, device):
-        model = mujoco.MjModel.from_xml_path(str(assets.path("lw_v0.xml")))
+    def __init__(self, device, assembly: str = "lw_v0"):
+        model = mujoco.MjModel.from_xml_path(str(assets.path(f"{assembly}.xml", assembly)))
         body = model.body(f"left/{workstation.PALM_BODY['left']}").id
         chain = []
         while body:
@@ -222,7 +242,7 @@ class LeftArm:
         ids = [model.joint(f"left/{name}").id for name in workstation.ARM_JOINTS["left"]]
         self.lower = torch.tensor(model.jnt_range[ids, 0], **f64)
         self.upper = torch.tensor(model.jnt_range[ids, 1], **f64)
-        self.offset = torch.tensor(workstation.PALM_OFFSET, **f64)
+        self.offset = torch.tensor(workstation.PALM_OFFSETS[assembly], **f64)
 
     def forward(self, q, jacobian=False):
         """Palm point position (..., 3) and rotation (..., 3, 3) for joints q (..., 7); with
@@ -441,10 +461,11 @@ def merged(parts) -> tuple[np.ndarray, np.ndarray]:
     )
 
 
-def station(items: list[dict]) -> workstation.Station:
-    """One LW-v0 station with the left arm streaming points (``interpolation=False``), the
-    floor, and every object parked (each a free object ``item_NN`` whose initial pose is its
-    parking spot, so the station's reset puts it back there)."""
+def station(items: list[dict], assembly: str = "lw_v0") -> workstation.Station:
+    """One station of ``assembly`` (LW-v0, or LW-v0 with O30 hands) with the left arm streaming
+    points (``interpolation=False``), the floor, and every object parked (each a free object
+    ``item_NN`` whose initial pose is its parking spot, so the station's reset puts it back
+    there)."""
     return workstation.Station(
         objects={
             f"item_{i:02d}": objects.object_cfg(
@@ -453,6 +474,7 @@ def station(items: list[dict]) -> workstation.Station:
             for i, o in enumerate(items)
         },
         arm_left=workstation.arm_action_cfg("left", interpolation=False),
+        assembly=assembly,
     )
 
 
@@ -470,10 +492,11 @@ class GraspScene:
     def __init__(self, station: workstation.Station, items: list[dict], actor, demo: dict):
         self.station, self.items, self.actor, self.demo = station, items, actor, demo
         self.device = torch.device("cpu")
-        model = station.model
+        model, assembly = station.model, station.assembly
         self.objects = [station.objects[f"item_{i:02d}"] for i in range(len(items))]
         self.hand_action = station.actions["hand_left"]
-        joints = [model.joint(f"left/{n}").id for n in (*workstation.ARM_JOINTS["left"], *workstation.HAND_JOINTS["left"])]
+        names = (*workstation.ARM_JOINTS["left"], *workstation.hand_joints("left", assembly))
+        joints = [model.joint(f"left/{n}").id for n in names]
         self._qpos, self._qvel = model.jnt_qposadr[joints], model.jnt_dofadr[joints]
         # The left hand: its base link and fingers (linker-sim-isaac's contact sensor filter).
         self._hand_bodies = frozenset(b for b in range(model.nbody) if model.body(b).name.startswith("left/hand_lh_"))
@@ -490,13 +513,19 @@ class GraspScene:
         self.anchor = torch.tensor(demo["object_pos"], **f64)
         self.region = tuple(float(v) for v in demo["region"])
         self.demo_object_rot = matrix_from_quat(torch.tensor(demo["object_quat"], **f64))
-        self.kin = LeftArm(self.device)
+        self.kin = LeftArm(self.device, assembly)
         self.demo_palm_p, self.demo_palm_r = self.kin.forward(self.demo_q)
         limits = torch.tensor(model.jnt_range[joints], **f64)
         self.lower, self.upper = limits[:, 0], limits[:, 1]
-        names = (*workstation.ARM_JOINTS["left"], *workstation.HAND_JOINTS["left"])
-        self.home = torch.tensor([workstation.HOME["left"][n] for n in names], **f64)[None]
+        home = assets.home("left", assembly)
+        self.home = torch.tensor([home[n] for n in names], **f64)[None]
         self.scale = torch.tensor(ACTION_SCALE, **f64)
+        self.synergy = None
+        if self.demo_hand.shape[1] != 6:  # the O6's six shaft offsets, onto the hand's joints
+            self.synergy = torch.tensor(demo["synergy"], **f64)
+            self.demo_hand_o6 = torch.tensor(demo["hand_o6"], **f64)
+            self.o6_lower = torch.tensor(demo["o6_lower"], **f64)
+            self.o6_upper = torch.tensor(demo["o6_upper"], **f64)
         self._next_park = 0
         self.choice = 0  # index of the object chosen in the panel's list
         self.active = None  # index of the object on the table
@@ -683,16 +712,17 @@ class GraspScene:
     # -- the policy's observation and plan (as trained)
 
     def observe(self):
-        """The policy's observation (1, 1,595) of the scene now: :meth:`observation` of the
-        left unit's joints, its hand's motor shafts and the object's velocity."""
+        """The policy's observation (1, 1,595 with the O6, 1,637 with the O30) of the scene now:
+        :meth:`observation` of the left unit's joints, its hand's motor shafts and the object's
+        velocity."""
         linear, angular = self.objects[self.active].velocity()
         qd = torch.tensor(self.station.data.qvel[self._qvel], dtype=torch.float64)[None]
         vel = torch.tensor(np.concatenate((linear, angular)), dtype=torch.float64)[None]
         return self.observation(self._joints(), qd, self.hand_action.shaft.double(), vel)
 
     def observation(self, q, qd, shaft, vel):
-        """The observation (1, 1,595) for the left arm and hand joints' positions ``q`` and
-        velocities ``qd`` (1, 13), the hand's motor shafts (1, 6) and the object's velocity
+        """The observation (1, 1,595 or 1,637) for the left arm and hand joints' positions ``q``
+        and velocities ``qd`` (1, 7 + K), the hand's motor shafts (1, K) and the object's velocity
         ``vel`` (1, 6: its centre of mass, then angular), with the object at its settled pose
         (``settled_pos``, ``settled_quat``)."""
         span = self.upper - self.lower
@@ -725,7 +755,7 @@ class GraspScene:
             ),
             -1,
         )
-        assert state.shape[1] == STATE_DIM
+        assert state.shape[1] == self.actor.state_dim
         return torch.cat((state.float(), cloud.reshape(1, -1)), -1)
 
     def plan(self, actions):
@@ -757,14 +787,25 @@ class GraspScene:
 
         arm = self.demo_q[: d["lift_start"]][None].clone()
         arm[:, ticks] = q
+        return arm, self.hand_plan(a[:, 6:]), valid
+
+    def hand_plan(self, offsets):
+        """Hand targets (1, T, K) for ticks 0 .. lift_start - 1 from the action's six shaft
+        offsets [rad] (1, 6), blended in while the hand closes. O6: added to its shafts. A hand
+        with a synergy (the O30): clipped as the O6's shafts would be, then mapped onto its
+        joints. Each clipped to its joint's range."""
+        d = self.demo
         all_ticks = torch.arange(d["lift_start"], device=self.device)
         close = _smoothstep((all_ticks - d["close_start"]) / (d["close_end"] - d["close_start"]))
-        hand = (
-            self.demo_hand[all_ticks.clamp(max=d["close_end"])][None]
-            + close[None, :, None] * a[:, None, 6:]
-        )
-        hand = torch.minimum(torch.maximum(hand, self.lower[7:]), self.upper[7:])
-        return arm, hand, valid
+        hand_ticks = all_ticks.clamp(max=d["close_end"])
+        offsets = close[None, :, None] * offsets[:, None]
+        if self.synergy is None:
+            hand = self.demo_hand[hand_ticks][None] + offsets
+        else:
+            base = self.demo_hand_o6[hand_ticks][None]
+            offsets = torch.minimum(torch.maximum(base + offsets, self.o6_lower), self.o6_upper) - base
+            hand = self.demo_hand[hand_ticks][None] + offsets @ self.synergy.T
+        return torch.minimum(torch.maximum(hand, self.lower[7:]), self.upper[7:])
 
     def plan_lift(self, q_now):
         """Joint targets raising the palm point straight up from ``q_now`` with J1-J5 (the
@@ -786,10 +827,10 @@ class GraspScene:
 # ---------------------------------------------------------------------------- panel
 
 
-def make_panel(scene: GraspScene) -> Panel:
+def make_panel(scene: GraspScene, hand: str = "o6") -> Panel:
     """The panel: the object list (its choice in ``scene.choice``), the three buttons, the
-    scene's message."""
-    panel = Panel("ycb-grasp")
+    scene's message; its title names the hand."""
+    panel = Panel(f"ycb-grasp ({hand.upper()} hand)")
     panel.select("Object", [o["label"] for o in scene.items], lambda i: setattr(scene, "choice", i))
     panel.button("Drop", lambda: scene.press("drop", scene.choice))
     panel.button("Grasp", lambda: scene.press("grasp"))
@@ -801,17 +842,18 @@ def make_panel(scene: GraspScene) -> Panel:
 # ---------------------------------------------------------------------------- entry point
 
 
-def scene(artifacts: dict) -> GraspScene:
-    """The scene on its station, with the policy, from the entry's artifacts (file name ->
-    path)."""
-    items = load_objects(artifacts["objects.npz"])
-    actor, demo = load_policy(artifacts["policy.npz"])
-    return GraspScene(station(items), items, actor, demo)
+def scene(artifacts: dict, hand: str = "o6") -> GraspScene:
+    """The scene on the station of ``hand`` (:data:`HANDS`), with that hand's policy, from the
+    entry's artifacts (file name -> path)."""
+    spec = HANDS[hand]
+    items = load_objects(artifacts[spec["objects"]])
+    actor, demo = load_policy(artifacts[spec["policy"]])
+    return GraspScene(station(items, spec["assembly"]), items, actor, demo)
 
 
-def run(artifacts: dict, viewer: str = "studio", port: int = 0) -> viewers.Stats:
-    """Open the scene in ``viewer`` (``"studio"`` or ``"viser"``); returns when stopped
-    (Ctrl+C)."""
-    s = scene(artifacts)
+def run(artifacts: dict, viewer: str = "studio", port: int = 0, hand: str = "o6") -> viewers.Stats:
+    """Open the scene with ``hand`` in ``viewer`` (``"studio"`` or ``"viser"``); returns when
+    stopped (Ctrl+C)."""
+    s = scene(artifacts, hand)
     camera = (CAMERA["eye"], CAMERA["lookat"])
-    return viewers.run(s.station, make_panel(s), step=s.step, viewer=viewer, port=port, camera=camera)
+    return viewers.run(s.station, make_panel(s, hand), step=s.step, viewer=viewer, port=port, camera=camera)

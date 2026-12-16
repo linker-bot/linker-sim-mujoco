@@ -5,8 +5,10 @@ An entry is a folder in ``policy-gallery/`` of the repository:
 
     manifest.yaml   name, version, title, description, license, the linker-sim-mujoco versions it
                     runs on (``linker_sim_mujoco``, a version specifier) and its ``artifacts`` (file
-                    name -> url and sha256)
-    play.py         run(artifacts, viewer=, port=): opens the entry's scene in a viewer
+                    name -> url and sha256); optionally ``options`` (name -> ``choices`` and
+                    ``default``), e.g. the hand an entry runs with, and an artifact may be for
+                    one choice only (``hand: o30`` beside its url)
+    play.py         run(artifacts, viewer=, port=, **options): opens the entry's scene in a viewer
 
 ``run`` checks the version range, downloads the artifacts into the user cache (checked
 against their sha256), then calls the entry's ``play.run`` with the artifact paths and the
@@ -34,7 +36,7 @@ from pathlib import Path
 from linker_sim_mujoco import __version__, assets
 
 # The public API (docs/api.md); every other name may change in any release.
-__all__ = ["entries", "info", "manifest", "supported", "run", "load", "fetch", "GalleryError"]
+__all__ = ["entries", "info", "manifest", "supported", "run", "load", "fetch", "options", "GalleryError"]
 
 _PACKAGE = Path(__file__).resolve().parent
 ROOT = _PACKAGE / "_gallery"
@@ -49,6 +51,8 @@ FIELDS = (
     "linker_sim_mujoco",
     "artifacts",
 )
+OPTIONAL = ("options",)
+"""Fields an entry may have: ``options``, name -> ``{"choices": [...], "default": ...}``."""
 
 
 class GalleryError(RuntimeError):
@@ -75,11 +79,18 @@ def manifest(name: str) -> dict:
         raise GalleryError(f"{file}: missing {', '.join(missing)}")
     if data["name"] != name:
         raise GalleryError(f"{file}: name {data['name']!r} is not the folder name {name!r}")
+    options = data.get("options") or {}
+    for option, spec in options.items():
+        if not (isinstance(spec, dict) and spec.get("choices") and spec.get("default") in spec["choices"]):
+            raise GalleryError(f"{file}: option {option!r} needs choices and a default among them")
     for artifact, spec in data["artifacts"].items():
         if not (
             isinstance(spec, dict) and spec.get("url") and len(str(spec.get("sha256", ""))) == 64
         ):
             raise GalleryError(f"{file}: artifact {artifact!r} needs a url and a sha256")
+        for option, value in spec.items():
+            if option not in ("url", "sha256") and value not in options.get(option, {}).get("choices", ()):
+                raise GalleryError(f"{file}: artifact {artifact!r}: {option} {value!r} is not an option's choice")
     try:
         SpecifierSet(data["linker_sim_mujoco"])
     except InvalidSpecifier as error:
@@ -108,8 +119,15 @@ def info(name: str) -> str:
         f"Runs on linker-sim-mujoco {data['linker_sim_mujoco']} (this is {__version__}"
         + ("" if supported(data) else ", NOT supported")
         + ")",
+        *(
+            f"Option {k}: {', '.join(map(str, v['choices']))} (default {v['default']})"
+            for k, v in (data.get("options") or {}).items()
+        ),
         "Artifacts:",
-        *(f"  {k}: {v['url']}" for k, v in data["artifacts"].items()),
+        *(
+            f"  {k}: {v['url']}" + "".join(f" ({o} {c})" for o, c in v.items() if o not in ("url", "sha256"))
+            for k, v in data["artifacts"].items()
+        ),
     ]
     return "\n".join(lines)
 
@@ -122,12 +140,33 @@ def artifact_path(name: str, artifact: str) -> Path:
     return cache_dir() / name / artifact
 
 
-def fetch(name: str) -> dict[str, Path]:
-    """The entry's artifacts in the user cache, downloaded if missing, checked against their
-    sha256."""
+def options(name: str, **chosen) -> dict:
+    """The entry's options: each chosen value checked against its choices, the others their
+    default. ``GalleryError`` for an option the entry does not have."""
     data = manifest(name)
+    available = data.get("options") or {}
+    result = {k: v["default"] for k, v in available.items()}
+    for option, value in chosen.items():
+        if value is None:
+            continue
+        if option not in available:
+            raise GalleryError(f"{name} has no option {option!r}")
+        if value not in available[option]["choices"]:
+            raise GalleryError(f"{name}: {option} must be one of {available[option]['choices']}, not {value!r}")
+        result[option] = value
+    return result
+
+
+def fetch(name: str, **chosen) -> dict[str, Path]:
+    """The entry's artifacts in the user cache, downloaded if missing, checked against their
+    sha256: those for the chosen options (:func:`options`; an artifact for another choice is
+    skipped)."""
+    data = manifest(name)
+    selected = options(name, **chosen)
     paths = {}
     for artifact, spec in data["artifacts"].items():
+        if any(selected.get(o) != v for o, v in spec.items() if o not in ("url", "sha256")):
+            continue
         path = artifact_path(name, artifact)
         if not (path.is_file() and assets.sha256(path) == spec["sha256"]):
             # linker-sim-isaac's gallery has the same entries: reuse a file it has downloaded
@@ -168,13 +207,15 @@ def _download(url: str, destination: Path, expected_sha256: str) -> None:
             partial.unlink(missing_ok=True)
 
 
-def run(name: str, viewer: str = "studio", port: int = 0):
+def run(name: str, viewer: str = "studio", port: int = 0, **chosen):
     """Open an entry's scene in ``viewer`` (``"studio"`` or ``"viser"``; ``port`` 0: the first
-    free one from 8080; see the module docstring); returns when it is stopped (Ctrl+C)."""
+    free one from 8080; see the module docstring) with its options (e.g. ``hand="o30"``; the
+    others their default); returns when it is stopped (Ctrl+C)."""
     data = manifest(name)
     if not supported(data):
         raise GalleryError(f"{name} runs on linker-sim-mujoco {data['linker_sim_mujoco']}, this is {__version__}")
-    return load(name).run(fetch(name), viewer=viewer, port=port)
+    selected = options(name, **chosen)
+    return load(name).run(fetch(name, **selected), viewer=viewer, port=port, **selected)
 
 
 def load(name: str):
