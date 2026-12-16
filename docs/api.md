@@ -544,13 +544,15 @@ An entry is missing, malformed, not for this version, or its files don't match.
 
 ## `linker_sim_mujoco.assets`
 
-LW-v0's robot files: the folder `assemblies/lw_v0/` (and the parts it is built from) of
+LW-v0's robot files: the folders `assemblies/lw_v0/` and `assemblies/lw_v0_o30/` (LW-v0 with O30
+hands), and the parts they are built from, of
 [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets) (MJCF and URDF with
 their meshes), installed with linker-sim-mujoco as the data package `linker-lw-v0` from the release
-tag `v1.0.1` (named in `pyproject.toml`; `uv.lock` locks its commit). linker-sim-isaac 2.0.0 uses
-`v1.0.0`, the same robot: 1.0.1 only makes the table matte, which MuJoCo Studio's renderer
-shows. Within 1.x linker-sim-assets keeps LW-v0 the same robot (paths, names, physics, the
-controllers' constants, the visual meshes' shape and place). Nothing is downloaded at run time.
+tag `v2.0.0` (named in `pyproject.toml`; `uv.lock` locks its commit), as linker-sim-isaac does.
+2.0.0 changed LW-v0's physics in one place, the O6: its hand motor model is `geared-shaft-v2`
+and its joint limits are softer (solimplimit 0.95). Within 2.x linker-sim-assets keeps both
+robots the same (paths, names, physics, the controllers' constants, the visual meshes' shape and
+place). Nothing is downloaded at run time.
 
 ### `NAME`
 
