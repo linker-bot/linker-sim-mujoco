@@ -14,8 +14,7 @@ version.
 - **LW-v0's files: `linker-lw-v0` 2.0.0** (linker-sim-assets 2.0.0; was 1.0.1), as linker-sim-isaac
   pins. It changes LW-v0's physics in one place, the O6: the hand motor model `geared-shaft-v2`
   and softer joint limits (solimplimit 0.95); and it carries LW-v0 with O30 hands. A policy
-  trained on 1.x's O6 may grasp differently: evaluate it again. (`uv.lock` is re-locked once the
-  tag exists.)
+  trained on 1.x's O6 may grasp differently: evaluate it again.
 - **Gallery entry `ycb-grasp` 0.4.0: choose the hand** (linker-sim-isaac's, copied).
   `gallery run ycb-grasp --hand o30` opens `Station(assembly="lw_v0_o30")` with an O30 grasp
   policy (deterministic evaluation over the drop region: 95.3% of training objects, 80.8% of all
