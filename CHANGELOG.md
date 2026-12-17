@@ -5,6 +5,47 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
+## Unreleased
+
+- **Gallery entry `stool-assembly` 0.2.0** (linker-sim-isaac's, copied): its recorded run is
+  re-recorded with the current controller on linker-lw-v0 2.0.0 (`whole_replay.npz`, 365 s), and
+  linker-sim-isaac's quoted rate is 33 of 40 whole-stool runs. Here on linker-lw-v0 2.0.0 the live
+  modes still end assembled: one leg 43 s, the feet 204 s, the whole stool 398 s.
+- **LW-v0's files: `linker-lw-v0` 2.0.0** (linker-sim-assets 2.0.0; was 1.0.1), as linker-sim-isaac
+  pins. It changes LW-v0's physics in one place, the O6: the hand motor model `geared-shaft-v2`
+  and softer joint limits (solimplimit 0.95); and it carries LW-v0 with O30 hands. A policy
+  trained on 1.x's O6 may grasp differently: evaluate it again.
+- **Gallery entry `ycb-grasp` 0.4.0: choose the hand** (linker-sim-isaac's, copied).
+  `gallery run ycb-grasp --hand o30` opens `Station(assembly="lw_v0_o30")` with an O30 grasp
+  policy (deterministic evaluation over the drop region: 95.3% of training objects, 80.8% of all
+  YCB objects) and the 33 YCB objects it grasps in at least 95% of trials there; `--hand o6`
+  (the default) keeps 0.3.0's policy and objects, trained, evaluated (91.4% and 76.8%) and
+  selected on the O6's first motor model, geared-shaft-v1. Here, with the O30: every object comes
+  to rest, and six objects, three drops each, were grasped in 18 of 18 drops (the test suite's
+  check drops each once). The gallery has
+  entry options: a manifest's `options` and artifacts for one choice only; `gallery.run` and
+  `fetch` take them (`gallery.options`), `gallery run` takes `--hand`, and only the chosen
+  hand's files are downloaded.
+- **Gallery entry `stool-assembly`: the near feet (`foot_2`, `foot_3`) are grasped with the palm
+  turned to azimuth ±55°, roll 25°** (linker-sim-isaac's controller, copied; was ±35° with roll 12°), so the
+  wrist keeps 0.35-0.66 rad inside its joint limits during their insert (it had 0.004 rad and
+  failed with `insert-ik` when the foot pivoted in the hand). Feet live over 10 start offsets:
+  8/10 -> 10/10 with v1 files and with geared-shaft-v2 files; the whole stool 3 of 3 with each.
+- **LW-v0 with O30 hands** (linker-sim-assets' assembly `lw_v0_o30`; needs a `linker-lw-v0` that
+  contains it): `Station(assembly="lw_v0_o30")` loads the station with a LinkerHand O30 (20 driven
+  joints) on each arm, the same arms, cameras, support, poses and physics. Each hand takes 20 shaft
+  targets (`workstation.hand_joints`), `observe()` reports 27 joints per unit, and
+  `hand.presets("lw_v0_o30")` has its "open" (its home) and "close" (a power grasp, `hand.O30_CLOSE`).
+  `assets` and `physics` take an `assembly` argument (default `"lw_v0"`, read as before);
+  `workstation.PALM_OFFSETS` holds each hand's palm point.
+- **Hand motor `geared-shaft-v2`** for every hand whose `motor.yaml` names it (linker-sim-assets
+  from the O30 on, the O6 too): the shaft is updated every physics step from the measured joint
+  position and speed, with an optional `shaft_inertia`, fused with the torque guard in one Warp
+  kernel (`hand.HandMotorV2`, linker-sim-isaac's, copied). Robot files that name
+  `geared-shaft-v1` (linker-lw-v0 1.0.x) still run it (`hand.HandMotor`). `tests/data/
+  drive_reference.npz` is linker-sim-isaac's v2 recording; the v1 one is kept as
+  `drive_reference_v1.npz`. `tools/check_copies.py` compares with linker-sim-isaac 26c7816.
+
 ## 2.1.0 (2026-12-03)
 
 - **Gallery entry `l30-cylinder-rotation` 0.1.0**, linker-sim-isaac 2.1.0's entry on MuJoCo:

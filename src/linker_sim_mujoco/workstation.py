@@ -23,10 +23,16 @@ Reading ``station.model`` and ``station.data`` (MuJoCo's ``MjModel`` and ``MjDat
 allowed for anything this module lacks. Writing to them is not supported: it bypasses the
 drive models and may change in any release.
 
-Joint, body and frame names, :func:`arm_action_cfg` and :func:`hand_action_cfg` are
-copied from linker-sim-isaac v2.0.0:src/linker_sim_isaac/workstation.py; change them there
-first. In MuJoCo every name of an arm unit is prefixed with its side, e.g.
-``left/hand_lh_hand_base_link``.
+The station with O30 hands (the assembly ``lw_v0_o30``, ``linker_sim_mujoco.assets``):
+``Station(assembly="lw_v0_o30")`` loads ``lw_v0_o30.xml`` instead: the same arms, cameras,
+support, poses and solver options with a LinkerHand O30 (20 driven joints) on each arm; each hand
+takes 20 shaft targets (:func:`hand_joints`), and :meth:`Station.observe` reports the 27 driven
+joints of each unit.
+
+Joint, body and frame names, :data:`PALM_OFFSETS`, :func:`hand_joints`, :func:`arm_action_cfg`
+and :func:`hand_action_cfg` are copied from linker-sim-isaac 26c7816:
+src/linker_sim_isaac/workstation.py; change them there first. In MuJoCo every name of an arm
+unit is prefixed with its side, e.g. ``left/hand_lh_hand_base_link``.
 """
 
 from __future__ import annotations
@@ -40,7 +46,10 @@ import torch
 from linker_sim_mujoco import arm, assets, hand, objects, physics
 
 # The public API (docs/api.md); every other name may change in any release.
-__all__ = ["Station", "RigidObject", "arm_action_cfg", "hand_action_cfg", "SIDES", "ARM_JOINTS", "HAND_JOINTS", "TCP_BODY", "PALM_BODY", "PALM_OFFSET", "HOME", "FLOOR_TOP"]
+__all__ = [
+    "Station", "RigidObject", "arm_action_cfg", "hand_action_cfg", "hand_joints", "SIDES", "ARM_JOINTS",
+    "HAND_JOINTS", "TCP_BODY", "PALM_BODY", "PALM_OFFSET", "PALM_OFFSETS", "HOME", "FLOOR_TOP",
+]
 
 SIDES = ("left", "right")
 
@@ -65,6 +74,24 @@ The base frame's x axis is the palm normal (fingers flex towards +x), z points f
 wrist to the knuckles. The palm face is at x = 0.02, so the point lies 3.5 cm in front of
 the palm, halfway between wrist and knuckles."""
 
+PALM_OFFSETS = {assets.NAME: PALM_OFFSET, "lw_v0_o30": (0.058, 0.0, 0.048)}
+"""The palm point of each assembly's hand (:data:`PALM_OFFSET` for the O6). The O30's base
+frame has the same axes (and the same body name); its palm face is at x = 0.023 and its
+knuckles (the MCP pitch axes) 0.084-0.098 above the wrist, so the point again lies 3.5 cm in
+front of the palm, halfway between wrist and knuckles."""
+
+
+def _palm_offset(assembly: str) -> tuple[float, float, float]:
+    if assembly not in PALM_OFFSETS:
+        raise ValueError(f"unknown assembly {assembly!r}; one of {tuple(PALM_OFFSETS)}")
+    return PALM_OFFSETS[assembly]
+
+
+def hand_joints(side: str, assembly: str = assets.NAME) -> tuple[str, ...]:
+    """The driven hand joints of one unit, in the motor's shaft order: :data:`HAND_JOINTS` for
+    LW-v0, the O30's 20 for ``lw_v0_o30`` (all of its joints)."""
+    return HAND_JOINTS[side] if assembly == assets.NAME else assets.motor(side, assembly)["shafts"]
+
 HOME = {side: assets.home(side) for side in SIDES}
 """The home pose [rad] per side and joint (all 18 joints of each unit), the keyframe ``home``
 of ``lw_v0.xml``: palms down about 0.3 m above the table, hands open, thumbs rotated in."""
@@ -78,16 +105,16 @@ FLOOR_SIZE = (6.0, 6.0, 0.05)
 """The floor is a fixed box [m] under the table's centre, with the object material."""
 
 
-def arm_action_cfg(side: str, *, frame: str = "tcp", **options) -> arm.ArmActionCfg:
+def arm_action_cfg(side: str, *, frame: str = "tcp", assembly: str = assets.NAME, **options) -> arm.ArmActionCfg:
     """An :class:`~linker_sim_mujoco.arm.ArmActionCfg` for one arm of LW-v0.
 
     ``options`` are the action's options (``command``, ``interpolation``, ``stream``,
     ``limits``, ``ik_damping``). Pose commands (``command="pose"``) move ``frame``: ``"tcp"``,
     the arm's tool point (the frame the real controller reports), or ``"palm"``, the palm
-    point of the hand (:data:`PALM_OFFSET`). E.g.
+    point of the hand (:data:`PALM_OFFSET`; the assembly's hand's, :data:`PALM_OFFSETS`). E.g.
     ``Station(arm_left=arm_action_cfg("left", command="pose", frame="palm"))``.
     """
-    bodies = {"tcp": (TCP_BODY[side], (0.0, 0.0, 0.0)), "palm": (PALM_BODY[side], PALM_OFFSET)}
+    bodies = {"tcp": (TCP_BODY[side], (0.0, 0.0, 0.0)), "palm": (PALM_BODY[side], _palm_offset(assembly))}
     if frame not in bodies:
         raise ValueError(f"frame must be 'tcp' or 'palm', not {frame!r}")
     body, offset = bodies[frame]
@@ -96,10 +123,11 @@ def arm_action_cfg(side: str, *, frame: str = "tcp", **options) -> arm.ArmAction
     )
 
 
-def hand_action_cfg(side: str, **options) -> hand.HandActionCfg:
-    """A :class:`~linker_sim_mujoco.hand.HandActionCfg` for one hand of LW-v0 (``options``: e.g.
+def hand_action_cfg(side: str, assembly: str = assets.NAME, **options) -> hand.HandActionCfg:
+    """A :class:`~linker_sim_mujoco.hand.HandActionCfg` for one hand of LW-v0, or of another
+    assembly (``assembly="lw_v0_o30"``: the O30's 20 shafts) (``options``: e.g.
     ``normalized=True``)."""
-    motor = assets.motor(side)
+    motor = assets.motor(side, assembly)
     return hand.HandActionCfg(asset_name=side, joint_names=list(motor["shafts"]), motor=motor, **options)
 
 
@@ -169,8 +197,13 @@ class Station:
 
     ``arm_left``, ``arm_right``: :func:`arm_action_cfg` of each arm; by default joint goals
     [rad] through the trajectory generator, within the real limits. ``hand_left``,
-    ``hand_right``: :func:`hand_action_cfg` of each hand; by default six shaft targets
-    [rad]. The actions are in :attr:`actions` (e.g. ``station.actions["arm_left"].limit_hits``).
+    ``hand_right``: :func:`hand_action_cfg` of each hand; by default the hand's shaft targets
+    [rad] (the O6's six; the O30's 20). The actions are in :attr:`actions` (e.g.
+    ``station.actions["arm_left"].limit_hits``).
+
+    ``assembly``: the robot files the station is built from (``linker_sim_mujoco.assets.ASSEMBLIES``):
+    ``"lw_v0"``, or ``"lw_v0_o30"``, LW-v0 with O30 hands. It must have LW-v0's time step,
+    solver settings and capacity (``physics.settings``); otherwise ``ValueError``.
 
     The station starts at home (:meth:`reset`). Each :meth:`step` is one decision: the
     actions take their commands, then the physics advances 8 steps of 1/480 s.
@@ -185,15 +218,23 @@ class Station:
         arm_right: arm.ArmActionCfg | None = None,
         hand_left: hand.HandActionCfg | None = None,
         hand_right: hand.HandActionCfg | None = None,
+        assembly: str = assets.NAME,
     ):
         from linker_sim_mujoco import objects as objects_module
 
+        assets._check(assembly)
+        if assembly != assets.NAME and physics.settings(assembly) != physics.settings():
+            raise ValueError(f"{assembly}'s time step, solver settings or capacity differ from LW-v0's")
+        self.assembly = assembly
+        """The robot files the station is built from."""
+        self._palm_offset = np.array(_palm_offset(assembly))
+        self._hand_joints = {side: hand_joints(side, assembly) for side in SIDES}
         extras = dict(objects or {})
         if floor:
             if "floor" in extras:
                 raise ValueError("'floor' is the floor's name; give the object another name")
             extras = {"floor": floor_cfg(), **extras}
-        spec = mujoco.MjSpec.from_file(str(assets.path("lw_v0.xml")))
+        spec = mujoco.MjSpec.from_file(str(assets.path(f"{assembly}.xml", assembly)))
         for name, cfg in extras.items():
             objects_module._add_to_spec(spec, name, cfg)
         # The home keyframe holds the robot's joints; free objects start where they were put.
@@ -213,7 +254,7 @@ class Station:
         joints = [
             self.model.joint(f"{side}/{name}").id
             for side in SIDES
-            for name in (*ARM_JOINTS[side], *HAND_JOINTS[side])
+            for name in (*ARM_JOINTS[side], *self._hand_joints[side])
         ]
         self._observed_qpos = self.model.jnt_qposadr[joints]
         self._observed_qvel = self.model.jnt_dofadr[joints]
@@ -225,14 +266,17 @@ class Station:
         cfgs = {
             "arm_left": arm_left or arm_action_cfg("left"),
             "arm_right": arm_right or arm_action_cfg("right"),
-            "hand_left": hand_left or hand_action_cfg("left"),
-            "hand_right": hand_right or hand_action_cfg("right"),
+            "hand_left": hand_left or hand_action_cfg("left", assembly),
+            "hand_right": hand_right or hand_action_cfg("right", assembly),
         }
         for name, cfg in cfgs.items():
             kind, side = name.split("_")
             wanted = arm.ArmActionCfg if kind == "arm" else hand.HandActionCfg
             if not isinstance(cfg, wanted) or cfg.asset_name != side:
                 raise ValueError(f"{name} needs {kind}_action_cfg({side!r}, ...), got {cfg!r}")
+            if kind == "hand" and tuple(cfg.joint_names) != tuple(self._hand_joints[side]):
+                raise ValueError(f"{name} drives {list(cfg.joint_names)}; {assembly}'s hand is {list(self._hand_joints[side])}"
+                                 f" (hand_action_cfg({side!r}, {assembly!r}))")
         self.actions: dict[str, arm.ArmAction | hand.HandAction] = {
             name: (arm.ArmAction if name.startswith("arm") else hand.HandAction)(cfg, self)
             for name, cfg in cfgs.items()
@@ -271,8 +315,8 @@ class Station:
         A command is a sequence of floats as linker-sim-isaac's action takes it: for an arm with
         joint commands 7 positions [rad] (14 with ``stream="points_velocity"``, 112 with
         ``"samples"``), with pose commands a position [m] and a quaternion x, y, z, w in the
-        arm's base frame (:meth:`to_base`); for a hand 6 shaft targets (:data:`HAND_JOINTS`
-        order). A non-finite value keeps that value of the previous command.
+        arm's base frame (:meth:`to_base`); for a hand its shaft targets (6 in :data:`HAND_JOINTS`
+        order; the O30's 20 in :func:`hand_joints` order). A non-finite value keeps that value of the previous command.
 
         An omitted command repeats the previous one (after a reset: hold home). For a goal
         or a pose that holds it; a stream is the caller's own path, so send it every decision
@@ -302,19 +346,21 @@ class Station:
         mujoco.mj_comVel(model, data)
 
     def observe(self) -> np.ndarray:
-        """Positions [rad] and velocities [rad/s] of the 13 driven joints of each unit (52,), as
+        """Positions [rad] and velocities [rad/s] of the driven joints of each unit, as
         linker-sim-isaac's ``LWv0EnvCfg``: left positions, right positions, left velocities, right
-        velocities; per unit :data:`ARM_JOINTS` then :data:`HAND_JOINTS`."""
+        velocities; per unit :data:`ARM_JOINTS` then the hand's (:func:`hand_joints`): 13 per unit
+        on LW-v0 (52 values), 27 with O30 hands (108)."""
         qpos, qvel = self.data.qpos[self._observed_qpos], self.data.qvel[self._observed_qvel]
         return np.concatenate((qpos, qvel))
 
     def palm_pose(self, side: str) -> tuple[np.ndarray, np.ndarray]:
         """Position (3,) [m] and quaternion (4,) x, y, z, w of the palm point of one arm unit,
-        station frame. The orientation is the hand base frame's (see :data:`PALM_OFFSET`)."""
+        station frame. The orientation is the hand base frame's (see :data:`PALM_OFFSET`,
+        :data:`PALM_OFFSETS`)."""
         body = self._palm[side]
         rotation = self.data.xmat[body].reshape(3, 3)
         w, x, y, z = self.data.xquat[body]
-        return self.data.xpos[body] + rotation @ np.array(PALM_OFFSET), np.array([x, y, z, w])
+        return self.data.xpos[body] + rotation @ self._palm_offset, np.array([x, y, z, w])
 
     def to_base(self, side: str, pos, quat) -> tuple[np.ndarray, np.ndarray]:
         """A pose in the station frame (position (3,) [m], quaternion (4,) x, y, z, w) expressed

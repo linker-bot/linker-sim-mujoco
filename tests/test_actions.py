@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 import torch
 
-from linker_sim_mujoco import arm, hand, physics
+from linker_sim_mujoco import arm, assets, hand, physics
 from linker_sim_mujoco.workstation import (
     ARM_JOINTS,
     HAND_JOINTS,
@@ -24,7 +24,11 @@ from linker_sim_mujoco.workstation import (
     hand_action_cfg,
 )
 
-REFERENCE = np.load(Path(__file__).with_name("data") / "drive_reference.npz")
+V2 = assets.motor("left")["model"] == "geared-shaft-v2"
+REFERENCE = np.load(Path(__file__).with_name("data") / ("drive_reference.npz" if V2 else "drive_reference_v1.npz"))
+"""linker-sim-isaac's recording with the hand motor LW-v0's installed motor.yaml names."""
+TOLERANCE = {"hand": 5e-4, "hand_target": 2e-4, "pressing": 0.05} if V2 else {"hand": 1e-5, "hand_target": 1e-5, "pressing": 0.02}
+"""Hand deviations [rad] the replay may show, per motor model (see the test)."""
 
 
 def qpos(station, side, names):
@@ -41,16 +45,22 @@ def test_drive_reference_replays_in_closed_loop(env):
     """linker-sim-isaac's recording, replayed through a station without limits: the left arm gets
     the recorded per-step references (``stream="samples"``), the right arm the recorded
     Hermite points with velocities, the hands the recorded shaft targets. The measured joints
-    and the written targets stay within 5e-6 rad (arm) and 1e-5 rad (hand) of the recording
-    until the hands start pressing, and the hand within 0.02 rad while they press.
+    and the written targets stay within 5e-6 rad (arm) and :data:`TOLERANCE` (hand) of the
+    recording until the hands start pressing, and the hand within it while they press.
 
-    Measured (MuJoCo 4.0.1): arm 1.7e-6, hand 3.8e-6 rad. The recording was made by
-    linker-sim-isaac's GPU engine in float32; MuJoCo computes in float64, so the trajectories part
-    by about float32 precision. In the last phase (from 3 s) the thumb presses against the
-    index until the thumb-yaw drive reaches its torque guard (4.28 s) and pushes with a
-    constant 9 N·m: the thumb's position is then set by the contact, where linker-sim-isaac's engine
-    (Newton's collision detection) and MuJoCo's differ: 0.014 rad by the end. (linker-sim-isaac on
-    the GPU replays its own recording to 9.7e-4 rad there.)"""
+    The recording is linker-sim-isaac's with the hand motor LW-v0's files name, made by its GPU
+    engine in float32; MuJoCo computes in float64. geared-shaft-v1 (``drive_reference_v1.npz``,
+    linker-lw-v0 1.0.x): arm 1.7e-6, hand 3.8e-6 rad, then 0.014 rad while pressing.
+    ``geared-shaft-v2`` (LW-v0's O6 with joint solimplimit 0.95):
+    Measured (MuJoCo 4.0.1), environments 0 / 1: arm 1.4e-6 / 1.2e-6 rad; hand joints 1.6e-4 /
+    1.9e-4 rad, hand targets 6.2e-5 / 2.0e-5 rad before the press. The hand's part comes from the
+    first quarter second, as the open fingers settle on their soft (solimplimit 0.95) lower
+    limits, where the two engines' limit constraints rest 4e-5 rad apart; v2 reads each physics
+    step's measured joint, so the motor follows that difference (v1's replay, with the stiff
+    0.9999 limits: 3.8e-6 rad). In the last phase (from 3 s) the thumb presses against the index
+    until the thumb-yaw drive reaches its torque guard and pushes at its guard torque: the thumb's
+    position is then set by the contact, where linker-sim-isaac's engine (Newton's collision
+    detection) and MuJoCo's differ: 0.027 rad by the end."""
     station = Station(
         floor=False,
         arm_left=arm_action_cfg("left", interpolation=False, stream="samples", limits=None),
@@ -80,9 +90,10 @@ def test_drive_reference_replays_in_closed_loop(env):
     print(deviation)
     assert REFERENCE["left/arm_guard"][env].any()  # the recording drives the arm into the torque guard
     assert deviation["arm_q"] < 5e-6 and deviation["arm_target"] < 5e-6, deviation
-    assert deviation["hand_q"] < 1e-5 and deviation["hand_target"] < 1e-5, deviation
+    assert deviation["hand_q"] < TOLERANCE["hand"] and deviation["hand_target"] < TOLERANCE["hand_target"], deviation
     assert deviation["arm_q_pressing"] < 5e-6 and deviation["arm_target_pressing"] < 5e-6, deviation
-    assert deviation["hand_q_pressing"] < 0.02 and deviation["hand_target_pressing"] < 0.02, deviation
+    assert deviation["hand_q_pressing"] < TOLERANCE["pressing"], deviation
+    assert deviation["hand_target_pressing"] < TOLERANCE["pressing"], deviation
 
 @pytest.mark.parametrize("axis", [0, 1, 2], ids=["x", "y", "z"])
 def test_palm_point_pose_command_settles(axis):
@@ -114,8 +125,10 @@ def test_hand_reopens_after_pressing_on_stops():
     """From an open hand, the left hand's six driven joints stop at 40 % of their range (the
     motor keeps the full range); the hand closes onto the stops and presses, opens, turns the
     thumb yaw onto its stop and presses, and opens again. No drive is asked for more than its
-    force limit less 1 N·m (the torque guard, motor model ``geared-shaft-v1``; the
-    written targets are :func:`linker_sim_mujoco.arm.torque_guard`'s), and every joint opens again.
+    force limit less 1 N·m (the torque guard; the written targets are
+    :func:`linker_sim_mujoco.arm.torque_guard`'s), and every joint opens again. With
+    ``geared-shaft-v1`` the stops drive the hand into its guard; ``geared-shaft-v2`` stalls each
+    shaft at its torque budget (and the O6's limits are soft, solimplimit 0.95), far below it.
 
     Without the guard, on MuJoCo 4 a drive held at its limit loses its implicit damping,
     oscillates at the limit, and the motor model, which reads that as a load, stops the
@@ -151,7 +164,8 @@ def test_hand_reopens_after_pressing_on_stops():
             q = data.qpos[model.jnt_qposadr[joints]]
             assert np.abs(q).max() < 1e-3 and np.abs(data.qvel[dofs]).max() < 1e-3, (phase, q)
     print(f"largest drive torque minus force limit {worst:.4f} N·m; {guarded} decisions with a guarded step")
-    assert guarded > 0  # the stops drive the hand into its guard
+    if action.cfg.motor["model"] == "geared-shaft-v1":
+        assert guarded > 0  # the stops drive the hand into its guard
     assert worst <= -1 + 1e-3, worst
 
 def test_joint_goals_move_within_the_real_limits():

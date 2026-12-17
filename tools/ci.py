@@ -12,8 +12,8 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = (
-    "drive_reference.npz", "gallery_reference.npz", "palm_reference.json", "l30_gallery_reference.npz",
-    "stool_one_leg_transcript.jsonl.gz",
+    "drive_reference.npz", "drive_reference_v1.npz", "o6_motor_v1.yaml", "gallery_reference.npz",
+    "palm_reference.json", "l30_gallery_reference.npz", "stool_one_leg_transcript.jsonl.gz",
 )
 ENTRIES = ("ycb-grasp", "l30-cylinder-rotation", "stool-assembly")
 """The gallery entries the wheel must hold, each with every file its play.py loads."""

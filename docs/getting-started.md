@@ -28,7 +28,7 @@ open a new terminal, or run `source ~/.local/bin/env`.
 
 LW-v0's robot files come with the installation: the package `linker-lw-v0` from
 [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets) at its release tag
-`v1.0.1`, which uv fetches with `git`. No `git submodule update` is needed.
+`v2.0.0`, which uv fetches with `git`. No `git submodule update` is needed.
 Keep the checkout for the lesson scripts in `examples/`.
 
 ## 2. Check
@@ -41,7 +41,7 @@ It checks the installed versions, runs Warp and torch on the CPU, and simulates 
 one second. The last check reads something like:
 
 ```text
-[ok] simulation: LW-v0 1.0.1, MuJoCo 4.0.1: home pose held to 9.7e-07 rad; 1 s simulated at 15x real time on one thread
+[ok] simulation: LW-v0 2.0.0, MuJoCo 4.0.1: home pose held to 9.7e-07 rad; 1 s simulated at 15x real time on one thread
 All checks passed.
 ```
 
@@ -99,11 +99,13 @@ Pretrained policies and scripted controllers running on LW-v0 and on linker-sim-
 uv run linker-sim-mujoco gallery list
 uv run linker-sim-mujoco gallery info ycb-grasp
 uv run linker-sim-mujoco gallery run ycb-grasp            # or --viewer viser
+uv run linker-sim-mujoco gallery run ycb-grasp --hand o30 # with LinkerHand O30 hands
 uv run linker-sim-mujoco gallery run l30-cylinder-rotation
 uv run linker-sim-mujoco gallery run stool-assembly
 ```
 
-The first run of an entry downloads its files (for `ycb-grasp`: `policy.npz` and `objects.npz`;
+The first run of an entry downloads its files (for `ycb-grasp`: `policy.npz` and `objects.npz`,
+with `--hand o30` `policy_o30.npz` and `objects_o30.npz` instead;
 for `l30-cylinder-rotation`: `policy.npz`, `grasps.npz` and the robot files
 `l30_left_bench.tar.gz`; for `stool-assembly`: the stool and its recorded run,
 `fabrica_stool.tar.gz`) from the URLs in its `manifest.yaml`. Files are checked against the manifest's
@@ -112,8 +114,10 @@ The first lesson uses these files too. If a release requires authentication, use
 URL and destination in the error message to download the files with an authenticated
 client; subsequent runs reuse files whose checksums match.
 
-In `ycb-grasp`, choose one of 31 objects in the panel's list and press **Drop**: it lands at
-a random spot on the left half of the table. Once it rests there, press **Grasp**. The left arm and hand pick it up and hold it 15 cm
+In `ycb-grasp`, `--hand` picks the hand: `o6` (the default, LW-v0 as shipped) or `o30`
+(`Station(assembly="lw_v0_o30")`, LW-v0 with LinkerHand O30 hands), each with its own policy
+and objects. Choose one of the objects in the panel's list (31 with the O6, 33 with the O30)
+and press **Drop**: it lands at a random spot on the left half of the table. Once it rests there, press **Grasp**. The left arm and hand pick it up and hold it 15 cm
 up, and the panel says whether it was grasped. **Reset** clears the table.
 
 **Its weights are for research use only (non-commercial).** `gallery info` shows the
@@ -176,13 +180,13 @@ The panel:
 
 - **Mode**:
   - **Whole stool, replay** (opens playing): a recorded run of the controller on
-    linker-sim-isaac 2.0.0's physics (391 s of simulated time). It poses the robot and the parts
+    linker-sim-isaac's physics (linker-lw-v0 2.0.0, 365 s of simulated time). It poses the robot and the parts
     frame by frame without stepping physics, so **Speed** (1×, 2×, 4×, 8×; it opens at 4×) is
     exact at every level.
-  - **Whole stool, live**: the controller on this product's physics, in about 395 s of
+  - **Whole stool, live**: the controller on this product's physics, in about 398 s of
     simulated time.
   - **One leg, live** (about 43 s) and **Feet, live** (the four legs placed in their sockets,
-    then the four feet; about 200 s).
+    then the four feet; about 204 s).
 - **Start** runs a live mode from the reset scene, **Pause / Play** holds it and the replay,
   **Reset** puts every part back. Changing the mode resets the scene. A button that does not
   apply (Start while a run is going, Speed in a live mode) does nothing.
@@ -191,12 +195,15 @@ The panel:
 
 On the CPU a live run is deterministic: every run of a mode is the same, bit for bit, and each
 mode ends with all its parts in place. (On the GPU, linker-sim-isaac measures rates instead:
-31 of 40 whole-stool runs.) Live modes run as fast as one core allows, drawing every second
+33 of 40 whole-stool runs.) Live modes run as fast as one core allows, drawing every second
 control tick: about 2-3× real time on the development machine, so they have no speed button.
 The [acceptance tests](../tests/test_stool_scene.py) run the modes through the entry's own
 scene and check that the controller reads the contacts here as it does in linker-sim-isaac;
 [tests/test_stool_gallery.py](../tests/test_stool_gallery.py) replays a recorded run of the
-research controller through `controller.py`, command for command.
+research controller through `controller.py`, command for command. After 2.1.0 the near
+feet (`foot_2`, `foot_3`) are grasped with the palm turned further (`NEAR_FOOT_GRASP`), so in
+Feet and the whole stool the commands are the research controller's only up to the first near
+foot's pickup.
 
 **Licences.** The stool's meshes and collision shapes are MIT (Fabrica; the licence is in the
 archive). The recorded run was generated with linker-sim-isaac's code.
