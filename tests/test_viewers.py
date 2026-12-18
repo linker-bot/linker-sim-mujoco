@@ -274,7 +274,8 @@ def test_panel_elements_reach_the_simulation(name):
 
     stats, report, errors = run_with_browser(station, front, script, step=step)
     print(f"\n{name}: {report}, speed {stats.speed:.2f}x, spare capacity {stats.capacity:.1f}x")
-    assert not errors and not report["iframe_errors"], (errors, report["iframe_errors"])
+    iframe_errors = report["iframe_errors"]
+    assert not page_errors(errors) and not page_errors(iframe_errors), (errors, iframe_errors)
     assert report["magenta_px"] > 500  # the sphere: about 60 px across
     assert report["clicks_after_click"] == 1 and report["clicks_after_key"] == 2
     assert "h" in report["held"] and "shift" not in report["held"]
@@ -337,7 +338,7 @@ def status(b, front) -> str:
 def test_playground_in_the_browser(name):
     """The playground through the page: holding L moves the right palm point to the
     camera's right, Shift+J turns it, the Pinch button pinches, Tab switches arm, R resets;
-    at real time, with no console errors."""
+    at real time, with no console errors (but :data:`STUDIO_PREFETCH`)."""
     pg = playground.Playground(playground.station())
     front = front_end(name, pg.panel, camera=(playground.CAMERA["eye"], playground.CAMERA["lookat"]))
     start = {s: pg.palm(s) for s in workstation.SIDES}
@@ -385,7 +386,7 @@ def test_playground_in_the_browser(name):
 
     stats, report, errors = run_with_browser(pg.station, front, script, step=pg.step)
     print(f"\n{name}: {report}, speed {stats.speed:.2f}x, spare capacity {stats.capacity:.1f}x")
-    assert not errors, errors
+    assert not page_errors(errors), errors
     # 1 s held: Studio jogs 1 s at 0.1 m/s (at most LEAD, 5 cm, ahead of the palm); viser
     # moves 1 cm per tap and its count depends on the keyboard's repeat reaching the page.
     assert report["moved_right_m"] > 0.02
@@ -404,9 +405,20 @@ heap; the page still draws and runs (measured). The arena's size
 is compiled into Studio."""
 
 
+STUDIO_PREFETCH = ("[model] chunked fetch failed", "at prefetchModels")
+"""An error Studio's page (MuJoCo 4.2) logs now and then when a background prefetch fails: the
+viewer starts with an empty model, whose bundle the server keeps offering, and the page fetches
+it after the shown model has loaded. That bundle is never shown. A failed download of the shown
+model, which has no ``prefetchModels`` frame, is still an error."""
+
+
 def page_errors(errors: list[str]) -> list[str]:
-    """Console errors, without Filament's arena notice (a panic log and its empty line)."""
-    return [e for e in errors if FILAMENT_ARENA not in e and e.strip()]
+    """Console errors, without Filament's arena notice (a panic log and its empty line) and
+    Studio's failed background prefetch (:data:`STUDIO_PREFETCH`)."""
+    return [
+        e for e in errors
+        if FILAMENT_ARENA not in e and e.strip() and not all(s in e for s in STUDIO_PREFETCH)
+    ]  # fmt: skip
 
 
 @pytest.mark.parametrize("name", VIEWERS)
