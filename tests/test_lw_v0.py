@@ -211,7 +211,7 @@ COMPARED = {
     ],
     (mujoco.mjtObj.mjOBJ_GEOM, "ngeom"): [
         "geom_type", "geom_bodyid", "geom_dataid", "geom_contype", "geom_conaffinity",
-        "geom_condim", "geom_priority", "geom_solmix", "geom_solref", "geom_solimp",
+        "geom_condim", "geom_priority", "geom_solref", "geom_solimp",
         "geom_margin", "geom_gap", "geom_friction", "geom_size", "geom_pos", "geom_quat",
         "geom_group",
     ],

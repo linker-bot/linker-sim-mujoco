@@ -6,7 +6,7 @@ English · [中文快速入门](docs/zh-CN/README.md)
 
 Part of [Linker Sim](https://github.com/linker-bot/linker-sim) · CPU workstation simulation
 
-Simulate one **Linker LW-v0** workstation on a CPU with MuJoCo 4.0.1. The scene includes two AR5 arms, two O6 hands, a table and camera mounts. You can read camera poses and intrinsics through the API. This backend does not render camera sensor images.
+Simulate one **Linker LW-v0** workstation on a CPU with MuJoCo 4.2.0. The scene includes two AR5 arms, two O6 hands, a table and camera mounts. You can read camera poses and intrinsics through the API. This backend does not render camera sensor images.
 
 - [Drive the arms and hands](docs/getting-started.md#3-play) in a browser with MuJoCo Studio or viser.
 - [Run the pretrained grasp policy](docs/getting-started.md#4-the-gallery) on YCB objects. The `ycb-grasp` weights are for **non-commercial research only**.

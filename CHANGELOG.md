@@ -7,10 +7,21 @@ version.
 
 ## Unreleased
 
+- **MuJoCo 4.2.0** (was 4.0.1). LW-v0's files load unchanged: MuJoCo 4.1 removed the geom
+  attribute `solmix` (4.2 reads it and ignores it), and its default contact mixing is what the
+  files' equal weights gave. The station compiles to the same model; the home pose holds as
+  before, and linker-sim-isaac's drive recording replays to the same arm and hand deviations
+  until the hands press (then 0.026 rad, was 0.027). Runs with contacts are not bit for bit
+  4.0.1's (MuJoCo 4.1 and 4.2 changed collision detection and the solver's arithmetic): the
+  stool's live modes still end assembled, in 43 s (one leg), 212 s (the feet; was 204 s) and
+  404 s (the whole stool; was 398 s); `ycb-grasp`'s policies, three drops of each object, grasp
+  87 of 93 with the O6 (was 86) and 98 of 99 with the O30 (as before); `l30-cylinder-rotation`'s
+  turns the same 186 of 192 stored grasps at 0.60 rad/s. One thread simulates 15-25% faster.
 - **Gallery entry `stool-assembly` 0.2.0** (linker-sim-isaac's, copied): its recorded run is
   re-recorded with the current controller on linker-lw-v0 2.0.0 (`whole_replay.npz`, 365 s), and
-  linker-sim-isaac's quoted rate is 33 of 40 whole-stool runs. Here on linker-lw-v0 2.0.0 the live
-  modes still end assembled: one leg 43 s, the feet 204 s, the whole stool 398 s.
+  linker-sim-isaac's quoted rate is 33 of 40 whole-stool runs. Here on linker-lw-v0 2.0.0 (and
+  MuJoCo 4.0.1) the live modes still end assembled: one leg 43 s, the feet 204 s, the whole stool
+  398 s.
 - **LW-v0's files: `linker-lw-v0` 2.0.0** (linker-sim-assets 2.0.0; was 1.0.1), as linker-sim-isaac
   pins. It changes LW-v0's physics in one place, the O6: the hand motor model `geared-shaft-v2`
   and softer joint limits (solimplimit 0.95); and it carries LW-v0 with O30 hands. A policy
