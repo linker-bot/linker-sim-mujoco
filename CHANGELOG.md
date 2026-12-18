@@ -17,6 +17,9 @@ version.
   404 s (the whole stool; was 398 s); `ycb-grasp`'s policies, three drops of each object, grasp
   87 of 93 with the O6 (was 86) and 98 of 99 with the O30 (as before); `l30-cylinder-rotation`'s
   turns the same 186 of 192 stored grasps at 0.60 rad/s. One thread simulates 15-25% faster.
+- **MuJoCo Studio listens on this computer only through its own option** (`private`; 4.0.1
+  had none) instead of a replaced socket function: the same address (`127.0.0.1`), and the
+  viewer tests check it.
 - **Gallery entry `stool-assembly` 0.2.0** (linker-sim-isaac's, copied): its recorded run is
   re-recorded with the current controller on linker-lw-v0 2.0.0 (`whole_replay.npz`, 365 s), and
   linker-sim-isaac's quoted rate is 33 of 40 whole-stool runs. Here on linker-lw-v0 2.0.0 (and

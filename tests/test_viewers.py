@@ -16,6 +16,7 @@ Skipped without Chrome. ``LINKER_SIM_MUJOCO_VIEWER_SHOTS=DIR`` keeps screenshots
 from __future__ import annotations
 
 import io
+import ipaddress
 import os
 import threading
 import time
@@ -108,6 +109,8 @@ def open_page(b, front, url, name):
     # The scene can be drawn before the page drives the panel (Studio grants a page the panel
     # after it connects; a slow computer shows the gap): wait until the panel's frames run.
     if front.name == "studio":
+        assert ipaddress.ip_address(front.host).is_loopback, "studio: listens beyond this computer"
+
         def frames_run():
             before = front.frames
             b.wait(0.5)
