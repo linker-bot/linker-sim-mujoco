@@ -4,9 +4,10 @@ linker-sim-mujoco steps LW-v0 with MuJoCo's own C engine (the ``mujoco`` package
 one CPU thread: no GPU, no patches. The versions that decide how LW-v0 behaves or is
 shown are pinned exactly in ``pyproject.toml``:
 
-- ``mujoco`` 4.0.1. 4.0 is new, and 4.0.0 had a solver bug that 4.0.1 fixed; every bump
-  runs the acceptance checks first. linker-sim-isaac runs the same LW-v0 files on MuJoCo 3.17
-  (its GPU engine requires it); the two agree to 2e-6 rad unless a drive is at its torque cap.
+- ``mujoco`` 4.2.0. Every bump runs the acceptance checks first. linker-sim-isaac runs the
+  same LW-v0 files with MuJoCo Warp on the GPU; its drive recording replays here to 2e-6 rad
+  on the arms and 2e-4 rad on the hands until a drive is at its torque cap
+  (``tests/test_actions.py``).
 - ``warp-lang`` 1.17.0 on Warp's CPU device, for the arm's motion generator, torque guard
   and limits: the same kernels and Warp version as linker-sim-isaac.
 - ``torch`` 2.11.0 (CPU build), as in linker-sim-isaac: the actions and policies are torch code.

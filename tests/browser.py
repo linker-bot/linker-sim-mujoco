@@ -90,6 +90,11 @@ class Browser:
             self._lock = threading.Lock()
             for domain in ("Runtime", "Log", "Page"):
                 self.call(f"{domain}.enable")
+            # Headless Chrome reports an 800 x 600 screen and no hover, which Studio's page
+            # (MuJoCo 4.2) takes for a phone: it then caps its memory at 768 MB, too little for
+            # LW-v0. Report the window's size as the screen, as a desktop browser would.
+            self.call("Emulation.setDeviceMetricsOverride", width=0, height=0, deviceScaleFactor=0,
+                      mobile=False, screenWidth=SIZE[0], screenHeight=SIZE[1])  # fmt: skip
             self.modifiers = 0
         except BaseException:
             self.close()

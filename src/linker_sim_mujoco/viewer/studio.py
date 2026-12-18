@@ -11,11 +11,10 @@ What is left out or changed, and why:
 - **Studio's own interface** (``mujoco.studio.app``) is not loaded: it binds nearly every
   letter key (I toggles inertia boxes), so the panel could not have them, and its
   simulation controls would bypass the station's actions.
-- **Localhost only.** Studio 4.0.1 serves plain HTTP on every network interface with no
-  authentication, and has no option to change it yet (a TODO in its code). While the
-  viewer starts, its socket is bound to ``127.0.0.1`` instead, and Studio's start-up
-  banner, which would name the computer as a remote address, is replaced by one line with
-  the local address. Reach it from another computer through an HTTPS reverse proxy.
+- **Localhost only.** Studio serves plain HTTP with no authentication, on every network
+  interface unless the viewer is private. It is started private (bound to ``127.0.0.1``, or
+  ``::1`` without IPv4), and Studio's start-up banner is replaced by one line with the local
+  address. Reach it from another computer through an HTTPS reverse proxy.
 
 Importing this module imports Studio but starts nothing.
 """
@@ -33,7 +32,6 @@ import mujoco
 import numpy as np
 from mujoco.studio import launch_web, messages, plugin, viewer_protocol
 from mujoco.studio.dear_imgui import dear_imgui as imgui
-from mujoco.studio.web import web_server
 
 from linker_sim_mujoco.viewer import panel as panels
 
@@ -108,18 +106,6 @@ def _marker_geoms(marker: panels.Marker) -> list[mujoco.MjvGeom]:
     return geoms
 
 
-@contextlib.contextmanager
-def _localhost_only():
-    """While Studio's viewer starts: bind its socket to 127.0.0.1 and swallow its banner."""
-    bind = web_server.bind_public_socket
-    web_server.bind_public_socket = lambda host, port=0: bind("127.0.0.1", port)
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            yield
-    finally:
-        web_server.bind_public_socket = bind
-
-
 # The two plugins.
 
 
@@ -172,12 +158,13 @@ class _View(plugin.ViewerPlugin):
             forward /= camera.distance
             camera.azimuth = math.degrees(math.atan2(forward[1], forward[0]))
             camera.elevation = math.degrees(math.asin(forward[2]))
-        self.front.port = event.viewer.port
-        self.front._ready.set()
+        self.front.host, self.front.port = event.viewer.host, event.viewer.port
 
     @messages.handler
     def on_ui(self, snapshot: _Ui) -> None:
         self.ui = snapshot
+        # Studio's loop hands over snapshots only once its start-up (server, banner) is done.
+        self.front._ready.set()
 
     @messages.handler
     def on_update(self, _: messages.UpdateEvent) -> None:
@@ -236,7 +223,8 @@ class _View(plugin.ViewerPlugin):
 
 
 class Studio:
-    """Shows a panel and the station in Studio's web viewer, at ``http://127.0.0.1:port/``.
+    """Shows a panel and the station in Studio's web viewer, at ``http://127.0.0.1:port/``
+    (this computer only).
 
     ``port`` 0 takes the first free port from 8080. ``camera``: the initial view, (eye,
     look-at point) [m] in the station frame.
@@ -255,14 +243,20 @@ class Studio:
         """Frames drawn for a browser so far."""
         self.status = ""
         """The status line as last drawn."""
+        self.host = ""
+        """The address Studio's server listens on, once open: ``127.0.0.1`` (``::1`` on a
+        computer without IPv4)."""
         self._ready = threading.Event()
         self._handle = None
 
     def open(self, station) -> str:
         """Start the viewer with the station's model; returns the page's address."""
-        config = viewer_protocol.ViewerConfig(title=self.panel.title, http_port=self.port)
-        with _localhost_only():
+        config = viewer_protocol.ViewerConfig(
+            title=self.panel.title, http_port=self.port, private=True  # private: loopback only
+        )
+        with contextlib.redirect_stdout(io.StringIO()):  # Studio's banner; open() returns the URL
             self._handle = launch_web.launch(config, plugins=[_Sim(self.panel), _View(self)])
+            self.show([], [], "")  # handled once Studio has started: sets _ready
             # The first start in a process can take a minute (measured on a cloud Mac); wait as
             # long as Studio's thread lives. If it dies, is_running() raises its error.
             waited = 0.0
@@ -274,7 +268,8 @@ class Studio:
                     print("Starting MuJoCo Studio; the first start can take a minute.", file=sys.stderr, flush=True)
         self._model, self._data = station.model, station.data
         self._handle.sync(self._model, self._data)  # sends the model; the page downloads it
-        return f"http://127.0.0.1:{self.port}/"
+        host = f"[{self.host}]" if ":" in self.host else self.host  # IPv6 only: ::1
+        return f"http://{host}:{self.port}/"
 
     def is_open(self) -> bool:
         return self._handle is not None and self._handle.is_running()

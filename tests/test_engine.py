@@ -30,7 +30,7 @@ def test_installed_versions_match_pins():
 def test_mujoco_is_the_pinned_engine():
     import mujoco
 
-    assert mujoco.__version__ == "4.0.1"
+    assert mujoco.__version__ == "4.2.0"
 
 
 def test_torch_is_the_cpu_build():
