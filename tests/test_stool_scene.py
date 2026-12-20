@@ -197,6 +197,7 @@ def test_one_leg_succeeds_and_runs_the_same_every_time(scene):
     assert first[1] == second[1] and np.array_equal(first[2], second[2])  # bit for bit
 
 
+@pytest.mark.timeout(600)  # about 210 s simulated: 134 s to 230 s on GitHub's runners
 def test_feet_succeed(scene):
     outcome, sim_s, _ = run_mode(scene, "feet")
     assert outcome == "whole-seated" and 150 < sim_s < 300, (outcome, sim_s)

@@ -41,7 +41,7 @@ It checks the installed versions, runs Warp and torch on the CPU, and simulates 
 one second. The last check reads something like:
 
 ```text
-[ok] simulation: LW-v0 2.0.0, MuJoCo 4.0.1: home pose held to 9.7e-07 rad; 1 s simulated at 15x real time on one thread
+[ok] simulation: LW-v0 2.0.0, MuJoCo 4.2.0: home pose held to 9.2e-08 rad; 1 s simulated at 15x real time on one thread
 All checks passed.
 ```
 
@@ -183,10 +183,10 @@ The panel:
     linker-sim-isaac's physics (linker-lw-v0 2.0.0, 365 s of simulated time). It poses the robot and the parts
     frame by frame without stepping physics, so **Speed** (1×, 2×, 4×, 8×; it opens at 4×) is
     exact at every level.
-  - **Whole stool, live**: the controller on this product's physics, in about 398 s of
+  - **Whole stool, live**: the controller on this product's physics, in about 404 s of
     simulated time.
   - **One leg, live** (about 43 s) and **Feet, live** (the four legs placed in their sockets,
-    then the four feet; about 204 s).
+    then the four feet; about 212 s).
 - **Start** runs a live mode from the reset scene, **Pause / Play** holds it and the replay,
   **Reset** puts every part back. Changing the mode resets the scene. A button that does not
   apply (Start while a run is going, Speed in a live mode) does nothing.

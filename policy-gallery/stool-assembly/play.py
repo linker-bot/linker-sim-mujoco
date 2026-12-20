@@ -18,10 +18,10 @@ Modes (the panel):
   linker-sim-isaac's physics (linker-lw-v0 2.0.0, 365 s), shown by posing the robot and parts
   frame by frame, without stepping physics. **Speed** cycles 1x / 2x / 4x / 8x.
 - **Whole stool, live**: the controller assembles the stool on this product's physics, in
-  about 398 s of simulated time. The run is deterministic on the CPU: every run is the same,
+  about 404 s of simulated time. The run is deterministic on the CPU: every run is the same,
   and it ends with all eight parts in place.
 - **One leg, live** (about 43 s) and **Feet, live** (the four legs placed in their sockets,
-  then the four feet; about 204 s): deterministic too, and they succeed.
+  then the four feet; about 212 s): deterministic too, and they succeed.
 
 The live modes run as fast as one CPU core allows (about 2-3x real time on the development
 machine). **Start** runs a live mode from the reset scene; **Pause / Play** holds it (and
