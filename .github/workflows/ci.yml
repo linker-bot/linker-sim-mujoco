@@ -173,11 +173,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Check out linker-sim-isaac 2.2.0 (the commit check_copies cites)
+      - name: Check out linker-sim-isaac (the commit check_copies cites)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: linker-bot/linker-sim-isaac
-          ref: 26c7816740bfedf851d58705bcb9fc52dcccd9ce
+          ref: e78a8f03173c1f3055fb93b43cc28a3f0299f717
           path: .ci-isaac
           persist-credentials: false
       - run: python3 tools/check_copies.py .ci-isaac
