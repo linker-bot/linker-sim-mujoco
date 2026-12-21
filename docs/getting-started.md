@@ -28,7 +28,7 @@ open a new terminal, or run `source ~/.local/bin/env`.
 
 LW-v0's robot files come with the installation: the package `linker-lw-v0` from
 [linker-sim-assets](https://github.com/linker-bot/linker-sim-assets) at its release tag
-`v2.0.0`, which uv fetches with `git`. No `git submodule update` is needed.
+`v3.0.0`, which uv fetches with `git`. No `git submodule update` is needed.
 Keep the checkout for the lesson scripts in `examples/`.
 
 ## 2. Check
@@ -41,7 +41,7 @@ It checks the installed versions, runs Warp and torch on the CPU, and simulates 
 one second. The last check reads something like:
 
 ```text
-[ok] simulation: LW-v0 2.0.0, MuJoCo 4.2.0: home pose held to 9.2e-08 rad; 1 s simulated at 15x real time on one thread
+[ok] simulation: LW-v0 3.0.0, MuJoCo 4.2.0: home pose held to 9.2e-08 rad; 1 s simulated at 15x real time on one thread
 All checks passed.
 ```
 

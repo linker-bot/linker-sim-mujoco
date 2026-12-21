@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = "26c7816740bfedf851d58705bcb9fc52dcccd9ce"  # linker-sim-isaac: the O30 station, geared-shaft-v2, linker-lw-v0 2.0.0 (after v2.1.0)
+COMMIT = "e78a8f03173c1f3055fb93b43cc28a3f0299f717"  # linker-sim-isaac: linker-lw-v0 3.0.0 (stool-assembly on 2.0.0's solver options), MuJoCo 4.2
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -83,7 +83,7 @@ COPIES = {
     # recorded on (linker-sim-isaac), which the comparison's renaming would turn into this one.
     "policy-gallery/stool-assembly/play.py": (
         "policy-gallery/stool-assembly/play.py",
-        "ARCHIVE CAMERA RENDER_EVERY REPLAY_SPEEDS REPLAY_SPEED FRAME_TIME MODES _controller controller "
+        "ARCHIVE CAMERA RENDER_EVERY STOOL_SOLVER REPLAY_SPEEDS REPLAY_SPEED FRAME_TIME MODES _controller controller "
         "load_archive load_parts load_replay count_due Interrupted StoolScene.__init__ StoolScene.press "
         "StoolScene.replay_speed StoolScene.step StoolScene.serve StoolScene._interrupting "
         "StoolScene.ticked StoolScene._handle StoolScene._run StoolScene._replay_frame StoolScene._show "

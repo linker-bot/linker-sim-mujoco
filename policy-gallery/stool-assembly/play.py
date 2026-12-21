@@ -127,17 +127,26 @@ def load_replay(files) -> dict:
 
 # ---------------------------------------------------------------------------- environment
 
+STOOL_SOLVER = {"integrator": "implicitfast", "impratio": 10.0}
+"""The stool scene's solver options: linker-lw-v0 2.0.0's, not LW-v0's own (the discrete integrator
+and impratio 1000 from 2.3.0 on). The controller was tuned on them, while a held foot still slipped
+in the hand; under LW-v0's options the feet are held firmly and the controller does not fit them
+yet. The other gallery entries use LW-v0's options."""
+
 
 def station(layout, visuals, masses) -> workstation.Station:
     """One LW-v0 station, its default actions (both arms and hands), the nine parts at their
-    places on the table."""
+    places on the table, with :data:`STOOL_SOLVER`."""
     parts = {}
     for name in controller.NAMES:
         position, (w, x, y, z) = layout.place(name)
         parts[name] = objects.object_cfg(
             layout.parts[name], masses[name], pos=tuple(position), rot=(x, y, z, w), visual=visuals[name]
         )
-    return workstation.Station(parts)
+    result = workstation.Station(parts)
+    result.model.opt.integrator = getattr(mujoco.mjtIntegrator, "mjINT_" + STOOL_SOLVER["integrator"].upper())
+    result.model.opt.impratio = STOOL_SOLVER["impratio"]
+    return result
 
 
 def count_due(previous: int | None, k: int, last: int) -> bool:

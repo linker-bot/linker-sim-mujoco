@@ -7,6 +7,24 @@ version.
 
 ## Unreleased
 
+- **LW-v0's files: `linker-lw-v0` 3.0.0** (linker-sim-assets 3.0.0; was 2.0.0), as linker-sim-isaac
+  pins.
+  It changes LW-v0's physics twice. 2.3.0, both stations: the discrete integrator and `impratio`
+  1000, so a held object no longer slips when the arm accelerates; the O30's drives hold at most
+  1.15 times their torque budget plus 1 N·m (was 12 times) and its hands' friction is 1.5 (was 4).
+  3.0.0, the O30: rubber fingertip pads, each four passive spring joints and rows of contact
+  spheres, and a thin rubber layer's contact law on the rest of the hand. Each O30 hand has 20
+  driven and 20 pad joints (the station with O30 hands 94 joints, was 54); the hand action selects
+  the driven ones by name (`motor.yaml` `shafts`), as before.
+- **linker-sim-isaac's drive recording is recorded again** on LW-v0 3.0.0
+  (`tests/data/drive_reference.npz`, same script). The hands' press no longer reaches their torque
+  guard: `geared-shaft-v2`'s motor stalls at 35 % of it. Replayed here, the hands follow it to
+  9e-6 rad before the press (was 1.6e-4 rad) and 2.2e-3 rad while pressing (was 0.026 rad).
+- **Gallery entry `stool-assembly` keeps linker-lw-v0 2.0.0's solver options on its own scene**
+  (`STOOL_SOLVER` in its `play.py`: implicit-fast, `impratio` 10). Its controller was tuned while a
+  held foot slipped in the hand; under LW-v0's new options the feet are held firmly and the
+  controller does not fit them yet. The other gallery entries run LW-v0's options. The
+  `ycb-grasp` policies are still the ones trained before 2.3.0.
 - **MuJoCo 4.2.0** (was 4.0.1). LW-v0's files load unchanged: MuJoCo 4.1 removed the geom
   attribute `solmix` (4.2 reads it and ignores it), and its default contact mixing is what the
   files' equal weights gave. The station compiles to the same model; the home pose holds as

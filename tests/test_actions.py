@@ -52,22 +52,19 @@ def test_drive_reference_replays_in_closed_loop(env):
     engine in float32; MuJoCo computes in float64. geared-shaft-v1 (``drive_reference_v1.npz``,
     linker-lw-v0 1.0.x): arm 1.7e-6, hand 3.8e-6 rad, then 0.014 rad while pressing.
     ``geared-shaft-v2`` (LW-v0's O6 with joint solimplimit 0.95):
-    Measured (MuJoCo 4.2.0), environments 0 / 1: arm 1.4e-6 / 1.2e-6 rad; hand joints 1.6e-4 /
-    1.9e-4 rad, hand targets 6.2e-5 / 2.0e-5 rad before the press. The hand's part comes from the
-    first quarter second, as the open fingers settle on their soft (solimplimit 0.95) lower
-    limits, where the two engines' limit constraints rest 4e-5 rad apart; v2 reads each physics
-    step's measured joint, so the motor follows that difference (v1's replay, with the stiff
-    0.9999 limits: 3.8e-6 rad). In the last phase (from 3 s) the thumb presses against the index
-    until the thumb-yaw drive reaches its torque guard and pushes at its guard torque: the thumb's
-    position is then set by the contact, where linker-sim-isaac's engine (Newton's collision
-    detection) and MuJoCo's differ: 0.026 rad by the end (MuJoCo 4.0.1: 0.027)."""
+    Measured (MuJoCo 4.2.0, linker-lw-v0 3.0.0, the discrete integrator): arm 2.2e-6 rad; hand
+    joints and targets 9e-6 rad before the press. In the last phase (from 3 s) the thumb presses
+    against the index; its position is then set by the contact, where linker-sim-isaac's engine
+    (Newton's collision detection) and MuJoCo's differ: 2.2e-3 rad by the end. (linker-lw-v0
+    2.0.0, implicit-fast: hand 1.6e-4 rad before the press, as the open fingers settled on their
+    soft lower limits, and 0.026 rad while pressing, where the thumb-yaw drive reached its torque
+    guard; from 2.3.0 on the motor stalls at 35 % of it.)"""
     station = Station(
         floor=False,
         arm_left=arm_action_cfg("left", interpolation=False, stream="samples", limits=None),
         arm_right=arm_action_cfg("right", interpolation=False, stream="points_velocity", limits=None),
     )
-    press = int(REFERENCE["press_from_step"])  # from here the hands press toward their torque guard
-    assert all(REFERENCE[f"{s}/hand_guard"][env].any() for s in SIDES)  # and reach it
+    press = int(REFERENCE["press_from_step"])  # from here the thumb presses against the index
     deviation = {f"{part}_{x}{during}": 0.0 for part in ("arm", "hand") for x in ("q", "target") for during in ("", "_pressing")}
     for k in range(REFERENCE["left/hand_command"].shape[1]):
         steps = slice(8 * k, 8 * k + 8)

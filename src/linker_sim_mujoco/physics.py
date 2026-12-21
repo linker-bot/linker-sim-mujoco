@@ -1,6 +1,6 @@
 """The physics settings LW-v0 is simulated with.
 
-Copied from linker-sim-isaac 26c7816:src/linker_sim_isaac/physics.py (the values, read from
+Copied from linker-sim-isaac e78a8f0:src/linker_sim_isaac/physics.py (the values, read from
 ``lw_v0.xml``, and ``settings``); change them there first. linker-sim-isaac turns them into Isaac Lab's solver
 configuration. linker-sim-mujoco needs no configuration: MuJoCo reads the same options from
 ``lw_v0.xml`` when the station loads it.
@@ -8,8 +8,8 @@ configuration. linker-sim-mujoco needs no configuration: MuJoCo reads the same o
 The robot's own properties (masses, joint limits, drives, collision shapes and the
 contact settings of its surfaces) are in LW-v0's files (``linker_sim_mujoco.assets``); the contact
 settings of objects are in ``linker_sim_mujoco.objects``. The time step and the solver settings are
-read from the ``<option>`` and ``<size>`` of ``lw_v0.xml``: 480 Hz, implicit-fast, Newton
-solver with 30 iterations and 50 line-search iterations, elliptic cone, impratio 10,
+read from the ``<option>`` and ``<size>`` of ``lw_v0.xml``: 480 Hz, the discrete integrator, Newton
+solver with 30 iterations and 50 line-search iterations, elliptic cone, impratio 1000,
 multi-CCD. Only the decision rate is linker-sim-mujoco's (and linker-sim-isaac's) own.
 """
 

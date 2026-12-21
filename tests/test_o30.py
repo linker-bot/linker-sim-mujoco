@@ -261,11 +261,12 @@ def test_a_side_roll_beyond_a_few_degrees_touches_the_neighbour(mj):
 def test_the_station_is_built_from_the_o30_files(ws):
     """``Station(assembly="lw_v0_o30")``: the O30 units, a hand action of 20 shafts in
     motor.yaml's order per hand with the motor the file names, the 27 driven joints of each unit
-    observed, and the home pose holding, touching nothing."""
+    observed, and the home pose holding, touching nothing. Each O30 hand has 9 more driven joints
+    than the O6 and 20 passive joints, its rubber pads' springs."""
     from linker_sim_mujoco import hand
 
     station = ws.Station(assembly=A)
-    assert station.assembly == A and station.model.nq == ws.Station().model.nq + 2 * (20 - 11)
+    assert station.assembly == A and station.model.nq == ws.Station().model.nq + 2 * (20 - 11 + 20)
     for side in SIDES:
         action = station.actions[f"hand_{side}"]
         assert action.action_dim == 20 and tuple(action.cfg.joint_names) == assets.motor(side, A)["shafts"]
