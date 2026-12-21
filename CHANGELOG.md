@@ -5,7 +5,7 @@ what [docs/api.md](docs/api.md) lists. A change that breaks it is a new major ve
 removal first warns for one minor release, and a new version of LW-v0's files is a new minor
 version.
 
-## Unreleased
+## 2.3.0 (2026-12-21)
 
 - **LW-v0's files: `linker-lw-v0` 3.0.0** (linker-sim-assets 3.0.0; was 2.0.0), as linker-sim-isaac
   pins.
@@ -38,6 +38,8 @@ version.
 - **MuJoCo Studio listens on this computer only through its own option** (`private`; 4.0.1
   had none) instead of a replaced socket function: the same address (`127.0.0.1`), and the
   viewer tests check it.
+## 2.2.0 (2026-12-17)
+
 - **Gallery entry `stool-assembly` 0.2.0** (linker-sim-isaac's, copied): its recorded run is
   re-recorded with the current controller on linker-lw-v0 2.0.0 (`whole_replay.npz`, 365 s), and
   linker-sim-isaac's quoted rate is 33 of 40 whole-stool runs. Here on linker-lw-v0 2.0.0 (and
